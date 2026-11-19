@@ -1,8 +1,12 @@
-// Automated UI checks across all three directions:
+// Automated UI checks (extra evidence; the separate verifier runs its own checks):
+//  - direction roles: Mission Board default, intro once / skip / replay / 60 s cap / storage fallback /
+//    reduced motion, Builder view hidden by default with its banner
+//  - "mock replay" label visible in every view
+//  - Gate bar between Layer 1 and Layer 2, full definition, per-category status, HOLD
+//  - "Record unreadable": only "Memory fails.", mode stays THINKING, HOLD, nothing crosses
 //  - no horizontal page scroll at 1440, 1024 and 768 px
-//  - WCAG AA color contrast (axe-core color-contrast rule) at key states
-//  - prefers-reduced-motion disables animation
-//  - keyboard shortcuts, detail drawer, talk-track sync and copy
+//  - WCAG AA color contrast (axe-core color-contrast rule + token check)
+//  - keyboard shortcuts, detail drawer, talk-track sync and copy, reduced motion
 // Run with: npm run check:ui   (exits non-zero on failure)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,59 +22,222 @@ const log = (ok, msg) => {
   console.log(`  [${ok ? "ok  " : "FAIL"}] ${msg}`);
   if (!ok) failures.push(msg);
 };
+const VIEWS = [
+  { view: "portal", dir: 2, name: "Mission Board (portal)" },
+  { view: "builder", dir: 1, name: "Dev Console (builder view)" },
+  { view: "storybook", dir: 3, name: "Storybook (intro frame)" },
+];
+const dirOf = (page) => page.getAttribute(".app", "data-direction");
+const pos = (page) => page.textContent(".timeline-pos");
 
 try {
-  console.log("Layout: no horizontal page scroll");
-  for (const width of [1440, 1024, 768]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
-    for (const dir of [1, 2, 3]) {
-      for (const at of ["e010", "e018", "e036", "e059"]) {
-        await openAt(page, url, dir, at);
-        const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
-        if (sw > iw) log(false, `dir ${dir} @${width}px ${at}: scrollWidth ${sw} > ${iw}`);
-      }
-      log(true, `dir ${dir} @${width}px: no horizontal scroll at e010/e018/e036/e059`);
-    }
-    await page.close();
+  // ---------------------------------------------------------------- roles
+  console.log("Direction roles");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector(".intro-banner");
+    log((await dirOf(page)) === "3", "first load: intro (Storybook) plays");
+    log((await page.textContent(".intro-banner")).includes("Intro — not proof. Mock replay."), 'intro carries "Intro — not proof. Mock replay."');
+    await page.waitForTimeout(1500);
+    log((await page.textContent(".play-btn")).includes("Pause"), "intro auto-plays the main replay");
+    log((await page.textContent(".speed-btn.is-on")).trim() === "2x", "intro plays at 2x");
+    await page.click(".intro-skip");
+    await page.waitForTimeout(300);
+    log((await dirOf(page)) === "2", "Skip ends the intro and opens Mission Board");
+    log((await pos(page)).startsWith("e001"), "Mission Board opens at e001");
+    log((await page.textContent(".play-btn")).includes("Play"), "Mission Board opens paused");
+    await page.reload();
+    await page.waitForSelector(".vm-window");
+    await page.waitForTimeout(500);
+    log((await dirOf(page)) === "2" && (await page.$(".intro-banner")) === null, "reload: intro does not play again; Mission Board is the default");
+    log((await page.$(".builder-banner")) === null, "Builder view hidden by default");
+    log((await page.getAttribute(".builder-switch", "aria-checked")) === "false", 'the "Builder view" switch starts off');
+    await page.click(".builder-switch");
+    log((await dirOf(page)) === "1", "Builder view switch shows the Dev Console");
+    log((await page.textContent(".builder-banner")).includes("Builder view — not for demo. Mock replay."), "Builder view banner text");
+    await page.reload();
+    await page.waitForSelector(".vm-window");
+    log((await page.$(".builder-banner")) === null && (await dirOf(page)) === "2", "Builder view is not remembered (hidden again after reload)");
+    await page.click(".intro-btn");
+    await page.waitForSelector(".intro-banner");
+    log((await dirOf(page)) === "3", "Intro button replays the intro");
+    await page.click(".intro-skip");
+    const opts = await page.$$eval(".direction-switch button, .dir-btn", (b) => b.length);
+    log(opts === 0, "Storybook is not offered as a normal direction (no direction picker)");
+    await ctx.close();
+  }
+  {
+    // 60-second cap (fake clock)
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.clock.install();
+    await page.goto(url);
+    await page.waitForSelector(".intro-banner");
+    log((await dirOf(page)) === "3", "reduced motion: intro shown");
+    await page.waitForTimeout(300);
+    log((await page.textContent(".play-btn")).includes("Play") && (await pos(page)).startsWith("e018"), "reduced motion: static intro (one fixed frame e018, no autoplay)");
+    log((await page.$$eval("animateMotion", (a) => a.length)) === 0, "reduced motion: no moving edge dots in the intro");
+    await page.clock.runFor(59_000);
+    log((await dirOf(page)) === "3", "static intro still showing at 59 s");
+    await page.clock.runFor(2_000);
+    await page.waitForTimeout(200);
+    log((await dirOf(page)) === "2" && (await pos(page)).startsWith("e001"), "intro capped at 60 s: switches to Mission Board at e001");
+    await ctx.close();
+  }
+  {
+    // animated intro ends by 60 s (or earlier when the replay ends)
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.clock.install();
+    await page.goto(url);
+    await page.waitForSelector(".intro-banner");
+    await page.clock.runFor(61_000);
+    await page.waitForTimeout(200);
+    log((await dirOf(page)) === "2" && (await page.textContent(".play-btn")).includes("Play"), "animated intro has ended by 61 s; Mission Board paused");
+    await ctx.close();
+  }
+  {
+    // storage unavailable: the intro shows again
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript(() => {
+      Storage.prototype.getItem = () => {
+        throw new Error("storage blocked");
+      };
+      Storage.prototype.setItem = () => {
+        throw new Error("storage blocked");
+      };
+    });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector(".intro-banner");
+    await page.click(".intro-skip");
+    await page.reload();
+    await page.waitForSelector(".vm-window");
+    log((await page.$(".intro-banner")) !== null, "storage unavailable: intro shows again after reload (no crash)");
+    await ctx.close();
   }
 
-  console.log("Contrast: axe-core color-contrast (WCAG 2 AA)");
+  // ---------------------------------------------------------------- labels + gate bar
+  console.log('"Mock replay" label in every view');
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  for (const dir of [1, 2, 3]) {
-    for (const at of ["e010", "e018", "e036", "e059"]) {
-      await openAt(page, url, dir, at);
-      // While measuring only: un-stick the header (it overlaps content and blocks axe from reading
-      // backgrounds) and drop Direction 1's 2.5%-white grid lines (axe cannot read gradients).
-      await page.addStyleTag({ content: ".top-sticky{position:static!important}.dir-1{background-image:none!important}" });
-      await page.addScriptTag({ content: axeSource });
-      const run = (selector) =>
-        page.evaluate(async (sel) => {
-          // eslint-disable-next-line no-undef
-          const r = await axe.run(sel ? { include: [[sel]] } : document, { runOnly: { type: "rule", values: ["color-contrast"] } });
-          return {
-            violations: r.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")} :: ${n.any[0]?.message ?? ""}`)),
-            incomplete: r.incomplete.reduce((a, v) => a + v.nodes.length, 0),
-            passes: r.passes.reduce((a, v) => a + v.nodes.length, 0),
-          };
-        }, selector);
-      const pageRes = await run(null);
-      await page.click(".node-card[data-node='brain-builder']");
-      await page.waitForSelector(".drawer");
-      const drawerRes = await run(".drawer");
-      for (const [what, res] of [["page", pageRes], ["detail drawer", drawerRes]]) {
-        log(res.violations.length === 0, `dir ${dir} ${at} ${what}: ${res.passes} text nodes pass, ${res.violations.length} violations, ${res.incomplete} need manual review`);
-        for (const v of res.violations.slice(0, 12)) console.log("         - " + v);
+  for (const v of VIEWS) {
+    await openAt(page, url, `${v.dir}`, "e010", v.view);
+    const badge = await page.$(".mock-badge");
+    log(!!badge && (await badge.isVisible()) && (await badge.textContent()).trim() === "MOCK REPLAY", `${v.name}: MOCK REPLAY badge visible in the header`);
+    log((await page.textContent(".gatebar")).toLowerCase().includes("mock replay"), `${v.name}: Gate bar labelled mock replay`);
+  }
+  const scen = await page.$$eval(".scenario-pick option", (o) => o.map((x) => x.textContent));
+  log(scen.length === 2 && scen.every((s) => s.toLowerCase().includes("mock replay")), `both scenario names carry "mock replay": ${scen.join(" | ")}`);
+
+  console.log("Gate bar");
+  await openAt(page, url, "2", "e001", "portal");
+  const order = await page.evaluate(() => {
+    const g = document.querySelector(".gate");
+    const b = document.querySelector(".gatebar");
+    const r = document.querySelector(".vm-window");
+    return !!g && !!b && !!r && g.compareDocumentPosition(b) & 4 && b.compareDocumentPosition(r) & 4 ? "ok" : "bad";
+  });
+  log(order === "ok", "Gate bar sits between Layer 1 and Layer 2");
+  log(
+    (await page.textContent(".gatebar-formula")).trim() === "Gate = Restate + Human Approved + Command Ran + Test 10/10 + Document Exists NOW + PR/Commit",
+    "full Gate definition shown",
+  );
+  log((await page.$$(".gate-cat")).length === 6, "6 categories with per-category status");
+  log((await page.textContent(".hold-badge")).includes("HOLD · No build crosses"), 'HOLD = "No build crosses" at e001');
+  const sides = await page.textContent(".gatebar-sides");
+  log(sides.includes("To enter Building = Restate + Human Approved") && sides.includes("To release = all 6"), "two-sided: enter Building and release");
+  const stickyOk = await page.evaluate(() => getComputedStyle(document.querySelector(".top-sticky")).position === "sticky" && !!document.querySelector(".top-sticky .gatebar"));
+  log(stickyOk, "Gate bar pinned with the header and Layer 1");
+  await openAt(page, url, "2", "e048", "portal");
+  const tests48 = await page.textContent(".gate-cat[data-cat='tests']");
+  log(tests48.includes("18/18 builder-reported, awaiting verifier"), "Test 10/10 before the verifier: 18/18 builder-reported, awaiting verifier");
+  log((await page.textContent(".gate-cat[data-cat='document']")).includes("awaiting verifier"), "Document Exists NOW not met from the builder's own event");
+  await openAt(page, url, "2", "e057", "portal");
+  log((await page.textContent(".gatebar-count")).trim() === "6/6 met", "Gate is 6/6 at the RELEASED mode_change (e057)");
+  log(
+    (await page.textContent(".gate-cat[data-cat='tests']")).includes("Test 10/10 (all passed): 18/18, verifier-confirmed (verifier-1). Mock replay."),
+    "Test 10/10 text after the verifier",
+  );
+
+  console.log('"Record unreadable"');
+  for (const v of VIEWS) {
+    for (const at of ["e001", "e002", "e003", "e004"]) {
+      await page.goto(`${url}?view=${v.view}&scenario=record-unreadable&at=${at}`);
+      await page.waitForFunction((id) => document.querySelector(".timeline-pos")?.textContent?.startsWith(id), at);
+      await page.waitForTimeout(250);
+      const mode = (await page.textContent(".mode-badge-value")).trim();
+      const hold = await page.$(".hold-badge");
+      const crossing = await page.textContent(".gate-crossing");
+      if (mode !== "THINKING" || !hold || !crossing.includes("Nothing is crossing")) log(false, `${v.name} ${at}: mode ${mode}, hold ${!!hold}, ${crossing}`);
+    }
+    const out = await page.$$eval(".brain-output-text", (q) => q.map((x) => x.textContent));
+    log(out.length === 1 && out[0] === "Memory fails.", `${v.name}: Thinking panel brain output is only "Memory fails."`);
+    const roomSay = v.dir === 2 ? await page.$$eval(".flow-say", (t) => t.map((x) => x.textContent)) : await page.$$eval(".node-say", (t) => t.map((x) => x.textContent));
+    log(roomSay.length === 1 && roomSay[0].includes("Memory fails."), `${v.name}: Control Room shows "Memory fails." (${roomSay.join(" | ")})`);
+    const crossDots = await page.$$eval(".gate-cross-dot, .graph .crossing-thinking, .graph .crossing-build, .graph .crossing-release", (x) => x.length);
+    log(crossDots === 0, `${v.name}: nothing crosses the Gate (mode THINKING and HOLD at e001-e004)`);
+  }
+
+  // ---------------------------------------------------------------- layout
+  console.log("Layout: no horizontal page scroll");
+  for (const width of [1440, 1024, 768]) {
+    const p = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const v of VIEWS) {
+      let bad = 0;
+      for (const at of ["e010", "e018", "e036", "e059"]) {
+        await openAt(p, url, `${v.dir}`, at, v.view);
+        const [sw, iw] = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+        if (sw > iw) {
+          bad++;
+          log(false, `${v.name} @${width}px ${at}: scrollWidth ${sw} > ${iw}`);
+        }
       }
-      await page.keyboard.press("Escape");
+      if (!bad) log(true, `${v.name} @${width}px: no horizontal scroll at e010/e018/e036/e059`);
+    }
+    await p.close();
+  }
+
+  // ---------------------------------------------------------------- contrast
+  console.log("Contrast: axe-core color-contrast (WCAG 2 AA)");
+  const targets = [
+    ...VIEWS.flatMap((v) => ["e010", "e018", "e048", "e059"].map((at) => ({ ...v, at, scenario: "main" }))),
+    { ...VIEWS[0], at: "e004", scenario: "record-unreadable" },
+  ];
+  for (const t of targets) {
+    await page.goto(`${url}?view=${t.view}&scenario=${t.scenario}&at=${t.at}`);
+    await page.waitForFunction((id) => document.querySelector(".timeline-pos")?.textContent?.startsWith(id), t.at);
+    await page.waitForTimeout(1300);
+    // While measuring only: un-stick the header (it overlaps content and blocks axe from reading
+    // backgrounds) and drop Direction 1's 2.5%-white grid lines (axe cannot read gradients).
+    await page.addStyleTag({ content: ".top-sticky{position:static!important}.dir-1{background-image:none!important}" });
+    await page.addScriptTag({ content: axeSource });
+    const run = (selector) =>
+      page.evaluate(async (sel) => {
+        // eslint-disable-next-line no-undef
+        const r = await axe.run(sel ? { include: [[sel]] } : document, { runOnly: { type: "rule", values: ["color-contrast"] } });
+        return {
+          violations: r.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")} :: ${n.any[0]?.message ?? ""}`)),
+          incomplete: r.incomplete.reduce((a, v) => a + v.nodes.length, 0),
+          passes: r.passes.reduce((a, v) => a + v.nodes.length, 0),
+        };
+      }, selector);
+    const pageRes = await run(null);
+    await page.click(".node-card[data-node='brain-governing']");
+    await page.waitForSelector(".drawer");
+    const drawerRes = await run(".drawer");
+    for (const [what, res] of [["page", pageRes], ["detail drawer", drawerRes]]) {
+      log(res.violations.length === 0, `${t.name} ${t.scenario} ${t.at} ${what}: ${res.passes} text nodes pass, ${res.violations.length} violations, ${res.incomplete} need manual review`);
+      for (const v of res.violations.slice(0, 12)) console.log("         - " + v);
     }
   }
 
   console.log("Contrast: every text color token on every surface token (covers text axe could not measure)");
-  for (const dir of [1, 2, 3]) {
-    await openAt(page, url, dir, "e001");
+  for (const v of VIEWS) {
+    await openAt(page, url, `${v.dir}`, "e001", v.view);
     const rows = await page.evaluate(() => {
-      const el = document.querySelector(".app");
-      const cs = getComputedStyle(el);
+      const cs = getComputedStyle(document.querySelector(".app"));
       const get = (n) => cs.getPropertyValue(n).trim();
       const rgb = (hex) => {
         const h = hex.replace("#", "");
@@ -83,21 +250,19 @@ try {
         };
         return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
       };
-      const mix = (a, b, p) => a.map((v, i) => Math.round(v * p + b[i] * (1 - p)));
+      const mix = (a, b, p) => a.map((x, i) => Math.round(x * p + b[i] * (1 - p)));
       const ratio = (a, b) => {
         const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
         return (x + 0.05) / (y + 0.05);
       };
       const fg = ["--text", "--muted", "--ok", "--fail", "--wait", "--run", "--m-thinking", "--m-accepted", "--m-released"];
       const surfaces = { bg: rgb(get("--bg")), panel: rgb(get("--panel")), "panel-2": rgb(get("--panel-2")) };
-      const out = [];
-      for (const f of fg) {
+      return fg.map((f) => {
         const c = rgb(get(f));
         let worst = Infinity;
         let where = "";
-        for (const [name, sv] of Object.entries(surfaces)) {
+        for (const [name, sv] of Object.entries(surfaces))
           for (const tint of [0, 0.12, 0.16]) {
-            // chips/highlights tint a surface with the same accent (color-mix up to 16%)
             const surf = tint ? mix(c, sv, tint) : sv;
             const r = ratio(c, surf);
             if (r < worst) {
@@ -105,48 +270,48 @@ try {
               where = `${name}${tint ? ` + ${tint * 100}% tint` : ""}`;
             }
           }
-        }
-        out.push({ token: f, value: get(f), worst: Math.round(worst * 100) / 100, where });
-      }
-      return out;
+        return { token: f, value: get(f), worst: Math.round(worst * 100) / 100, where };
+      });
     });
-    for (const r of rows) log(r.worst >= 4.5, `dir ${dir} ${r.token} ${r.value}: worst ${r.worst}:1 on ${r.where}`);
+    for (const r of rows) log(r.worst >= 4.5, `${v.name} ${r.token} ${r.value}: worst ${r.worst}:1 on ${r.where}`);
   }
 
-  console.log("Interaction (dir 1)");
-  await openAt(page, url, 1, "e005");
+  // ---------------------------------------------------------------- interaction
+  console.log("Interaction (Mission Board)");
+  await openAt(page, url, "2", "e005", "portal");
   await page.keyboard.press("ArrowRight");
-  log((await page.textContent(".timeline-pos")).startsWith("e006"), "→ steps forward");
+  log((await pos(page)).startsWith("e006"), "→ steps forward");
   await page.keyboard.press("ArrowLeft");
-  log((await page.textContent(".timeline-pos")).startsWith("e005"), "← steps back");
+  log((await pos(page)).startsWith("e005"), "← steps back");
   await page.locator("body").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press(" ");
   log((await page.textContent(".play-btn")).includes("Pause"), "space starts playback");
   await page.keyboard.press(" ");
   log((await page.textContent(".play-btn")).includes("Play"), "space pauses playback");
   await page.click(".talk-line >> nth=20");
-  log((await page.textContent(".timeline-pos")).startsWith("e021"), "clicking a talk-track line jumps the replay");
-  log((await page.getAttribute(".talk-line >> nth=20", "aria-current")) === "true", "current talk-track line is highlighted");
+  log((await pos(page)).startsWith("e021"), "clicking a talk-track card jumps the replay");
+  log((await page.getAttribute(".talk-line >> nth=20", "aria-current")) === "true", "current talk-track card is highlighted");
+  log((await page.$$(".gate-step")).length === 6, "Mission Board talk-track cards grouped as 6 Gate steps");
   await page.click(".node-card[data-node='conn-database']");
   const drawer = await page.textContent(".drawer");
   log(drawer.includes("vault credential") && drawer.includes("Database"), "node opens the detail drawer (connector shows vault chip only)");
   await page.keyboard.press("Escape");
   log((await page.$(".drawer")) === null, "Escape closes the drawer");
 
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
-  const cp = await ctx.newPage();
-  await openAt(cp, url, 1, "e001");
+  const cctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const cp = await cctx.newPage();
+  await openAt(cp, url, "2", "e001", "portal");
   await cp.click("text=Copy as text");
   await cp.waitForTimeout(300);
   const text = await cp.evaluate(() => navigator.clipboard.readText());
   const lines = text.split("\n").filter((l) => /^\s+\[\d\d:\d\d\]/.test(l)).length;
-  log(lines === 60, `copy talk track: ${lines} narration lines copied as plain text`);
-  await ctx.close();
+  log(lines === 63 && text.startsWith("Talk track (mock replay"), `copy talk track: ${lines} narration lines copied as plain text, labelled mock replay`);
+  await cctx.close();
 
   console.log("Reduced motion");
   const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const rp = await rctx.newPage();
-  await openAt(rp, url, 1, "e018");
+  await openAt(rp, url, "1", "e018", "builder");
   const rm = await rp.evaluate(() => ({
     badge: getComputedStyle(document.querySelector(".mode-badge")).animationDuration,
     beam: document.querySelector(".handoff-beam") ? getComputedStyle(document.querySelector(".handoff-beam")).display : "none",

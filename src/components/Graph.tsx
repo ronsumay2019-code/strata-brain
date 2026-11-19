@@ -52,7 +52,7 @@ export function Graph({ nodes, byId, state, events, layout, reducedMotion, selec
         <>
           <svg className="graph-svg" width={W} height={H} aria-hidden="true">
             <defs>
-              {(["message", "call", "result", "read", "approval", "verify", "error", "handoff"] as const).map((k) => (
+              {(["message", "call", "result", "read", "approval", "verify", "error", "handoff", "release"] as const).map((k) => (
                 <marker key={k} id={`arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0 10 5 0 10z" className={`arrowhead edge-${k}`} />
                 </marker>
@@ -76,7 +76,7 @@ export function Graph({ nodes, byId, state, events, layout, reducedMotion, selec
               <g key={p.id} className={`port ${state.current && portFor(byId.get(state.current.from)) === p.id ? "is-active" : ""}`}>
                 <circle cx={p.x * W} cy={PORT_Y} r={4.5} />
                 <text x={p.x * W + 8} y={PORT_Y - 6} className="port-label">
-                  ↑ {p.label}
+                  ⇅ Gate · {p.label}
                 </text>
               </g>
             ))}
@@ -86,7 +86,7 @@ export function Graph({ nodes, byId, state, events, layout, reducedMotion, selec
             ))}
 
             {[...edges].reverse().map((ve) => (
-              <EdgePath key={ve.event.id} ve={ve} a={anchor(ve.event.from)} b={anchor(ve.event.to)} reducedMotion={reducedMotion} onSelect={onSelect} />
+              <EdgePath key={ve.event.id} ve={ve} a={anchor(ve.event.from)} b={anchor(ve.event.to)} reducedMotion={reducedMotion} onSelect={onSelect} gate={state.gate} />
             ))}
           </svg>
 
@@ -104,6 +104,7 @@ export function Graph({ nodes, byId, state, events, layout, reducedMotion, selec
                 compact={layout === "radial"}
                 selected={selectedId === n.id}
                 onSelect={onSelect}
+                say={[...state.brainSays].reverse().find((m) => m.nodeId === n.id)?.text}
                 style={{ left: b.x - b.w / 2, top: b.y - b.h / 2, width: b.w, minHeight: b.h }}
               />
             );
@@ -120,20 +121,47 @@ function EdgePath({
   b,
   reducedMotion,
   onSelect,
+  gate,
 }: {
   ve: VisibleEdge;
   a?: Box;
   b?: Box;
   reducedMotion: boolean;
   onSelect: Props["onSelect"];
+  gate: ViewState["gate"];
 }) {
   if (!a || !b) return null;
-  const d = curved(a, b);
   const current = ve.age === 0;
-  const mid = midpoint(a, b);
   const opacity = current ? 1 : Math.max(0.18, 0.75 - ve.age * 0.12);
+  if (ve.blocked) {
+    // Blocked at the Gate bar: a stub from the Control Room side that stops just below the bar.
+    const inner = a.y > b.y ? a : b; // the control-room end (ports sit at the top)
+    const port = inner === a ? b : a;
+    const stopY = PORT_Y + 26;
+    const t = (inner.y - stopY) / Math.max(1, inner.y - port.y);
+    const sx = inner.x + (port.x - inner.x) * t;
+    const p0 = clip(inner, { x: sx, y: stopY });
+    const why = ve.crossing === "release" ? `blocked at Gate: ${gate.metCount}/6` : "blocked at Gate: needs Restate + Human Approved";
+    return (
+      <g className={`edge-group is-blocked ${current ? "is-current" : ""}`} style={{ opacity }}>
+        <path d={`M${p0.x} ${p0.y} L${sx} ${stopY}`} className={`edge edge-${ve.kind} edge-blocked`} />
+        <line x1={sx - 10} x2={sx + 10} y1={stopY} y2={stopY} className="edge-blocked-bar" />
+        <text x={sx + 12} y={stopY + 4} className="edge-label edge-blocked-label">
+          {why}
+        </text>
+      </g>
+    );
+  }
+  const d = curved(a, b);
+  const mid = midpoint(a, b);
+  const portEnd = ve.crossing ? (a.y < b.y ? a : b) : undefined;
   return (
-    <g className={`edge-group ${current ? "is-current" : ""}`} style={{ opacity }}>
+    <g className={`edge-group ${current ? "is-current" : ""} ${ve.crossing ? `crossing-${ve.crossing}` : ""}`} style={{ opacity }}>
+      {ve.crossing === "thinking" && portEnd && (
+        <text x={portEnd.x + 8} y={portEnd.y + 16} className="edge-readonly-tag">
+          read-only
+        </text>
+      )}
       <path d={d} className={`edge edge-${ve.kind} ${current && !reducedMotion ? "is-flowing" : ""}`} markerEnd={`url(#arrow-${ve.kind})`} />
       {ve.kind === "error" && (
         <g className="edge-x" transform={`translate(${mid.x} ${mid.y})`}>

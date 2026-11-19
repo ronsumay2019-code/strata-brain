@@ -37,7 +37,7 @@ export function ControlRoom({ direction, nodes, state, events, reducedMotion, se
           <i />
         </span>
         <span className="vm-title">
-          <span className="layer-tag">Layer 2</span> {session.title}
+          <span className="layer-tag">Layer 2</span> {session.title} <span className="mock-tag">mock replay</span>
         </span>
         <span className="vm-meta mono">session {session.sessionId}</span>
         <span className="vm-stages" aria-label="Stage">
@@ -70,7 +70,9 @@ export function ControlRoom({ direction, nodes, state, events, reducedMotion, se
         </div>
       )}
       {state.mode === "THINKING" && state.current && (
-        <div className="room-note small">Thinking mode: only the Governing brain is active. Read-only edges, no write calls.</div>
+        <div className="room-note small">
+          Thinking mode: only the Governing brain is active. Read-only edges, no write calls. {state.gate.hold ? "Gate: HOLD (No build crosses)." : ""}
+        </div>
       )}
 
       <div className="vm-body">
@@ -95,7 +97,7 @@ export function ControlRoom({ direction, nodes, state, events, reducedMotion, se
 }
 
 function Legend() {
-  const kinds: EdgeKind[] = ["message", "call", "result", "read", "approval", "verify", "handoff", "error"];
+  const kinds: EdgeKind[] = ["message", "call", "result", "read", "approval", "verify", "handoff", "release", "error"];
   return (
     <ul className="legend" aria-label="Edge legend">
       {kinds.map((k) => (
@@ -106,6 +108,13 @@ function Legend() {
           {EDGE_KIND_LABEL[k]}
         </li>
       ))}
+      <li>
+        <svg width="28" height="10" aria-hidden="true">
+          <line x1="1" x2="18" y1="5" y2="5" className="edge edge-message edge-blocked" />
+          <line x1="19" x2="19" y1="0" y2="10" className="edge-blocked-bar" />
+        </svg>
+        Blocked at the Gate bar
+      </li>
     </ul>
   );
 }

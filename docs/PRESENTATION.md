@@ -1,78 +1,85 @@
-# Agent Flow Visualizer: three design directions
+# Agent Flow Visualizer: three directions and their fixed roles
 
-All three directions run on the same data (`src/data/*.json`), the same event model, the same derived state and the same components. Only tokens, layout and two layout strategies differ:
+> **Mock replay.** Every screen and screenshot here is a replay of recorded mock data. It is not a real run.
 
-- the Control Room uses a column graph in Direction 1, swimlanes in Direction 2 and a radial stage map in Direction 3
-- the talk track is a terminal log in Direction 1, a chapter board in Direction 2 and a story column in Direction 3
+All three directions run on the same data (`src/data/*.json`), the same event model, the same derived state (including the Gate, `src/state/gate.ts`) and the same components. **The requester fixed their roles; they are not a recommendation.**
 
-Switch directions from the header, or with `?dir=1|2|3`.
+## Roles
 
-## Side by side
-
-| | 1 · Dev Console (requester-defined) | 2 · Mission Board | 3 · Storybook |
+| | 2 · Mission Board | 1 · Dev Console | 3 · Storybook |
 | --- | --- | --- | --- |
-| Audience | Engineers who read logs and traces | Operators, product reviewers, approvers | Non-technical viewers, demos, stakeholders |
-| Layout metaphor | Console: dense gate strip on top; Control Room as a **column graph** (brains → agents → tools → connectors → APIs), talk track as a side terminal | Operations board: gate as **numbered columns** (1 Request · 2 Query · 3 Decision · 4 Checks · 5 Inbox); Control Room as **swimlanes over time** (sideways sequence diagram); talk track as a **chapter board** | Editorial story: the quoted query leads the gate; **talk track is the main column**; Control Room as a **radial stage map** (brains in the center, workers, tools, outside services on the rim) |
-| Visual language | Near-black, subtle 24px grid, 1px borders, monospace for IDs, logs and talk track, restrained status accents plus one accent per brain mode, minimal decoration | Light grey board, white cards, sans-serif, rounded 8–10px, color reserved for status, pill-shaped mode badge | Warm paper, serif headings, large 15–16px body, rounded 14px cards and pill nodes, soft shadows |
-| Strength | Highest information density; call direction reads like a stack trace; keyboard-first | Best for order and hand-offs: you see *when* each actor acted and how calls and results pair up | Easiest to follow without training; narration is never hidden |
-| Trade-off | Busiest screen; needs a wide viewport to breathe | Topology is less visible (who is connected to whom) | Less dense; the graph is smaller than in Direction 1 |
-| Screenshots | [THINKING](screenshots/d1-thinking.png) · [handoff](screenshots/d1-handoff.png) · [RELEASED](screenshots/d1-released.png) | [THINKING](screenshots/d2-thinking.png) · [handoff](screenshots/d2-handoff.png) · [RELEASED](screenshots/d2-released.png) | [THINKING](screenshots/d3-thinking.png) · [handoff](screenshots/d3-handoff.png) · [RELEASED](screenshots/d3-released.png) |
+| **Role** | **Main portal view, default on load** | **Builder view only, never in demos** | **Intro only, never proof** |
+| How it appears | Every load (after the intro on first load) | Hidden by default behind the header **Builder view** switch. The switch is not remembered | Plays once on first load; the header **Intro** button replays it. Not offered as a normal direction |
+| Label | "MOCK REPLAY" in the header; Gate bar labelled mock replay | Banner **"Builder view — not for demo. Mock replay."** plus "MOCK REPLAY" in the header | Banner **"Intro — not proof. Mock replay."** plus "MOCK REPLAY" in the header |
+| Layer 1 | Numbered board (Request · Query · Decision · Checks · Inbox) with a one-line "Now:" status, readable in about 3 seconds | Dense dark strip | Story header that leads with the quoted query |
+| Layer 2 | **Timeline swimlanes**: light operations board, one lane per layer, time left to right, the Gate bar as a band between Layer 1 and Layer 2 | Column graph: brains → agents → tools → connectors → APIs | Radial stage map |
+| Talk track | **Cards grouped as Gate steps** (Restate · Human Approved · Command Ran · Test 10/10 + PR/Commit · Document Exists NOW · Release 6/6) | Terminal log | Large story column |
+| Screenshots (mock replay) | [THINKING](screenshots/d2-thinking.png) · [handoff](screenshots/d2-handoff.png) · [RELEASED](screenshots/d2-released.png) | [THINKING](screenshots/d1-thinking.png) · [handoff](screenshots/d1-handoff.png) · [RELEASED](screenshots/d1-released.png) | [THINKING](screenshots/d3-thinking.png) · [handoff](screenshots/d3-handoff.png) · [RELEASED](screenshots/d3-released.png) |
 
-### Direction 2: Mission Board (rationale)
+Also: [the Gate bar](screenshots/gate-bar.png) (Mission Board at e048, 4/6) and ["Record unreadable"](screenshots/record-unreadable.png) (Mission Board at e004).
 
-This direction is for operators and product reviewers, who care more about sequence and hand-offs than about topology.
-- **Gate:** a numbered board of columns: Request, Query, Decision, Checks and Inbox.
-- **Control Room:** a swimlane flow with one lane per layer of the system and one row per node. Time runs left to right, and every event is drawn as an arrow between node rows in its own column, like a sequence diagram turned on its side.
-- **Talk track:** a board with one column per chapter.
-- **Visual language:** light theme, sans-serif, roomy cards, and color reserved for status.
+**How the intro (Storybook) behaves**
+- **First load:** auto-plays the main replay from e001 at 2x for at most 60 seconds or until the replay ends, whichever comes first. It then switches to Mission Board at e001, paused.
+- **Skip:** ends it early.
+- **First-load memory:** kept in `localStorage`, wrapped in try/catch. If storage is unavailable, the intro shows again.
+- **Reduced motion:** a static intro (one fixed frame, e018) with Skip, still capped at 60 seconds.
 
-### Direction 3: Storybook (rationale)
+## The Gate bar
 
-This direction is for non-technical viewers and presentations.
-- **Talk track:** leads as a large, chapter-by-chapter story column with serif headings.
-- **Gate:** opens with the quoted query.
-- **Control Room:** a compact stage map. The brains sit in the center, agents around them, tools on the next ring and outside services on the rim, so you can see the work move outward.
-- **Visual language:** warm paper colors, large type, rounded cards. Plain words come first, and technical detail is one click away in the detail drawer.
+`Gate = Restate + Human Approved + Command Ran + Test 10/10 + Document Exists NOW + PR/Commit`
 
-## Recommendation
+- It sits between Layer 1 and Layer 2, pinned with the header and Layer 1. It is the only crossing point.
+- It shows each category's status, "n/6 met" and a mock replay label.
+- **Two-sided:**
+  - to enter Building = Restate + Human Approved
+  - to release = all 6
+  - HOLD = "No build crosses"
+- **How each kind of edge is drawn:**
+  - **Thinking traffic:** a dotted read-only line, never blocked.
+  - **Build traffic:** drawn through the bar only once Building is entered. Before that it is a stub that stops at the bar with a red bar mark.
+  - **Release traffic:** a thick RELEASED-coloured line only at 6/6. Before that it is a stub that stops at the bar.
 
-**I recommend Direction 1 (Dev Console) as the default, with Direction 3 (Storybook) as the presentation mode, both switchable as they are today.**
+**Category → verifier_result mapping**, by the matching verifier_check's `checking` text:
 
-- Direction 1 fits the product's real users: people who supervise agents, watch tool, connector and API calls, and need to spot a failed call or a paused approval fast. The column graph makes direction of work visible (left = thinking, right = outside world), and the density keeps the Gate, Control Room, timeline and talk track on one screen at laptop width.
-- Direction 3 is the one to put in front of a non-technical decision-maker. The talk track already carries the full story in plain language, and the stage map shows "work moving outward" with no legend needed.
-- Direction 2 is the strongest *analysis* view, because it is the only one that shows timing and call/result pairing at a glance. However, it hides topology. I'd keep it as an optional "sequence" view inside Direction 1 rather than a separate theme, if you want to reduce to two.
+| Category | verifier_check | verifier_result |
+| --- | --- | --- |
+| Test 10/10 | e062 verifier-1 "All tests that ran passed" | e063 pass |
+| Document Exists NOW | e050 verifier-2 "Each PDF renders and follows the template" | e053 pass |
+
+In the main mock replay, the Gate reaches 6/6 at e063, before the RELEASED mode change (e057 is checked by validation check #22). Release is never shown at 5/6.
 
 ## Assumptions
 
-**Scope and behaviour**
-1. **Replay decisions:** Approve / Decline show the *recorded* decision. The recorded button is enabled and jumps to that decision event; the other is disabled. There is no live branching.
-2. **Initial mode:** the mode before the first event is THINKING, the default. The first `mode_change` after the query is therefore THINKING → THINKING (the "new query resets the mode" event).
-3. **Final user decision:** this is modelled as a second `acceptance` (approved, for R-2) in the Release chapter, before the RELEASED `mode_change`. The validator's decline/approve rule uses the first declined and the next approved acceptance.
-4. **Approvals:** these are raised by the Builder lead (the requester pauses). AP-1, sending a test email to the 6 managers, is declined. AP-2, sending to the sandbox inbox only, is approved.
-5. **The API that fails and is retried** is called by the Code execution tool (tool → API). Connectors also call out, so both "tools or connectors call APIs" cases appear.
-6. **Brain mode chips:**
-   - THINKING: the Governing brain is *thinking* and everything else is *dormant*.
-   - Acceptance: the Governing brain becomes *done*.
-   - The stage-A handoff wakes the Builder (*building*). Other agents wake on their first event in ACCEPTED.
-   - RELEASED: every awake brain or agent becomes *done*.
-7. **THINKING-mode dimming:** all brains and agents except the Governing brain are dimmed. Tools and connectors stay lit only if the Governing brain read from them.
+**Data and validation**
+1. **Exceptions to the main scenario (approved):**
+   - **A1, e061:** a GitHub commit/PR `connector_call`, connector copied from e030, placed after e047.
+   - **The appended verifier pair, e062/e063:** after e054.
+   - **Validation edits:** the range becomes 45–63, check #4 is reworded, and check #22 is added.
+   - **Unchanged:** e001–e060 are byte-identical to commit 6029daf, and check #4 compares each against a stored sha256.
+   - **Narration left as it was:** e055 still says "All three verifiers passed". It was written before the appended check and was deliberately not edited.
+2. **Command Ran** uses the first Bash result whose own output says `exit 0` (e044). The test run's output (e047) has no exit status, so it is not used for this category.
+3. **Test 10/10 counts** are parsed from the test result's output ("18 passed, 0 failed" → 18/18).
+4. **Document Exists NOW** stays met after e053 for the rest of the replay. The mock has no later event that removes the document.
+5. **Crossing events** are events whose two nodes are in different layers. Events between two gate nodes (query, acceptance, verifier results to the orchestrator) don't cross.
+6. **Classification of crossing traffic:**
+   - **Release traffic:** the RELEASED mode change, the Stage B handoff and the release.
+   - **Thinking traffic:** anything that crosses while mode is THINKING.
+   - **Build traffic:** everything else.
+7. **"Record unreadable"** has 4 events, and none of them cross layers:
+   - the query (user → orchestrator)
+   - the THINKING mode change (an orchestrator self-event)
+   - the failed read (Governing brain → File tool, status `fail`)
+   - "Memory fails." (a Governing brain self-message)
 
-**Data and events**
+   Its narration says the record could not be read. It shows HOLD from the first event.
 
-8. **Stage B node:** the one stage-B node, `api-live` ("Live report delivery"), is shown locked (dashed, lock icon) until the stage-B handoff.
-9. **Payments connector:** it is in the registry but unused in this scenario. It shows that the registry lists every node that *can* appear.
-10. **Gate ports:** events between gate nodes and control-room nodes are drawn to three ports on the VM window's top edge: User · Approval inbox, Orchestrator, Verifiers. A paused requester keeps a dashed line up to the inbox port until the approval is answered.
-11. **Edge colors** come from event type: message, call, result, read-only (any call during THINKING), approval, verify, handoff/mode, failed. Failed calls are red, dashed and marked with an ✕. The graph shows the last 6 events, fading with age.
-12. **Mock spend** is a per-event-type cost table in `session.json` and is labelled "mock". Model names are display strings such as `reasoning-xl (mock)`.
-13. **Mock identities:** names are role labels ("Requester (Sales Ops)"), recipients are "test placeholders", and evidence links use a pseudo-scheme `evidence://…` that opens the detail drawer.
-14. **Thinking pipeline** progress is out of 6 (4 thinking steps + options + restatement).
+**App behaviour**
 
-**Platform and checks**
-
-15. **Gate visibility:** the header and the Gate are sticky (always visible) on viewports at least 760px tall. If the Gate's content is taller than its slot (38–48% of the viewport height), it scrolls inside its own box. This happens at tablet width and short laptop screens.
-16. **Keyboard shortcuts** (space, ←/→, Esc) work in all three directions, not only Direction 1. Space is ignored while a button, input or select has focus, so it doesn't double-fire.
-17. **Live stream:** `StreamEventSource` (Server-Sent Events) is an example adapter, enabled only when `VITE_EVENT_STREAM_URL` is set. It was not exercised against a real stream; only the mock path was run.
-18. **Fonts:** only system font stacks are used, so the app does not depend on a font network fetch. Rendering differs slightly by OS.
-19. **Contrast measurement:** `check:ui` temporarily un-sticks the header and removes Direction 1's 2.5%-white grid lines while it measures, so axe can read backgrounds. A token check then covers text axe cannot measure: every text color on every surface, including 16% tints.
-20. **Vite:** pinned to 6.4.5, the latest 6.x released more than two weeks ago at build time, because `npm audit` flagged 6.3.5.
-21. **Outside projects:** no code, assets, logos or branding were taken from other visualizers. Interaction ideas (timeline scrubber, swimlanes, detail drawer) are generic patterns.
+8. **Deep links:** an explicit `view`, `scenario` or `at` in the URL skips the first-load intro. `?view=storybook` shows a static, labelled intro frame; the screenshots use it.
+9. **Approve / Decline** show the recorded decision. The recorded one is enabled and jumps to that event; there is no live branching.
+10. **Pinned area:** the header, Layer 1 and the Gate bar are pinned on screens at least 760px tall. Layer 1 scrolls inside its own box when its content is taller than about 31% of the screen height.
+11. **Keyboard shortcuts** (space, ←/→, Esc) work in every view.
+12. **Live stream:** the example SSE adapter (`VITE_EVENT_STREAM_URL`) has not been run against a real stream. Only the mock replay path has been run.
+13. **Contrast measurement:** `check:ui` temporarily un-sticks the header and removes Direction 1's 2.5%-white grid lines while it measures, so axe can read backgrounds. A token check covers text axe cannot measure.
+14. **Fonts and versions:** only system fonts are used. Vite is pinned to 6.4.5.
+15. **Outside projects:** no code, assets, logos or branding were taken from other projects.

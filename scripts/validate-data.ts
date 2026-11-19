@@ -1,7 +1,10 @@
-// Validates src/data/nodes.json and src/data/scenario.json.
+// Validates src/data/nodes.json and both scenarios (all mock replay data):
+//   1. Main scenario        src/data/scenario.json                  (22 checks)
+//   2. "Record unreadable"  src/data/scenario-record-unreadable.json (its own checks)
 // Run with: npm run validate:data
-// Prints a report and exits non-zero on any failure.
+// Prints a separate report for each scenario and exits non-zero if either fails.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,18 +21,25 @@ import {
   type PayloadMap,
   type ReplayEvent,
 } from "../src/types/events";
+import { computeGate, crossesGate } from "../src/state/gate";
 import { findSecrets } from "./secret-patterns";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodes = JSON.parse(readFileSync(resolve(root, "src/data/nodes.json"), "utf8")) as Node[];
 const events = JSON.parse(readFileSync(resolve(root, "src/data/scenario.json"), "utf8")) as ReplayEvent[];
+const unreadable = JSON.parse(readFileSync(resolve(root, "src/data/scenario-record-unreadable.json"), "utf8")) as ReplayEvent[];
+const baseline = JSON.parse(readFileSync(resolve(root, "scripts/baseline/main-e001-e060.json"), "utf8")) as {
+  events: { id: string; sha256: string }[];
+};
 
 interface Check {
   name: string;
   ok: boolean;
   details: string[];
 }
-const checks: Check[] = [];
+const mainChecks: Check[] = [];
+const unreadableChecks: Check[] = [];
+let checks: Check[] = mainChecks; // the list `check` currently appends to
 function check(name: string, fn: (fail: (msg: string) => void) => void): void {
   const details: string[] = [];
   try {
@@ -68,8 +78,9 @@ check("nodes: unique ids, valid kind/layer, field rules", (fail) => {
 });
 
 // ---------- basic event fields ----------
-check("events: count between 45 and 60", (fail) => {
-  if (events.length < 45 || events.length > 60) fail(`found ${events.length} events`);
+// Range 45-63: 60 original events + exception A1 (e061) + the appended verifier pair (e062, e063).
+check("events: count between 45 and 63", (fail) => {
+  if (events.length < 45 || events.length > 63) fail(`found ${events.length} events`);
 });
 
 const counts = new Map<EventType, number>();
@@ -80,11 +91,34 @@ check("events: every EventType appears at least once", (fail) => {
   for (const t of counts.keys()) if (!EVENT_TYPES.includes(t)) fail(`unknown type ${t}`);
 });
 
-check("events: ids unique and sequential (e001, e002, ...)", (fail) => {
-  events.forEach((e, i) => {
-    const expected = "e" + String(i + 1).padStart(3, "0");
-    if (e.id !== expected) fail(`index ${i}: id ${e.id}, expected ${expected}`);
+// Appended events and where they must sit (each is placed right after the given event).
+const APPENDED: { id: string; after: string }[] = [
+  { id: "e061", after: "e047" }, // exception A1: commit + PR (mock)
+  { id: "e062", after: "e054" }, // verifier-1 check: "All tests that ran passed"
+  { id: "e063", after: "e062" }, // its verifier_result
+];
+check("events: ids unique; e001-e060 unchanged and in order; e061-e063 are the only appended ids, at their stated positions", (fail) => {
+  const ids = events.map((e) => e.id);
+  if (new Set(ids).size !== ids.length) fail("duplicate ids");
+  // e001-e060 unchanged: byte-identical to commit 6029daf (sha256 of each event's JSON).
+  const original = events.filter((e) => !APPENDED.some((a) => a.id === e.id));
+  if (original.length !== baseline.events.length) fail(`expected ${baseline.events.length} original events, found ${original.length}`);
+  original.forEach((e, i) => {
+    const b = baseline.events[i];
+    if (!b) return;
+    if (e.id !== b.id) fail(`original event #${i + 1}: id ${e.id}, expected ${b.id} (order changed)`);
+    const h = createHash("sha256").update(JSON.stringify(e)).digest("hex");
+    if (h !== b.sha256) fail(`${e.id} differs from the original at 6029daf`);
   });
+  // Only the stated appended ids, each right after its anchor.
+  const extra = ids.filter((id) => !baseline.events.some((b) => b.id === id));
+  const allowed = APPENDED.map((a) => a.id);
+  for (const id of extra) if (!allowed.includes(id)) fail(`unexpected appended id ${id}`);
+  for (const a of APPENDED) {
+    const i = ids.indexOf(a.id);
+    if (i < 0) fail(`appended id ${a.id} missing`);
+    else if (ids[i - 1] !== a.after) fail(`${a.id} must come right after ${a.after}, found after ${ids[i - 1]}`);
+  }
 });
 
 check("events: t strictly increasing", (fail) => {
@@ -420,10 +454,98 @@ check("safety: no real URLs, email addresses or phone numbers in mock data", (fa
   for (const p of phones) if (/\d{3}.*\d{3}.*\d{3}/.test(p) && !/^\d{1,3}(,\d{3})+$/.test(p)) fail(`phone-like number: ${p}`);
 });
 
+// ---------- check #22: the Gate at release ----------
+check("gate: Gate is 6/6 at the RELEASED mode_change (same code as the UI)", (fail) => {
+  const i = events.findIndex((e) => e.type === "mode_change" && pay<"mode_change">(e).to === "RELEASED");
+  if (i < 0) return fail("no RELEASED mode_change");
+  const g = computeGate(nodes, events, i);
+  if (g.metCount !== 6) fail(`Gate is ${g.metCount}/6 at ${events[i].id}`);
+  for (const c of g.categories) if (!c.met) fail(`${c.label} not met: ${c.detail}`);
+});
+
+// =====================================================================
+// Scenario 2: "Record unreadable"
+// =====================================================================
+checks = unreadableChecks;
+const ue = unreadable;
+const isBrainish = (id: string) => ["brain", "agent"].includes(nodeById.get(id)?.kind ?? "");
+
+check("basic: ids sequential (e001, e002, ...), t strictly increasing", (fail) => {
+  ue.forEach((e, i) => {
+    const expected = "e" + String(i + 1).padStart(3, "0");
+    if (e.id !== expected) fail(`index ${i}: id ${e.id}, expected ${expected}`);
+    if (i > 0 && !(e.t > ue[i - 1].t)) fail(`${e.id}: t=${e.t} not > ${ue[i - 1].t}`);
+  });
+  if (ue.length < 3 || ue.length > 8) fail(`expected about 4 events, found ${ue.length}`);
+});
+check("basic: from/to resolve to nodes.json", (fail) => {
+  for (const e of ue) {
+    if (!nodeIds.has(e.from)) fail(`${e.id}: from "${e.from}" not in nodes.json`);
+    if (!nodeIds.has(e.to)) fail(`${e.id}: to "${e.to}" not in nodes.json`);
+  }
+});
+check("basic: enum fields valid; summary <= 80, narrative <= 140; payload shapes", (fail) => {
+  for (const e of ue) {
+    if (!CHAPTERS.includes(e.chapter)) fail(`${e.id}: bad chapter ${e.chapter}`);
+    if (!MODES.includes(e.mode)) fail(`${e.id}: bad mode ${e.mode}`);
+    if (!STATUSES.includes(e.status)) fail(`${e.id}: bad status ${e.status}`);
+    if (!e.summary || e.summary.length > 80) fail(`${e.id}: summary length ${e.summary?.length ?? 0}`);
+    if (!e.narrative || e.narrative.length > 140) fail(`${e.id}: narrative length ${e.narrative?.length ?? 0}`);
+    if (!e.payload) fail(`${e.id}: payload missing`);
+    else if (EVENT_TYPES.includes(e.type)) for (const msg of shapes[e.type](e.payload as Record<string, unknown>, e)) fail(`${e.id}: ${msg}`);
+  }
+});
+check("only existing event types are used", (fail) => {
+  for (const e of ue) if (!EVENT_TYPES.includes(e.type)) fail(`${e.id}: unknown type ${e.type}`);
+});
+check("mode never leaves THINKING", (fail) => {
+  for (const e of ue) {
+    if (e.mode !== "THINKING") fail(`${e.id}: mode ${e.mode}`);
+    if (e.type === "mode_change" && pay<"mode_change">(e).to !== "THINKING") fail(`${e.id}: mode_change to ${pay<"mode_change">(e).to}`);
+  }
+});
+check("no handoff", (fail) => {
+  for (const e of ue) if (e.type === "handoff") fail(`${e.id}: handoff`);
+});
+check("no acceptance", (fail) => {
+  for (const e of ue) if (e.type === "acceptance") fail(`${e.id}: acceptance`);
+});
+check("all 6 Gate categories not met at every point (same code as the UI)", (fail) => {
+  for (let i = 0; i < ue.length; i++) {
+    const g = computeGate(nodes, ue, i);
+    for (const c of g.categories) if (c.met) fail(`${ue[i].id}: ${c.label} is met`);
+    if (!g.hold) fail(`${ue[i].id}: HOLD is off`);
+  }
+});
+check('the only brain output is the agent_message "Memory fails."', (fail) => {
+  // brain output = any event sent by a brain/agent other than its own thinking steps
+  const outputs = ue.filter((e) => isBrainish(e.from) && e.type !== "thinking_step");
+  if (outputs.length !== 1) fail(`found ${outputs.length} brain outputs: ${outputs.map((e) => `${e.id} ${e.type}`).join(", ")}`);
+  const o = outputs[0];
+  if (o && (o.type !== "agent_message" || (o.payload as { text?: string })?.text !== "Memory fails."))
+    fail(`${o.id}: expected agent_message "Memory fails.", found ${o.type} ${JSON.stringify(o.payload)}`);
+  for (const e of ue) if (isBrainish(e.from) && e.from !== "brain-governing") fail(`${e.id}: ${e.from} is active`);
+});
+check("the read step has status fail", (fail) => {
+  const reads = ue.filter((e) => e.type === "thinking_step" && pay<"thinking_step">(e).step === "read");
+  if (reads.length === 0) fail("no read step");
+  for (const r of reads) if (r.status !== "fail") fail(`${r.id}: status ${r.status}`);
+});
+check("no event crosses layers (nothing crosses the Gate)", (fail) => {
+  for (const e of ue) if (crossesGate(e, nodeById)) fail(`${e.id}: ${e.from} -> ${e.to} crosses the Gate`);
+});
+check("safety: no secret-like content, URLs, emails or phone numbers", (fail) => {
+  const all = JSON.stringify(ue);
+  const hits = findSecrets(all);
+  if (hits.length) fail(`looks like a secret (${hits.join(", ")})`);
+  if (/\b[a-z][a-z0-9+.-]*:\/\/[^\s"]+/i.test(all)) fail("URL in data");
+  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(all)) fail("email address in data");
+});
+
 // ---------- report ----------
 const line = "-".repeat(72);
 console.log(line);
-console.log("validate:data  src/data/nodes.json + src/data/scenario.json");
+console.log("validate:data  [1/2] MAIN SCENARIO (mock replay)  src/data/nodes.json + src/data/scenario.json");
 console.log(line);
 console.log(`nodes: ${nodes.length}   events: ${events.length}   duration: ${(events.at(-1)?.t ?? 0) / 1000}s`);
 console.log("");
@@ -433,12 +555,37 @@ console.log("");
 console.log("Count per chapter:");
 for (const c of CHAPTERS) console.log(`  ${c.padEnd(20)} ${String(events.filter((e) => e.chapter === c).length).padStart(3)}`);
 console.log("");
-console.log("Checks:");
-for (const c of checks) {
-  console.log(`  [${c.ok ? "ok  " : "FAIL"}] ${c.name}`);
-  for (const d of c.details) console.log(`         - ${d}`);
+console.log("");
+const g22 = computeGate(nodes, events, events.findIndex((e) => e.type === "mode_change" && pay<"mode_change">(e).to === "RELEASED"));
+console.log("Gate at the RELEASED mode_change (mock replay):");
+for (const c of g22.categories) console.log(`  ${c.met ? "met    " : "NOT met"} ${c.label.padEnd(20)} ${c.detail}`);
+console.log("");
+function printChecks(list: Check[]) {
+  list.forEach((c, i) => {
+    console.log(`  #${String(i + 1).padStart(2)} [${c.ok ? "ok  " : "FAIL"}] ${c.name}`);
+    for (const d of c.details) console.log(`             - ${d}`);
+  });
+  const failed = list.filter((c) => !c.ok).length;
+  console.log(line);
+  console.log(`${list.length - failed}/${list.length} checks ok, ${failed} failed`);
+  return failed;
 }
-const failed = checks.filter((c) => !c.ok).length;
+console.log("Checks:");
+const mainFailed = printChecks(mainChecks);
+
+console.log("");
 console.log(line);
-console.log(`${checks.length - failed}/${checks.length} checks ok, ${failed} failed`);
-process.exit(failed > 0 ? 1 : 0);
+console.log('validate:data  [2/2] "RECORD UNREADABLE" SCENARIO (mock replay)  src/data/scenario-record-unreadable.json');
+console.log(line);
+console.log(`events: ${ue.length}`);
+for (const e of ue) console.log(`  ${e.id} ${e.type.padEnd(14)} ${e.from} -> ${e.to}  [${e.mode}, ${e.status}]  ${e.summary}`);
+console.log("");
+const gU = computeGate(nodes, ue, ue.length - 1);
+console.log(`Gate at the last event: ${gU.metCount}/6 met, HOLD: ${gU.hold ? "on (No build crosses)" : "off"}`);
+console.log("");
+console.log("Checks:");
+const unreadableFailed = printChecks(unreadableChecks);
+
+console.log("");
+console.log(`SUMMARY  main: ${mainChecks.length - mainFailed}/${mainChecks.length} ok   record-unreadable: ${unreadableChecks.length - unreadableFailed}/${unreadableChecks.length} ok`);
+process.exit(mainFailed + unreadableFailed > 0 ? 1 : 0);

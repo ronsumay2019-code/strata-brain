@@ -1,8 +1,10 @@
 import { MODES, type Mode } from "../types/events";
+import type { ScenarioKey } from "../source";
 
 export interface DirectionMeta {
   id: number;
   name: string;
+  role: string;
   tagline: string;
   rationale: string;
 }
@@ -16,19 +18,26 @@ const MODE_HINT: Record<Mode, string> = {
 export function Header(props: {
   mode: Mode;
   modeKey: string;
-  directions: DirectionMeta[];
-  direction: number;
-  onDirection: (id: number) => void;
-  sourceLabel: string;
+  scenario: ScenarioKey;
+  scenarios: { key: ScenarioKey; label: string }[];
+  onScenario: (s: ScenarioKey) => void;
+  builder: boolean;
+  onBuilder: (on: boolean) => void;
+  onIntro: () => void;
+  introActive: boolean;
+  viewName: string;
 }) {
-  const { mode, directions, direction } = props;
+  const { mode } = props;
   const idx = MODES.indexOf(mode);
   return (
     <header className="app-header">
       <div className="brand">
         <span className="brand-title">Agent Flow Visualizer</span>
-        <span className="brand-sub">two-layer agent system · {props.sourceLabel}</span>
+        <span className="brand-sub">{props.viewName}</span>
       </div>
+      <span className="mock-badge" title="Everything on screen is a replay of recorded mock data, not a real run.">
+        MOCK REPLAY
+      </span>
 
       <div className="mode-indicator" role="status" aria-live="polite" aria-label={`Brain mode: ${mode}`}>
         <div key={props.modeKey} className={`mode-badge mode-${mode.toLowerCase()}`}>
@@ -50,19 +59,34 @@ export function Header(props: {
         <span className="mode-hint">{MODE_HINT[mode]}</span>
       </div>
 
-      <div className="direction-switch" role="group" aria-label="Design direction">
-        {directions.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            className={`dir-btn ${d.id === direction ? "is-on" : ""}`}
-            aria-pressed={d.id === direction}
-            onClick={() => props.onDirection(d.id)}
-            title={d.tagline}
-          >
-            <span className="dir-num">{d.id}</span> {d.name}
-          </button>
-        ))}
+      <div className="header-controls">
+        <label className="scenario-pick">
+          <span className="small muted">Scenario</span>
+          <select value={props.scenario} onChange={(e) => props.onScenario(e.target.value as ScenarioKey)} disabled={props.introActive}>
+            {props.scenarios.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="btn btn-ghost small intro-btn" onClick={props.onIntro} disabled={props.introActive}>
+          Intro
+        </button>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={props.builder}
+          className={`builder-switch ${props.builder ? "is-on" : ""}`}
+          onClick={() => props.onBuilder(!props.builder)}
+          disabled={props.introActive}
+          title="Builder view (Dev Console). Not for demo."
+        >
+          <span className="switch-track" aria-hidden="true">
+            <span className="switch-thumb" />
+          </span>
+          Builder view
+        </button>
       </div>
     </header>
   );

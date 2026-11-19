@@ -13,6 +13,7 @@ import {
   type ReplayEvent,
   type ThinkingStepName,
 } from "../types/events";
+import { computeGate, type GateState } from "./gate";
 
 export type BrainChip = "dormant" | "thinking" | "building" | "done";
 export type VerifierStatus = "idle" | "checking" | "pass" | "fail" | "n/a";
@@ -63,7 +64,7 @@ export interface ViewState {
   query?: PayloadMap["query"] & { t: number; eventId: string };
   lifecycle?: LifecycleStep;
   thinking: {
-    steps: Partial<Record<ThinkingStepName, PayloadMap["thinking_step"] & { eventId: string }>>;
+    steps: Partial<Record<ThinkingStepName, PayloadMap["thinking_step"] & { eventId: string; failed: boolean }>>;
     options?: OptionCard[];
     optionsEventId?: string;
     recommendedOptionId?: string;
@@ -87,6 +88,12 @@ export interface ViewState {
   /** Ids of brain/agent nodes woken by the current event (wake animation). */
   wokenNow: string[];
   released: boolean;
+  /** The Gate between Layer 1 and Layer 2 (same computation as the validator). */
+  gate: GateState;
+  /** Messages a brain sent to itself (its only visible output in THINKING). */
+  brainSays: { nodeId: string; text: string; eventId: string }[];
+  /** A thinking step failed (for example the record was unreadable). */
+  thinkingFailed: boolean;
 }
 
 const session = sessionJson as { costUsdByType: Partial<Record<EventType, number>> };
@@ -130,6 +137,9 @@ export function deriveState(nodes: Node[], events: ReplayEvent[], cursor: number
     handoffStage: null,
     wokenNow: [],
     released: false,
+    gate: computeGate(nodes, events, -1),
+    brainSays: [],
+    thinkingFailed: false,
   };
 
   for (let i = 0; i <= upto; i++) {
@@ -184,7 +194,8 @@ export function deriveState(nodes: Node[], events: ReplayEvent[], cursor: number
       }
       case "thinking_step": {
         const p = payloadOf(e, "thinking_step")!;
-        state.thinking.steps[p.step] = { ...p, eventId: e.id };
+        state.thinking.steps[p.step] = { ...p, eventId: e.id, failed: e.status === "fail" };
+        if (e.status === "fail") state.thinkingFailed = true;
         state.lifecycle = "Thinking";
         break;
       }
@@ -253,6 +264,11 @@ export function deriveState(nodes: Node[], events: ReplayEvent[], cursor: number
         if (v) Object.assign(v, { status: p.result, evidence: p.evidence, t: e.t, eventId: e.id });
         break;
       }
+      case "agent_message": {
+        if (e.from === e.to && byId.get(e.from)?.kind === "brain")
+          state.brainSays.push({ nodeId: e.from, text: payloadOf(e, "agent_message")!.text, eventId: e.id });
+        break;
+      }
       default:
         break;
     }
@@ -270,10 +286,11 @@ export function deriveState(nodes: Node[], events: ReplayEvent[], cursor: number
   }
 
   state.thinking.progress =
-    (["read", "analyze", "inspect", "dissect"] as ThinkingStepName[]).filter((s) => state.thinking.steps[s]).length +
+    (["read", "analyze", "inspect", "dissect"] as ThinkingStepName[]).filter((s) => state.thinking.steps[s] && !state.thinking.steps[s]!.failed).length +
     (state.thinking.options ? 1 : 0) +
     (state.thinking.restatements.length ? 1 : 0);
 
+  state.gate = computeGate(nodes, events, upto);
   state.actingNodeId = state.current?.from;
   state.orchestratorActivity = orchestratorActivity(state.current, state);
   state.userStatus = userStatus(state);
@@ -282,6 +299,7 @@ export function deriveState(nodes: Node[], events: ReplayEvent[], cursor: number
 
 function orchestratorActivity(e: ReplayEvent | undefined, s: ViewState): string {
   if (!e) return "Idle: waiting for a query";
+  if (s.thinkingFailed && s.mode === "THINKING") return "Holding: the record could not be read";
   if (s.released && e.type === "agent_message") return "Reporting the release to the user";
   switch (e.type) {
     case "query":
@@ -312,6 +330,7 @@ function orchestratorActivity(e: ReplayEvent | undefined, s: ViewState): string 
 function userStatus(s: ViewState): string {
   const e = s.current;
   if (!e) return "No query yet";
+  if (s.thinkingFailed && s.mode === "THINKING") return "On hold: the brain could not read the record";
   const pending = s.approvals.find((a) => !a.decision);
   if (pending) return `Approval needed: ${pending.action}`;
   switch (e.chapter) {
@@ -341,10 +360,12 @@ function userStatus(s: ViewState): string {
 }
 
 /** Visual category of an edge, used for color and line style. */
-export type EdgeKind = "message" | "call" | "result" | "read" | "approval" | "verify" | "error" | "handoff";
+export type EdgeKind = "message" | "call" | "result" | "read" | "approval" | "verify" | "error" | "handoff" | "release";
 
 export function edgeKind(e: ReplayEvent): EdgeKind {
   if (e.type === "error" || e.status === "fail") return "error";
+  const p = (e.payload ?? {}) as { to?: string; stage?: string };
+  if (e.type === "release" || (e.type === "handoff" && p.stage === "B") || (e.type === "mode_change" && p.to === "RELEASED")) return "release";
   if (e.mode === "THINKING" && ["thinking_step", "connector_call", "connector_result", "tool_call", "tool_result"].includes(e.type))
     return "read";
   switch (e.type) {
@@ -364,7 +385,6 @@ export function edgeKind(e: ReplayEvent): EdgeKind {
       return "verify";
     case "handoff":
     case "mode_change":
-    case "release":
       return "handoff";
     default:
       return "message";
@@ -380,6 +400,7 @@ export const EDGE_KIND_LABEL: Record<EdgeKind, string> = {
   verify: "Verify",
   error: "Failed",
   handoff: "Handoff / mode",
+  release: "Release (6/6)",
 };
 
 export function fmtTime(ms: number): string {

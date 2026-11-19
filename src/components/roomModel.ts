@@ -1,5 +1,6 @@
 import type { Node, NodeKind, ReplayEvent } from "../types/events";
 import { edgeKind, type EdgeKind, type ViewState } from "../state/derive";
+import { computeGate, crossesGate, crossingBlocked, crossingTraffic, type CrossingTraffic } from "../state/gate";
 
 export interface GatePort {
   id: string;
@@ -7,7 +8,7 @@ export interface GatePort {
   x: number; // 0..1 across the room
 }
 
-/** Where gate-layer nodes attach to the Control Room (top edge of the VM window). */
+/** The Gate bar's crossing points: where gate-layer nodes attach to the Control Room. */
 export const GATE_PORTS: GatePort[] = [
   { id: "user", label: "User · Approval inbox", x: 0.16 },
   { id: "orchestrator", label: "Orchestrator", x: 0.5 },
@@ -33,7 +34,21 @@ export interface VisibleEdge {
   event: ReplayEvent;
   index: number;
   age: number; // 0 = current event
+  /** Display kind. Crossing edges: thinking traffic is drawn "read", release traffic "release". */
   kind: EdgeKind;
+  /** Crosses the Gate bar (Layer 1 <-> Layer 2). */
+  crossing?: CrossingTraffic;
+  /** Blocked at the Gate bar (drawn as a stub that stops at the bar). */
+  blocked?: boolean;
+}
+
+/** How an edge is drawn, including how it passes (or does not pass) the Gate bar. */
+export function edgeView(e: ReplayEvent, index: number, events: ReplayEvent[], byId: Map<string, Node>): Pick<VisibleEdge, "kind" | "crossing" | "blocked"> {
+  if (!crossesGate(e, byId)) return { kind: edgeKind(e) };
+  const crossing = crossingTraffic(e);
+  const blocked = crossingBlocked(crossing, computeGate([...byId.values()], events, index));
+  const kind: EdgeKind = crossing === "thinking" ? "read" : crossing === "release" ? "release" : edgeKind(e);
+  return { kind, crossing, blocked };
 }
 
 /** The most recent `window` events that draw an edge inside the Control Room. */
@@ -47,7 +62,7 @@ export function visibleEdges(events: ReplayEvent[], cursor: number, byId: Map<st
     if (!a || !b) continue;
     if (a.layer === "gate" && b.layer === "gate") continue;
     if (portFor(a) && portFor(a) === portFor(b)) continue;
-    out.push({ event: e, index: i, age: cursor - i, kind: edgeKind(e) });
+    out.push({ event: e, index: i, age: cursor - i, ...edgeView(e, i, events, byId) });
   }
   return out;
 }

@@ -1934,3 +1934,480 @@ kbd {
     max-height: 38vh;
   }
 }
+
+/* ---------- mock replay labels and view banners ---------- */
+.mock-badge {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border: 2px dashed var(--wait);
+  color: var(--wait);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+.mock-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px dashed var(--wait);
+  color: var(--wait);
+  border-radius: 3px;
+  padding: 0 4px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.view-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 6px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.builder-banner {
+  background: color-mix(in srgb, var(--wait) 16%, var(--panel));
+  color: var(--text);
+}
+.intro-banner {
+  background: color-mix(in srgb, var(--m-thinking) 14%, var(--panel));
+  color: var(--text);
+}
+.intro-skip {
+  margin-left: auto;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scenario-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.scenario-pick select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 4px;
+  font-size: 12px;
+  max-width: 260px;
+}
+.builder-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text);
+}
+.switch-track {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  position: relative;
+  display: inline-block;
+}
+.switch-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: left 0.2s ease;
+}
+.builder-switch.is-on .switch-track {
+  background: color-mix(in srgb, var(--wait) 30%, var(--panel));
+  border-color: var(--wait);
+}
+.builder-switch.is-on .switch-thumb {
+  left: 13px;
+  background: var(--wait);
+}
+.builder-switch:disabled,
+.intro-btn:disabled,
+.scenario-pick select:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.gate-now {
+  margin-left: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---------- Gate bar ---------- */
+.gatebar {
+  position: relative;
+  margin: 0 16px 8px;
+  padding: 6px 10px 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.gatebar.is-hold {
+  border-color: var(--wait);
+  border-style: dashed;
+}
+.gatebar.is-crossing {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent);
+}
+.gatebar.is-release-open {
+  border-color: var(--m-released);
+}
+.gatebar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.gatebar-tag {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  border: 1px solid var(--text);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+.gatebar-formula {
+  font-size: 12px;
+  font-weight: 600;
+}
+.gatebar-count {
+  font-weight: 800;
+  font-size: 13px;
+}
+.hold-badge {
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--wait);
+  border: 2px solid var(--wait);
+  border-radius: var(--radius);
+  padding: 1px 8px;
+  background: color-mix(in srgb, var(--wait) 12%, var(--panel));
+}
+.gatebar-cats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 5px 0;
+}
+.gate-cat {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 3px 6px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gate-cat.is-met {
+  border-left-color: var(--ok);
+}
+.gate-cat.is-unmet {
+  border-left-style: dashed;
+}
+.gate-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.gate-cat-mark {
+  font-weight: 800;
+}
+.gate-cat.is-met .gate-cat-mark,
+.gate-cat.is-met .gate-cat-state {
+  color: var(--ok);
+}
+.gate-cat-label {
+  font-weight: 700;
+  font-size: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.gate-cat-state {
+  color: var(--muted);
+}
+.gate-cat-detail {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.gate-cat-detail.link-btn {
+  color: var(--run);
+}
+.gatebar-sides {
+  font-size: 12px;
+}
+.gate-side {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1px 6px;
+}
+.gate-side.is-open {
+  border-color: var(--ok);
+}
+.gate-side.is-closed {
+  border-style: dashed;
+}
+.gate-side-name {
+  font-weight: 700;
+}
+.gate-crossing {
+  margin-left: auto;
+}
+.gatebar-ports {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 18px;
+}
+.gate-port {
+  position: absolute;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.gate-port-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: var(--panel);
+}
+.gate-port.is-active {
+  color: var(--text);
+  font-weight: 700;
+}
+.gate-port.is-active .gate-port-dot {
+  background: var(--focus);
+  border-color: var(--focus);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.gate-port.is-active.traffic-thinking .gate-port-dot {
+  background: var(--m-thinking);
+  border-color: var(--m-thinking);
+}
+.gate-port.is-active.traffic-release .gate-port-dot {
+  background: var(--m-released);
+  border-color: var(--m-released);
+}
+.gate-port.is-blocked .gate-port-dot {
+  background: var(--fail);
+  border-color: var(--fail);
+}
+@media (max-width: 1279px) {
+  .gatebar-cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gate-now {
+    display: block;
+    margin: 2px 0 0;
+  }
+}
+@media (max-width: 899px) {
+  .gatebar-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gate-crossing {
+    margin-left: 0;
+  }
+}
+
+/* edges at the Gate bar */
+.edge-release {
+  stroke: var(--m-released);
+  stroke-width: 3.2;
+}
+.arrowhead.edge-release,
+.edge-dot.edge-release {
+  fill: var(--m-released);
+  stroke: none;
+}
+.tick.edge-release {
+  fill: var(--m-released);
+}
+.edge-blocked {
+  stroke-dasharray: 2 3;
+}
+.edge-blocked-bar {
+  stroke: var(--fail);
+  stroke-width: 3;
+}
+.edge-blocked-label {
+  fill: var(--fail);
+}
+.edge-readonly-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--m-thinking);
+}
+.gateband {
+  fill: color-mix(in srgb, var(--text) 7%, transparent);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.gateband.is-hold {
+  stroke: var(--wait);
+  stroke-dasharray: 6 4;
+}
+.gateband.is-crossing {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+}
+.gateband-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.gate-cross-dot {
+  fill: var(--panel);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.gate-cross-dot.crossing-thinking {
+  stroke: var(--m-thinking);
+}
+.gate-cross-dot.crossing-release {
+  stroke: var(--m-released);
+}
+.lane-gateband {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-top: 1.5px solid var(--border-strong);
+  border-bottom: 1.5px solid var(--border-strong);
+  background: color-mix(in srgb, var(--text) 7%, var(--panel));
+}
+.lane-gateband.is-hold {
+  border-color: var(--wait);
+  border-style: dashed;
+}
+.lane-gateband-title {
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.flow-say {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--fail);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+}
+
+/* brain output ("Memory fails.") */
+.brain-output {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 10px 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--fail);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--fail) 8%, var(--panel));
+}
+.brain-output-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.brain-output-text {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+.node-say {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--fail);
+}
+.tone-fail-text {
+  color: var(--fail);
+}
+.t-step.is-failed {
+  border-color: var(--fail);
+}
+.t-step-status.is-failed {
+  color: var(--fail);
+  font-weight: 700;
+}
+
+/* talk track as Gate steps (Mission Board) */
+.gate-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 10px 2px;
+  font-size: 13px;
+}
+.gate-step-num {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.gate-step-title {
+  font-weight: 800;
+}
+.talk-sub .talk-chapter-head {
+  font-size: 11px;
+  padding: 6px 10px 0;
+}
+
+/* ---------- pinned area budget: header + Layer 1 + Gate bar ---------- */
+@media (max-width: 1599px) {
+  .mode-hint {
+    display: none;
+  }
+}
+@media (min-height: 761px) {
+  .gate-grid {
+    max-height: 31vh;
+  }
+}
+.gate {
+  padding-bottom: 6px;
+}
+.gate-title .mock-tag {
+  margin: 0 6px;
+}
+.gateband-label {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}

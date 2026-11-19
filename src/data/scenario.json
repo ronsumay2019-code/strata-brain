@@ -834,6 +834,23 @@
     }
   },
   {
+    "id": "e061",
+    "t": 87800,
+    "type": "connector_call",
+    "from": "brain-builder",
+    "to": "conn-github",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "conn.github commit report job + open PR (mock)",
+    "narrative": "The Builder saved the work as a commit and opened a pull request (mock replay).",
+    "payload": {
+      "connector": "GitHub",
+      "action": "commit report job and open PR (mock)",
+      "result": "commit and PR recorded (mock)"
+    }
+  },
+  {
     "id": "e048",
     "t": 88600,
     "type": "agent_message",
@@ -945,6 +962,39 @@
       "verifierId": "verifier-3",
       "result": "pass",
       "evidence": "evidence://Q-1042/verifier-3/outbound-log.txt"
+    }
+  },
+  {
+    "id": "e062",
+    "t": 99900,
+    "type": "verifier_check",
+    "from": "verifier-1",
+    "to": "probe-verifier",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "verifier-1 checking all tests that ran passed",
+    "narrative": "The first checker is now confirming that every test that ran passed.",
+    "payload": {
+      "verifierId": "verifier-1",
+      "checking": "All tests that ran passed"
+    }
+  },
+  {
+    "id": "e063",
+    "t": 100600,
+    "type": "verifier_result",
+    "from": "verifier-1",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "verifier-1: pass (all tests that ran passed)",
+    "narrative": "Confirmed: every test that ran passed.",
+    "payload": {
+      "verifierId": "verifier-1",
+      "result": "pass",
+      "evidence": "evidence://Q-1042/verifier-1/test-report.txt"
     }
   },
   {

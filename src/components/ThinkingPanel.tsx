@@ -12,14 +12,19 @@ interface Props {
   onSelect: (s: { type: "node" | "event"; id: string }) => void;
 }
 
-type StepStatus = "pending" | "active" | "done";
+type StepStatus = "pending" | "active" | "done" | "failed";
 
 export function ThinkingPanel({ state, open, onToggle, onSelect }: Props) {
   const th = state.thinking;
   const s = th.steps;
   const thinking = state.mode === "THINKING";
   const lastDone = th.progress; // number of completed pipeline steps
-  const status = (i: number): StepStatus => (i < lastDone ? "done" : i === lastDone && thinking && state.current ? "active" : "pending");
+  const order = ["read", "analyze", "inspect", "dissect"] as const;
+  const status = (i: number): StepStatus => {
+    if (i < 4 && s[order[i]]?.failed) return "failed";
+    if (state.thinkingFailed) return i < lastDone ? "done" : "pending";
+    return i < lastDone ? "done" : i === lastDone && thinking && state.current ? "active" : "pending";
+  };
   const latest = th.restatements[th.restatements.length - 1];
 
   return (
@@ -40,13 +45,27 @@ export function ThinkingPanel({ state, open, onToggle, onSelect }: Props) {
         {!thinking && <span className="muted small">kept in history</span>}
       </div>
 
+      {state.brainSays.length > 0 && (
+        <div className="brain-output" role="status">
+          <span className="brain-output-label small">Brain output (Governing brain)</span>
+          {state.brainSays.map((b) => (
+            <q key={b.eventId} className="brain-output-text">
+              {b.text}
+            </q>
+          ))}
+          {state.thinkingFailed && <span className="small muted">The record could not be read. Mode stays THINKING; nothing crosses the Gate.</span>}
+        </div>
+      )}
       {open && (
         <ol className="thinking-steps">
           <Step n={1} name="Read" status={status(0)} onOpen={s.read && (() => onSelect({ type: "event", id: s.read!.eventId }))}>
             {s.read ? (
-              <ul className="plain-list">
-                {s.read.items?.map((x) => <li key={x}>{x}</li>)}
-              </ul>
+              <>
+                <ul className="plain-list">
+                  {s.read.items?.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+                {s.read.failed && <p className="small tone-fail-text">Read failed: the record is unreadable.</p>}
+              </>
             ) : (
               <Empty>The query and the record entries it touches.</Empty>
             )}

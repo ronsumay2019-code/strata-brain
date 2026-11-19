@@ -12,10 +12,12 @@ interface Props {
   style?: React.CSSProperties;
   onSelect: (s: { type: "node"; id: string }) => void;
   selected?: boolean;
+  /** A message the node sent to itself (shown as its output, e.g. "Memory fails."). */
+  say?: string;
 }
 
 /** One node in the Control Room. A button, so it is keyboard reachable. */
-export function NodeCard({ node, state, flags, compact, style, onSelect, selected }: Props) {
+export function NodeCard({ node, state, flags, compact, style, onSelect, selected, say }: Props) {
   const chip = state.chips[node.id];
   const stateWords = [
     flags.paused && "paused, waiting for approval",
@@ -45,6 +47,7 @@ export function NodeCard({ node, state, flags, compact, style, onSelect, selecte
       </span>
       <span className="node-label">{node.label}</span>
       {!compact && node.model && <span className="node-model mono">{node.model}</span>}
+      {say && <q className="node-say">{say}</q>}
       <span className="node-chips">
         {chip && <BrainModeChip chip={chip} />}
         {node.credential === "vault" && <VaultChip />}
