@@ -1,0 +1,30 @@
+{
+  "name": "strata-brain-visualizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Interactive visualization of a two-layer agent system (Outside Gate + Virtual Machine Control Room), driven by replayed mock events.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "scan:secrets": "tsx scripts/scan-secrets.ts",
+    "screenshots": "node scripts/screenshots.mjs",
+    "check:ui": "node scripts/check-ui.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/react": "18.3.23",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.5.0",
+    "axe-core": "4.10.3",
+    "tsx": "4.19.4",
+    "typescript": "5.8.3",
+    "vite": "6.4.5"
+  }
+}

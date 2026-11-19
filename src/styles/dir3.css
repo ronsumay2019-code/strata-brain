@@ -1,0 +1,171 @@
+/* Direction 3: Storybook. Warm editorial; narrative column leads; stage-map Control Room. */
+body:has(.dir-3) {
+  background: #f7f1e6;
+}
+.dir-3 {
+  --bg: #f7f1e6;
+  --panel: #fffcf6;
+  --panel-2: #f9f3e8;
+  --border: #e2d6c1;
+  --border-strong: #a89880;
+  --text: #2b2118;
+  --muted: #6a5a4a;
+  --ok: #2f6b3a;
+  --fail: #b42318;
+  --wait: #8a5300;
+  --run: #1f5fa8;
+  --m-thinking: #6b3fa0;
+  --m-accepted: #175b5b;
+  --m-released: #8f2c6a;
+  --focus: #1f5fa8;
+  --radius: 14px;
+  --gap: 12px;
+  --shadow: 0 2px 6px rgba(80, 60, 30, 0.08);
+  --font-head: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-ui: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --room-h: clamp(520px, 64vh, 700px);
+  font-size: 15px;
+}
+.dir-3 .top-sticky {
+  background: var(--bg);
+}
+.dir-3 .brand-title {
+  font-size: 18px;
+}
+.dir-3 .mode-badge {
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.dir-3 .mode-badge-value {
+  font-family: var(--font-head);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+.dir-3 .mode-step {
+  border-radius: 999px;
+  font-family: var(--font-ui);
+}
+.dir-3 .card-title,
+.dir-3 .talk-chapter-head {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 16px;
+}
+/* gate as a story header: the quoted query leads */
+.dir-3 .gate-title {
+  font-family: var(--font-head);
+  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.dir-3 .gate-grid {
+  /* story header: the quoted query leads, then the decision, checks and inbox */
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.75fr) minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "query accept verif inbox user";
+}
+.dir-3 .query-text {
+  font-family: var(--font-head);
+  font-size: 17px;
+  line-height: 1.3;
+}
+.dir-3 .restatement-text {
+  font-family: var(--font-head);
+  font-size: 15px;
+}
+.dir-3 .lc-step {
+  border-radius: 999px;
+}
+@media (max-width: 1279px) {
+  .dir-3 .gate-user {
+    flex-direction: row;
+  }
+  .dir-3 .gate-user > .card {
+    flex: 1 1 0;
+  }
+  .dir-3 .gate-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr);
+    grid-template-areas:
+      "query accept"
+      "user accept"
+      "verif inbox";
+  }
+}
+@media (max-width: 899px) {
+  .dir-3 .gate-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "query query"
+      "user user"
+      "accept accept"
+      "verif inbox";
+  }
+}
+/* narrative first: the story column sits on the left and is wide */
+.dir-3 .main {
+  grid-template-columns: minmax(340px, 40%) minmax(0, 1fr);
+  grid-template-areas:
+    "thinking thinking"
+    "talk room";
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .dir-3 .main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "thinking" "talk" "room";
+  }
+}
+.dir-3 .talk-list {
+  max-height: calc(var(--room-h) + 160px);
+}
+.dir-3 .talk-chapter-head {
+  font-family: var(--font-head);
+  font-size: 18px;
+  padding: 14px 16px 4px;
+}
+.dir-3 .talk-line {
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 6px 16px;
+}
+.dir-3 .talk-line.is-current {
+  background: #fdf1d8;
+  border-left-color: var(--wait);
+  font-weight: 600;
+}
+.dir-3 .vm-window {
+  border-radius: 18px;
+}
+.dir-3 .vm-titlebar {
+  background: var(--panel-2);
+}
+.dir-3 .node-card {
+  border-radius: 999px;
+  align-items: center;
+  text-align: center;
+  padding: 6px 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.dir-3 .node-card .node-top {
+  justify-content: center;
+}
+.dir-3 .node-card .node-chips {
+  justify-content: center;
+}
+.dir-3 .node-card.kind-brain {
+  border-radius: 16px;
+}
+.dir-3 .thinking-panel,
+.dir-3 .t-step,
+.dir-3 .timeline,
+.dir-3 .talk,
+.dir-3 .card {
+  border-radius: 14px;
+}
+.dir-3 .t-step-name,
+.dir-3 .thinking-title,
+.dir-3 .vm-title {
+  font-family: var(--font-head);
+  font-size: 15px;
+}

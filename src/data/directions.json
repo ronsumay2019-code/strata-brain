@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "Dev Console",
+    "role": "Builder view only, never in demos. Hidden by default behind the Builder view switch.",
+    "tagline": "Builder view: open-source developer-tool style, dark",
+    "rationale": "Builder view — not for demo. Mock replay. A near-black, grid-backed console for builders who read logs: thin 1px borders, monospace IDs, logs and talk track, restrained status accents and one accent per brain mode. The Control Room is a column graph (brains, agents, tools, connectors, APIs from left to right). Dense, undecorated, keyboard-first."
+  },
+  {
+    "id": 2,
+    "name": "Mission Board",
+    "role": "Main portal view, default on load.",
+    "tagline": "Main portal: light operations board, swimlanes over time",
+    "rationale": "The main portal view. Layer 1 is a numbered board (Request, Query, Decision, Checks, Inbox) with a one-line status so it reads in about 3 seconds. The Gate bar sits between Layer 1 and Layer 2 as the only crossing point. Layer 2 is a swimlane timeline: one lane per layer of the system, time left to right, every event an arrow between lanes. The talk track is a board of Gate steps. Everything shown is a mock replay."
+  },
+  {
+    "id": 3,
+    "name": "Storybook",
+    "role": "Intro only, never proof. At most the first 60 seconds, then Mission Board.",
+    "tagline": "Intro — not proof. Mock replay.",
+    "rationale": "Intro — not proof. Mock replay. A warm, narrative-first layout used only as a short intro: the talk track leads as a story column and the Control Room is a radial stage map. It plays once on first load (at most 60 seconds), can be skipped, and can be replayed from the Intro button. It is never used as evidence."
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-2001 submitted by user",
+    "narrative": "A new query arrived: summarize last month's sales from the record.",
+    "payload": {
+      "queryId": "Q-2001",
+      "text": "Summarize last month's sales from the record.",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1200,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is in Thinking mode. Nothing can be built yet.",
+    "payload": { "from": "THINKING", "to": "THINKING" }
+  },
+  {
+    "id": "e003",
+    "t": 3000,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-file",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "think.read: record unreadable (read-only)",
+    "narrative": "The Governing brain tried to read the record, but the record could not be read.",
+    "payload": { "step": "read", "items": ["Record: monthly sales (unreadable)"] }
+  },
+  {
+    "id": "e004",
+    "t": 4800,
+    "type": "agent_message",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "brain-governing: Memory fails.",
+    "narrative": "The Governing brain says only: Memory fails. Nothing moves past the Gate.",
+    "payload": { "text": "Memory fails." }
+  }
+]
