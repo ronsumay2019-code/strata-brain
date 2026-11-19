@@ -1,0 +1,28 @@
+[
+  { "id": "user", "kind": "user", "label": "Requester (Sales Ops)", "layer": "gate" },
+  { "id": "orchestrator", "kind": "orchestrator", "label": "Orchestrator", "layer": "gate" },
+  { "id": "verifier-1", "kind": "verifier", "label": "Verifier 1 · Numbers", "layer": "gate" },
+  { "id": "verifier-2", "kind": "verifier", "label": "Verifier 2 · Rendering", "layer": "gate" },
+  { "id": "verifier-3", "kind": "verifier", "label": "Verifier 3 · Safety", "layer": "gate" },
+
+  { "id": "brain-governing", "kind": "brain", "label": "Governing brain", "layer": "control_room", "stage": "A", "model": "reasoning-xl (mock)" },
+  { "id": "brain-builder", "kind": "brain", "label": "Builder lead", "layer": "control_room", "stage": "A", "model": "builder-l (mock)" },
+  { "id": "worker-1", "kind": "agent", "label": "Data worker", "layer": "control_room", "stage": "A", "model": "worker-m (mock)" },
+  { "id": "worker-2", "kind": "agent", "label": "Report worker", "layer": "control_room", "stage": "A", "model": "worker-m (mock)" },
+  { "id": "worker-3", "kind": "agent", "label": "Test worker", "layer": "control_room", "stage": "A", "model": "worker-s (mock)" },
+  { "id": "probe-verifier", "kind": "agent", "label": "Verifier probe", "layer": "control_room", "stage": "A", "model": "probe-s (mock)" },
+
+  { "id": "tool-file", "kind": "tool", "label": "File read/write", "layer": "control_room", "stage": "A" },
+  { "id": "tool-bash", "kind": "tool", "label": "Bash", "layer": "control_room", "stage": "A" },
+  { "id": "tool-code", "kind": "tool", "label": "Code execution", "layer": "control_room", "stage": "A" },
+  { "id": "tool-search", "kind": "tool", "label": "Search", "layer": "control_room", "stage": "A" },
+
+  { "id": "conn-github", "kind": "connector", "label": "GitHub", "layer": "control_room", "stage": "A", "credential": "vault" },
+  { "id": "conn-database", "kind": "connector", "label": "Database", "layer": "control_room", "stage": "A", "credential": "vault" },
+  { "id": "conn-crm", "kind": "connector", "label": "CRM", "layer": "control_room", "stage": "A", "credential": "vault" },
+  { "id": "conn-email", "kind": "connector", "label": "Email", "layer": "control_room", "stage": "A", "credential": "vault" },
+  { "id": "conn-payments", "kind": "connector", "label": "Payments", "layer": "control_room", "stage": "A", "credential": "vault" },
+
+  { "id": "api-fx", "kind": "api", "label": "Exchange-rate API", "layer": "control_room", "stage": "A" },
+  { "id": "api-live", "kind": "api", "label": "Live report delivery", "layer": "control_room", "stage": "B" }
+]

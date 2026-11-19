@@ -1,0 +1,18 @@
+{
+  "sessionId": "vm-sbx-0142",
+  "title": "Virtual Machine Control Room",
+  "stageLabels": { "A": "Stage A · build-test", "B": "Stage B · live" },
+  "budgetUsd": 2.5,
+  "spendNote": "Mock spend, not real billing",
+  "costUsdByType": {
+    "thinking_step": 0.06,
+    "options_presented": 0.05,
+    "restatement": 0.03,
+    "agent_message": 0.02,
+    "tool_call": 0.04,
+    "connector_call": 0.03,
+    "api_request": 0.01,
+    "verifier_check": 0.05,
+    "release": 0.02
+  }
+}

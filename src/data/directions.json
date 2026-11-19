@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "name": "Dev Console",
+    "tagline": "Open-source developer-tool style, dark",
+    "rationale": "Defined by the requester. A near-black, grid-backed console for people who read logs for a living: thin 1px borders, monospace IDs, logs and talk track, restrained status accents (pass, fail, waiting, running) and one distinct accent per brain mode. The Control Room is a column graph (brains, agents, tools, connectors, APIs from left to right), so call direction reads like a stack trace. Dense, undecorated, keyboard-first (space, left and right arrows)."
+  },
+  {
+    "id": 2,
+    "name": "Mission Board",
+    "tagline": "Light operations board with swimlanes over time",
+    "rationale": "For operators and product reviewers who care about sequence and hand-offs more than topology. The Gate becomes a numbered board of columns (Request, Orchestrator, Decision, Checks, Inbox). The Control Room becomes a swimlane flow: one lane per layer of the system, time running left to right, every event drawn as an arrow between lanes, like a sequence diagram turned on its side. Light theme, sans-serif, roomy cards, and color reserved for status."
+  },
+  {
+    "id": 3,
+    "name": "Storybook",
+    "tagline": "Warm editorial layout, narrative first",
+    "rationale": "For non-technical viewers and presentations. The talk track leads as a large, chapter-by-chapter story column with serif headings, and the Control Room becomes a compact stage map: the brains sit in the center, workers around them, tools on the next ring and outside services on the rim, so you can see the work move outward. Warm paper colors, large type, rounded cards and plain words first, technical detail one click away."
+  }
+]

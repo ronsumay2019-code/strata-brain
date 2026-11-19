@@ -1,0 +1,1045 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-1042 submitted by user",
+    "narrative": "A new query arrived: build a monthly sales report.",
+    "payload": {
+      "queryId": "Q-1042",
+      "text": "Build a monthly sales report for the regional managers, emailed on the first business day of each month.",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1200,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "brain-governing",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is now in Thinking mode. Only the Governing brain is awake.",
+    "payload": {
+      "from": "THINKING",
+      "to": "THINKING"
+    }
+  },
+  {
+    "id": "e003",
+    "t": 2600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "brain-governing",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "orchestrator -> brain-governing: think through Q-1042",
+    "narrative": "The orchestrator passed the query to the Governing brain to think it through.",
+    "payload": {
+      "text": "Please think through Q-1042 and come back with three options."
+    }
+  },
+  {
+    "id": "e004",
+    "t": 4200,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-file",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "running",
+    "summary": "think.read: query + 3 record entries (read-only)",
+    "narrative": "The Governing brain is reading the query and the records it touches.",
+    "payload": {
+      "step": "read",
+      "items": [
+        "Query Q-1042 (text and requester)",
+        "Record: sales data layout, version 3",
+        "Record: list of regional managers",
+        "Record: last quarter's report template"
+      ]
+    }
+  },
+  {
+    "id": "e005",
+    "t": 6400,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "running",
+    "summary": "think.analyze: 3 in record, 3 not in record",
+    "narrative": "The Governing brain is checking what it already knows and what is missing.",
+    "payload": {
+      "step": "analyze",
+      "inRecord": [
+        "Sales table and its columns",
+        "Regions and their managers",
+        "Last quarter's report layout"
+      ],
+      "notInRecord": [
+        "Which currency to report in",
+        "Whether returns are subtracted",
+        "Exact send time"
+      ]
+    }
+  },
+  {
+    "id": "e006",
+    "t": 8600,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-search",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "running",
+    "summary": "think.inspect: 4 resources consulted (read-only)",
+    "narrative": "It is looking at the available resources, without changing anything.",
+    "payload": {
+      "step": "inspect",
+      "items": [
+        "Database: sales tables (read-only)",
+        "CRM: regional manager accounts (read-only)",
+        "Repository: report templates (read-only)",
+        "Email: message templates (read-only)"
+      ]
+    }
+  },
+  {
+    "id": "e007",
+    "t": 10200,
+    "type": "connector_call",
+    "from": "brain-governing",
+    "to": "conn-database",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "running",
+    "summary": "conn.database describe_tables (read-only)",
+    "narrative": "It asked the database to describe its tables, just to read them.",
+    "payload": {
+      "connector": "Database",
+      "action": "describe tables (read-only)"
+    }
+  },
+  {
+    "id": "e008",
+    "t": 11400,
+    "type": "connector_result",
+    "from": "conn-database",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "conn.database -> 4 tables, 23 columns",
+    "narrative": "The database described four tables. Nothing was changed.",
+    "payload": {
+      "connector": "Database",
+      "action": "describe tables (read-only)",
+      "result": "4 tables, 23 columns"
+    }
+  },
+  {
+    "id": "e009",
+    "t": 13600,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "running",
+    "summary": "think.dissect: 5 parts, 2 unknown",
+    "narrative": "The query was split into five parts; two of them are still unknown.",
+    "payload": {
+      "step": "dissect",
+      "parts": [
+        {
+          "text": "Monthly sales totals by region",
+          "known": true
+        },
+        {
+          "text": "Send to regional managers",
+          "known": true
+        },
+        {
+          "text": "First business day schedule",
+          "known": true
+        },
+        {
+          "text": "Currency for multi-region totals",
+          "known": false
+        },
+        {
+          "text": "How to treat returns",
+          "known": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "e010",
+    "t": 16000,
+    "type": "options_presented",
+    "from": "brain-governing",
+    "to": "orchestrator",
+    "chapter": "Options",
+    "mode": "THINKING",
+    "status": "waiting",
+    "summary": "options_presented: opt-a, opt-b, opt-c",
+    "narrative": "Three options are ready; the user is reviewing them.",
+    "payload": {
+      "options": [
+        {
+          "id": "opt-a",
+          "title": "Scheduled PDF report by email",
+          "reasoning": "Reuse last quarter's layout, build one PDF per region from the sales database, email it on the first business day.",
+          "sources": [
+            "Record: report template",
+            "Database: sales tables"
+          ]
+        },
+        {
+          "id": "opt-b",
+          "title": "Live dashboard plus monthly email",
+          "reasoning": "Build a dashboard page and email managers a short monthly summary with a link to it.",
+          "sources": [
+            "Database: sales tables",
+            "Email: message templates"
+          ]
+        },
+        {
+          "id": "opt-c",
+          "title": "Spreadsheet export to a shared folder",
+          "reasoning": "Lowest effort: export one spreadsheet per region and send managers a notice.",
+          "sources": [
+            "Database: sales tables",
+            "CRM: regional manager accounts"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "e011",
+    "t": 18600,
+    "type": "option_selected",
+    "from": "brain-governing",
+    "to": "orchestrator",
+    "chapter": "Options",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "option_selected: opt-b (recommended)",
+    "narrative": "The Governing brain recommends option B: a dashboard with a monthly email.",
+    "payload": {
+      "optionId": "opt-b"
+    }
+  },
+  {
+    "id": "e012",
+    "t": 20400,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "orchestrator",
+    "chapter": "Options",
+    "mode": "THINKING",
+    "status": "waiting",
+    "summary": "restatement R-1 rev 1 from opt-b",
+    "narrative": "The recommendation was written as one clear statement for the user to accept.",
+    "payload": {
+      "restatementId": "R-1",
+      "optionId": "opt-b",
+      "text": "Build a live sales dashboard and email the regional managers a monthly summary with a link, in US dollars, with returns subtracted.",
+      "revision": 1
+    }
+  },
+  {
+    "id": "e013",
+    "t": 24000,
+    "type": "acceptance",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "declined",
+    "summary": "acceptance R-1 rev 1: declined by user",
+    "narrative": "The user declined: they want a PDF report, not a dashboard.",
+    "payload": {
+      "restatementId": "R-1",
+      "decision": "declined",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e014",
+    "t": 26600,
+    "type": "option_selected",
+    "from": "user",
+    "to": "brain-governing",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "option_selected: opt-a (by user)",
+    "narrative": "The user picked option A, the scheduled PDF report, instead.",
+    "payload": {
+      "optionId": "opt-a"
+    }
+  },
+  {
+    "id": "e015",
+    "t": 28800,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "waiting",
+    "summary": "restatement R-2 rev 2 from opt-a",
+    "narrative": "A revised statement was written for option A.",
+    "payload": {
+      "restatementId": "R-2",
+      "optionId": "opt-a",
+      "text": "Each month, build one PDF sales report per region from the sales database, in US dollars with returns subtracted, and email it to the regional managers on the first business day.",
+      "revision": 2
+    }
+  },
+  {
+    "id": "e016",
+    "t": 32400,
+    "type": "acceptance",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "acceptance R-2 rev 2: approved by user",
+    "narrative": "The user approved the revised statement.",
+    "payload": {
+      "restatementId": "R-2",
+      "decision": "approved",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e017",
+    "t": 33600,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "brain-builder",
+    "chapter": "Acceptance",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "mode THINKING -> ACCEPTED",
+    "narrative": "The system is now in Accepted mode. Building can begin.",
+    "payload": {
+      "from": "THINKING",
+      "to": "ACCEPTED"
+    }
+  },
+  {
+    "id": "e018",
+    "t": 35000,
+    "type": "handoff",
+    "from": "orchestrator",
+    "to": "brain-builder",
+    "chapter": "Acceptance",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "handoff -> brain-builder, stage A",
+    "narrative": "The user approved the restatement; the Builder is waking up in the test area.",
+    "payload": {
+      "stage": "A",
+      "to": "brain-builder"
+    }
+  },
+  {
+    "id": "e019",
+    "t": 37000,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "worker-1",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "lead -> worker-1: pull last month's sales per region",
+    "narrative": "The Builder asked the Data worker to collect last month's sales.",
+    "payload": {
+      "text": "Pull last month's sales per region from the sandbox copy of the database."
+    }
+  },
+  {
+    "id": "e020",
+    "t": 38200,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "worker-2",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "lead -> worker-2: prepare PDF layout from template",
+    "narrative": "The Builder asked the Report worker to prepare the PDF layout.",
+    "payload": {
+      "text": "Prepare the PDF layout from last quarter's template."
+    }
+  },
+  {
+    "id": "e021",
+    "t": 39800,
+    "type": "connector_call",
+    "from": "worker-1",
+    "to": "conn-database",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "conn.database query monthly_sales (sandbox copy)",
+    "narrative": "The Data worker is asking the sales database for last month's numbers.",
+    "payload": {
+      "connector": "Database",
+      "action": "query monthly_sales (sandbox copy)"
+    }
+  },
+  {
+    "id": "e022",
+    "t": 41600,
+    "type": "connector_result",
+    "from": "conn-database",
+    "to": "worker-1",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "conn.database -> 1,284 rows, 6 regions",
+    "narrative": "The database returned sales for six regions.",
+    "payload": {
+      "connector": "Database",
+      "action": "query monthly_sales (sandbox copy)",
+      "result": "1,284 rows across 6 regions"
+    }
+  },
+  {
+    "id": "e023",
+    "t": 43200,
+    "type": "tool_call",
+    "from": "worker-1",
+    "to": "tool-code",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "tool.code aggregate_by_region.py",
+    "narrative": "The Data worker is adding up sales for each region.",
+    "payload": {
+      "tool": "code execution",
+      "input": "aggregate_by_region.py: total per region, subtract returns, convert to USD"
+    }
+  },
+  {
+    "id": "e024",
+    "t": 44400,
+    "type": "api_request",
+    "from": "tool-code",
+    "to": "api-fx",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "GET /v1/rates/monthly (attempt 1)",
+    "narrative": "The code is fetching exchange rates to convert totals into US dollars.",
+    "payload": {
+      "endpoint": "/v1/rates/monthly",
+      "method": "GET",
+      "attempt": 1
+    }
+  },
+  {
+    "id": "e025",
+    "t": 46600,
+    "type": "error",
+    "from": "api-fx",
+    "to": "tool-code",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "fail",
+    "summary": "HTTP 503 from /v1/rates/monthly (recoverable)",
+    "narrative": "The exchange-rate service was briefly unavailable; it will try again.",
+    "payload": {
+      "code": "HTTP_503",
+      "message": "Rates service temporarily unavailable",
+      "recoverable": true
+    }
+  },
+  {
+    "id": "e026",
+    "t": 48000,
+    "type": "api_request",
+    "from": "tool-code",
+    "to": "api-fx",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "GET /v1/rates/monthly (attempt 2)",
+    "narrative": "Second try at fetching the exchange rates.",
+    "payload": {
+      "endpoint": "/v1/rates/monthly",
+      "method": "GET",
+      "attempt": 2
+    }
+  },
+  {
+    "id": "e027",
+    "t": 49400,
+    "type": "api_response",
+    "from": "api-fx",
+    "to": "tool-code",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "200 OK /v1/rates/monthly (attempt 2)",
+    "narrative": "The exchange rates arrived on the second try.",
+    "payload": {
+      "endpoint": "/v1/rates/monthly",
+      "method": "GET",
+      "code": 200,
+      "attempt": 2
+    }
+  },
+  {
+    "id": "e028",
+    "t": 50800,
+    "type": "tool_result",
+    "from": "tool-code",
+    "to": "worker-1",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "tool.code -> 6 regional totals (USD)",
+    "narrative": "Totals for all six regions are ready, in US dollars.",
+    "payload": {
+      "tool": "code execution",
+      "output": "6 regional totals in USD, returns subtracted"
+    }
+  },
+  {
+    "id": "e029",
+    "t": 52400,
+    "type": "agent_message",
+    "from": "worker-1",
+    "to": "brain-builder",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "worker-1 -> lead: totals ready",
+    "narrative": "The Data worker told the Builder that the totals are ready.",
+    "payload": {
+      "text": "Totals ready for 6 regions (USD, returns subtracted)."
+    }
+  },
+  {
+    "id": "e030",
+    "t": 53800,
+    "type": "connector_call",
+    "from": "worker-2",
+    "to": "conn-github",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "conn.github read templates/report-monthly",
+    "narrative": "The Report worker is opening the report template from the code repository.",
+    "payload": {
+      "connector": "GitHub",
+      "action": "read templates/report-monthly"
+    }
+  },
+  {
+    "id": "e031",
+    "t": 55200,
+    "type": "connector_result",
+    "from": "conn-github",
+    "to": "worker-2",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "conn.github -> template loaded",
+    "narrative": "The template was loaded.",
+    "payload": {
+      "connector": "GitHub",
+      "action": "read templates/report-monthly",
+      "result": "template loaded (2 pages)"
+    }
+  },
+  {
+    "id": "e032",
+    "t": 56600,
+    "type": "tool_call",
+    "from": "worker-2",
+    "to": "tool-file",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "tool.file write reports/2026-10/*.pdf (sandbox)",
+    "narrative": "The Report worker is creating one PDF for each region.",
+    "payload": {
+      "tool": "file write",
+      "input": "render reports/2026-10/region-*.pdf (sandbox)"
+    }
+  },
+  {
+    "id": "e033",
+    "t": 58800,
+    "type": "tool_result",
+    "from": "tool-file",
+    "to": "worker-2",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "tool.file -> 6 PDFs written (sandbox)",
+    "narrative": "Six PDF reports were created in the test area.",
+    "payload": {
+      "tool": "file write",
+      "output": "6 PDF files written in the sandbox"
+    }
+  },
+  {
+    "id": "e034",
+    "t": 60400,
+    "type": "connector_call",
+    "from": "worker-2",
+    "to": "conn-crm",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "conn.crm lookup regional manager contacts",
+    "narrative": "The Report worker is looking up who should receive each report.",
+    "payload": {
+      "connector": "CRM",
+      "action": "look up regional manager contacts"
+    }
+  },
+  {
+    "id": "e035",
+    "t": 61800,
+    "type": "connector_result",
+    "from": "conn-crm",
+    "to": "worker-2",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "conn.crm -> 6 recipients (test placeholders)",
+    "narrative": "Six recipients were found, one for each region.",
+    "payload": {
+      "connector": "CRM",
+      "action": "look up regional manager contacts",
+      "result": "6 recipients (test placeholders)"
+    }
+  },
+  {
+    "id": "e036",
+    "t": 63800,
+    "type": "approval_requested",
+    "from": "brain-builder",
+    "to": "user",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "waiting",
+    "summary": "approval AP-1: send test email to 6 managers",
+    "narrative": "The Builder is waiting for the user to approve sending a test email.",
+    "payload": {
+      "approvalId": "AP-1",
+      "action": "Send a test email to the 6 regional managers",
+      "target": "conn-email",
+      "requestedBy": "brain-builder"
+    }
+  },
+  {
+    "id": "e037",
+    "t": 67400,
+    "type": "approval_answered",
+    "from": "user",
+    "to": "brain-builder",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "declined",
+    "summary": "approval AP-1: declined by user",
+    "narrative": "The user said no: test emails should not go to the managers yet.",
+    "payload": {
+      "approvalId": "AP-1",
+      "decision": "declined",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e038",
+    "t": 69000,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "worker-2",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "lead -> worker-2: send test to sandbox inbox only",
+    "narrative": "The Builder changed the plan: test emails will go to a sandbox inbox only.",
+    "payload": {
+      "text": "Redirect the test send to the sandbox inbox only."
+    }
+  },
+  {
+    "id": "e039",
+    "t": 70600,
+    "type": "approval_requested",
+    "from": "brain-builder",
+    "to": "user",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "waiting",
+    "summary": "approval AP-2: send test email to sandbox inbox",
+    "narrative": "The Builder asked again, this time to send only to the sandbox inbox.",
+    "payload": {
+      "approvalId": "AP-2",
+      "action": "Send a test email to the sandbox inbox only",
+      "target": "conn-email",
+      "requestedBy": "brain-builder"
+    }
+  },
+  {
+    "id": "e040",
+    "t": 73800,
+    "type": "approval_answered",
+    "from": "user",
+    "to": "brain-builder",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "approval AP-2: approved by user",
+    "narrative": "The user approved the sandbox test email; the Builder carries on.",
+    "payload": {
+      "approvalId": "AP-2",
+      "decision": "approved",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e041",
+    "t": 75200,
+    "type": "tool_call",
+    "from": "worker-2",
+    "to": "tool-bash",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "tool.bash send-test.sh --inbox sandbox",
+    "narrative": "The Report worker is running the step that sends the test email.",
+    "payload": {
+      "tool": "bash",
+      "input": "send-test.sh --inbox sandbox"
+    }
+  },
+  {
+    "id": "e042",
+    "t": 76600,
+    "type": "connector_call",
+    "from": "tool-bash",
+    "to": "conn-email",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "conn.email send 6 test messages -> sandbox inbox",
+    "narrative": "The test emails are going to the sandbox inbox.",
+    "payload": {
+      "connector": "Email",
+      "action": "send 6 test messages to the sandbox inbox"
+    }
+  },
+  {
+    "id": "e043",
+    "t": 78200,
+    "type": "connector_result",
+    "from": "conn-email",
+    "to": "tool-bash",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "conn.email -> 6 messages accepted (sandbox)",
+    "narrative": "The sandbox inbox received all six test emails.",
+    "payload": {
+      "connector": "Email",
+      "action": "send 6 test messages to the sandbox inbox",
+      "result": "6 messages accepted (sandbox)"
+    }
+  },
+  {
+    "id": "e044",
+    "t": 79600,
+    "type": "tool_result",
+    "from": "tool-bash",
+    "to": "worker-2",
+    "chapter": "Approvals",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "tool.bash exit 0",
+    "narrative": "The send step finished without problems.",
+    "payload": {
+      "tool": "bash",
+      "output": "exit 0; 6 messages delivered to the sandbox inbox"
+    }
+  },
+  {
+    "id": "e045",
+    "t": 81400,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "worker-3",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "lead -> worker-3: run report test suite (stage A)",
+    "narrative": "The Builder asked the Test worker to check the work.",
+    "payload": {
+      "text": "Run the report test suite in stage A."
+    }
+  },
+  {
+    "id": "e046",
+    "t": 82800,
+    "type": "tool_call",
+    "from": "worker-3",
+    "to": "tool-bash",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "tool.bash npm test -- reports",
+    "narrative": "The Test worker is running the automatic tests in the test area.",
+    "payload": {
+      "tool": "bash",
+      "input": "npm test -- reports"
+    }
+  },
+  {
+    "id": "e047",
+    "t": 87000,
+    "type": "tool_result",
+    "from": "tool-bash",
+    "to": "worker-3",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "tool.bash -> 18 passed, 0 failed",
+    "narrative": "All 18 automatic tests passed.",
+    "payload": {
+      "tool": "bash",
+      "output": "18 passed, 0 failed (stage A)"
+    }
+  },
+  {
+    "id": "e048",
+    "t": 88600,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "orchestrator",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "lead -> orchestrator: build + tests complete",
+    "narrative": "The Builder sent the finished work back to the orchestrator.",
+    "payload": {
+      "text": "Build complete; 6 PDFs, sandbox email test and 18 tests passed."
+    }
+  },
+  {
+    "id": "e049",
+    "t": 90600,
+    "type": "verifier_check",
+    "from": "verifier-1",
+    "to": "probe-verifier",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "verifier-1 checking totals vs database",
+    "narrative": "The first checker is comparing report totals with the database.",
+    "payload": {
+      "verifierId": "verifier-1",
+      "checking": "Report totals match the sales database"
+    }
+  },
+  {
+    "id": "e050",
+    "t": 91800,
+    "type": "verifier_check",
+    "from": "verifier-2",
+    "to": "probe-verifier",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "verifier-2 checking PDF rendering",
+    "narrative": "The second checker is opening every PDF to see that it looks right.",
+    "payload": {
+      "verifierId": "verifier-2",
+      "checking": "Each PDF renders and follows the template"
+    }
+  },
+  {
+    "id": "e051",
+    "t": 94000,
+    "type": "verifier_result",
+    "from": "verifier-1",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "verifier-1: pass",
+    "narrative": "The numbers check passed.",
+    "payload": {
+      "verifierId": "verifier-1",
+      "result": "pass",
+      "evidence": "evidence://Q-1042/verifier-1/totals-diff.txt"
+    }
+  },
+  {
+    "id": "e052",
+    "t": 95200,
+    "type": "verifier_check",
+    "from": "verifier-3",
+    "to": "probe-verifier",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "verifier-3 checking no real recipients contacted",
+    "narrative": "The third checker is making sure no real person was emailed during testing.",
+    "payload": {
+      "verifierId": "verifier-3",
+      "checking": "Only the sandbox inbox was contacted during tests"
+    }
+  },
+  {
+    "id": "e053",
+    "t": 97600,
+    "type": "verifier_result",
+    "from": "verifier-2",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "verifier-2: pass",
+    "narrative": "The PDF check passed.",
+    "payload": {
+      "verifierId": "verifier-2",
+      "result": "pass",
+      "evidence": "evidence://Q-1042/verifier-2/render-report.html"
+    }
+  },
+  {
+    "id": "e054",
+    "t": 99400,
+    "type": "verifier_result",
+    "from": "verifier-3",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "verifier-3: pass",
+    "narrative": "The safety check passed.",
+    "payload": {
+      "verifierId": "verifier-3",
+      "result": "pass",
+      "evidence": "evidence://Q-1042/verifier-3/outbound-log.txt"
+    }
+  },
+  {
+    "id": "e055",
+    "t": 101200,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "user",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "waiting",
+    "summary": "orchestrator -> user: 3/3 verifiers pass, release?",
+    "narrative": "All three checks passed; the orchestrator asks the user for a final decision.",
+    "payload": {
+      "text": "All three verifiers passed. Release to live?"
+    }
+  },
+  {
+    "id": "e056",
+    "t": 103800,
+    "type": "acceptance",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Release",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "final decision R-2: approved by user",
+    "narrative": "The user gave the final go-ahead to release.",
+    "payload": {
+      "restatementId": "R-2",
+      "decision": "approved",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e057",
+    "t": 105000,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "brain-builder",
+    "chapter": "Release",
+    "mode": "RELEASED",
+    "status": "info",
+    "summary": "mode ACCEPTED -> RELEASED",
+    "narrative": "The system is now in Released mode.",
+    "payload": {
+      "from": "ACCEPTED",
+      "to": "RELEASED"
+    }
+  },
+  {
+    "id": "e058",
+    "t": 106400,
+    "type": "handoff",
+    "from": "orchestrator",
+    "to": "brain-builder",
+    "chapter": "Release",
+    "mode": "RELEASED",
+    "status": "ok",
+    "summary": "handoff -> stage B (live)",
+    "narrative": "The work moved from the test area to the live area.",
+    "payload": {
+      "stage": "B",
+      "to": "api-live"
+    }
+  },
+  {
+    "id": "e059",
+    "t": 108000,
+    "type": "release",
+    "from": "brain-builder",
+    "to": "api-live",
+    "chapter": "Release",
+    "mode": "RELEASED",
+    "status": "ok",
+    "summary": "release: monthly report scheduled live",
+    "narrative": "The monthly report is now scheduled for real, in the live area.",
+    "payload": {
+      "stage": "B",
+      "summary": "Monthly sales report live: 6 regional PDFs, emailed on the first business day at 07:00 UTC."
+    }
+  },
+  {
+    "id": "e060",
+    "t": 109600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "user",
+    "chapter": "Release",
+    "mode": "RELEASED",
+    "status": "ok",
+    "summary": "orchestrator -> user: released, first send on day 1",
+    "narrative": "The orchestrator told the user the report is live and will go out on the first business day.",
+    "payload": {
+      "text": "Released. The first live report goes out on the first business day of next month."
+    }
+  }
+]

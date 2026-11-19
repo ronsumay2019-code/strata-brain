@@ -1,0 +1,154 @@
+/* Direction 2: Mission Board. Light operations board; numbered gate columns; swimlane flow; talk track as a chapter board. */
+body:has(.dir-2) {
+  background: #eef1f4;
+}
+.dir-2 {
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --panel-2: #f6f8fa;
+  --border: #d0d7de;
+  --border-strong: #8c959f;
+  --text: #1f2328;
+  --muted: #57606a;
+  --ok: #116329;
+  --fail: #a40e26;
+  --wait: #7d4e00;
+  --run: #0550ae;
+  --m-thinking: #6f42c1;
+  --m-accepted: #0b5f75;
+  --m-released: #a02a6f;
+  --focus: #0550ae;
+  --radius: 8px;
+  --gap: 10px;
+  --shadow: 0 1px 2px rgba(31, 35, 40, 0.08);
+  --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --room-h: auto;
+  font-size: 14px;
+}
+.dir-2 .top-sticky {
+  background: #ffffff;
+  box-shadow: 0 1px 0 var(--border);
+}
+.dir-2 .app-header {
+  border-bottom-color: var(--border);
+}
+.dir-2 .mode-badge {
+  border-radius: 999px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  background: color-mix(in srgb, currentColor 10%, white);
+}
+.dir-2 .mode-badge-value {
+  font-family: var(--font-ui);
+  font-size: 20px;
+}
+.dir-2 .mode-step {
+  border-radius: 999px;
+  font-family: var(--font-ui);
+}
+/* gate as a numbered board of columns */
+.dir-2 .gate {
+  counter-reset: gatestep;
+  background: var(--bg);
+  padding-top: 8px;
+}
+.dir-2 .gate-title {
+  display: none;
+}
+.dir-2 .gate-grid {
+  gap: 12px;
+}
+.dir-2 .gate-cell {
+  counter-increment: gatestep;
+  background: #e4e9ee;
+  border-radius: 10px;
+  padding: 26px 6px 6px;
+  position: relative;
+}
+.dir-2 .gate-cell::before {
+  content: counter(gatestep) "  " attr(data-step);
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.dir-2 .card-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.dir-2 .lc-step,
+.dir-2 .opt-mini,
+.dir-2 .verifier,
+.dir-2 .approval-btn {
+  border-radius: 6px;
+}
+/* main: board flow — thinking, room, then the talk track as a chapter board */
+.dir-2 .main {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "thinking" "room" "talk";
+  gap: 14px;
+}
+.dir-2 .talk-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  max-height: none;
+  padding: 10px;
+  align-items: start;
+}
+.dir-2 .talk-chapter {
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding-bottom: 6px;
+}
+.dir-2 .talk-chapter.is-active {
+  border-color: var(--focus);
+}
+.dir-2 .talk-line {
+  margin: 4px 6px 0;
+  width: calc(100% - 12px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+.dir-2 .talk-line.is-current {
+  border-color: var(--focus);
+  background: #ddf4ff;
+}
+.dir-2 .vm-window {
+  border-radius: 10px;
+}
+.dir-2 .vm-titlebar {
+  background: #f6f8fa;
+}
+.dir-2 .node-card {
+  border-radius: 6px;
+  background: var(--panel);
+}
+.dir-2 .lane-bg.is-odd {
+  fill: #f6f8fa;
+}
+.dir-2 .thinking-panel,
+.dir-2 .timeline,
+.dir-2 .talk {
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.dir-2 .t-step {
+  border-radius: 8px;
+  background: var(--panel-2);
+}
