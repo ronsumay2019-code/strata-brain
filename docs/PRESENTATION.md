@@ -1,4 +1,4 @@
-# Agent Flow Visualizer: three directions and their fixed roles
+# Strata Brain: three directions and their fixed roles
 
 > **Mock replay.** Every screen and screenshot here is a replay of recorded mock data. It is not a real run.
 

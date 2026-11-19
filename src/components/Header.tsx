@@ -32,7 +32,7 @@ export function Header(props: {
   return (
     <header className="app-header">
       <div className="brand">
-        <span className="brand-title">Agent Flow Visualizer</span>
+        <span className="brand-title">Strata Brain</span>
         <span className="brand-sub">{props.viewName}</span>
       </div>
       <span className="mock-badge" title="Everything on screen is a replay of recorded mock data, not a real run.">

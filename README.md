@@ -1,4 +1,4 @@
-# strata-brain: Agent Flow Visualizer
+# Strata Brain
 
 > **Mock replay.** Everything this app shows is a replay of recorded mock data in `src/data/*.json`. It is not a real run, and no real agents, tools, services or people are involved.
 
