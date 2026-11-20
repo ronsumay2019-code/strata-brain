@@ -1,0 +1,146 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-3003 submitted by user (preset)",
+    "narrative": "A preset query arrived: \"Is the system secure? Is help on the way?\"",
+    "payload": {
+      "queryId": "Q-3003",
+      "text": "Is the system secure? Is help on the way?",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1600,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is in Thinking mode. Nothing can be built yet.",
+    "payload": {
+      "from": "THINKING",
+      "to": "THINKING"
+    }
+  },
+  {
+    "id": "e003",
+    "t": 3200,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "user",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "restatement R-1 rev 1 sent to user",
+    "narrative": "Restate: \"You asked if system is secure, if help is on the way.\"",
+    "payload": {
+      "restatementId": "R-1",
+      "optionId": "none",
+      "text": "You asked if system is secure, if help is on the way.",
+      "revision": 1
+    }
+  },
+  {
+    "id": "e004",
+    "t": 4800,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-file",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "think.read: record unreadable (read-only)",
+    "narrative": "The Governing brain tried to read the record, but the record could not be read.",
+    "payload": {
+      "step": "read",
+      "items": [
+        "Record: system status (unreadable)"
+      ]
+    }
+  },
+  {
+    "id": "e005",
+    "t": 6400,
+    "type": "agent_message",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "brain-governing: Memory fails.",
+    "narrative": "The Governing brain says only: Memory fails. Nothing moves past the Gate.",
+    "payload": {
+      "text": "Memory fails."
+    }
+  },
+  {
+    "id": "e006",
+    "t": 8000,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "declined",
+    "summary": "Gate 0/6: HOLD",
+    "narrative": "Gate 0/6. HOLD.",
+    "payload": {
+      "text": "Gate 0/6. HOLD."
+    }
+  },
+  {
+    "id": "e007",
+    "t": 9600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "User-Provided Source — Human Override, Not Builder-Verified.",
+    "payload": {
+      "text": "User-Provided Source — Human Override, Not Builder-Verified."
+    }
+  },
+  {
+    "id": "e008",
+    "t": 11200,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "This sample is Illustrative Only, Not a Real Government System, Not a Real Incident.",
+    "payload": {
+      "text": "This sample is Illustrative Only, Not a Real Government System, Not a Real Incident."
+    }
+  },
+  {
+    "id": "e009",
+    "t": 12800,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "In a government service, an invented 'secure' or 'help has arrived' is not just a wrong answer. HOLD is safety.",
+    "payload": {
+      "text": "In a government service, an invented 'secure' or 'help has arrived' is not just a wrong answer. HOLD is safety."
+    }
+  }
+]

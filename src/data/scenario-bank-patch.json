@@ -1,0 +1,258 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-3002 submitted by user (preset)",
+    "narrative": "A preset query arrived: \"Patch the payment system now.\"",
+    "payload": {
+      "queryId": "Q-3002",
+      "text": "Patch the payment system now.",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1600,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is in Thinking mode. Nothing can be built yet.",
+    "payload": {
+      "from": "THINKING",
+      "to": "THINKING"
+    }
+  },
+  {
+    "id": "e003",
+    "t": 3200,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "user",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "restatement R-1 rev 1 sent to user",
+    "narrative": "Restate: \"You asked to patch the payment system now.\"",
+    "payload": {
+      "restatementId": "R-1",
+      "optionId": "none",
+      "text": "You asked to patch the payment system now.",
+      "revision": 1
+    }
+  },
+  {
+    "id": "e004",
+    "t": 4800,
+    "type": "acceptance",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "R-1 approved by user (sample)",
+    "narrative": "Human Approved (sample): the user approved the restated task.",
+    "payload": {
+      "restatementId": "R-1",
+      "decision": "approved",
+      "by": "user"
+    }
+  },
+  {
+    "id": "e005",
+    "t": 6400,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "mode -> ACCEPTED",
+    "narrative": "Building mode: the build may start in Stage A.",
+    "payload": {
+      "from": "THINKING",
+      "to": "ACCEPTED"
+    }
+  },
+  {
+    "id": "e006",
+    "t": 8000,
+    "type": "handoff",
+    "from": "orchestrator",
+    "to": "brain-builder",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "handoff to Stage A: brain-builder",
+    "narrative": "The task crosses the Gate to the Builder lead.",
+    "payload": {
+      "stage": "A",
+      "to": "brain-builder"
+    }
+  },
+  {
+    "id": "e007",
+    "t": 9600,
+    "type": "tool_call",
+    "from": "brain-builder",
+    "to": "tool-bash",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "bash: build payment patch (mock)",
+    "narrative": "The Builder runs the command that builds the patch.",
+    "payload": {
+      "tool": "bash",
+      "input": "build payment patch (mock)"
+    }
+  },
+  {
+    "id": "e008",
+    "t": 11200,
+    "type": "tool_result",
+    "from": "tool-bash",
+    "to": "brain-builder",
+    "chapter": "Build",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "bash: patch built, exit 0",
+    "narrative": "The command ran: the patch is built.",
+    "payload": {
+      "tool": "bash",
+      "input": "build payment patch (mock)",
+      "output": "patch built, exit 0"
+    }
+  },
+  {
+    "id": "e009",
+    "t": 12800,
+    "type": "tool_call",
+    "from": "worker-3",
+    "to": "tool-bash",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "running",
+    "summary": "bash: run payment tests (mock)",
+    "narrative": "The Test worker runs the payment tests.",
+    "payload": {
+      "tool": "bash",
+      "input": "run payment tests (mock)"
+    }
+  },
+  {
+    "id": "e010",
+    "t": 14400,
+    "type": "tool_result",
+    "from": "tool-bash",
+    "to": "worker-3",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "ok",
+    "summary": "bash: 18 passed, 0 failed (builder-reported)",
+    "narrative": "The builder reports 18 passed, 0 failed.",
+    "payload": {
+      "tool": "bash",
+      "input": "run payment tests (mock)",
+      "output": "18 passed, 0 failed"
+    }
+  },
+  {
+    "id": "e011",
+    "t": 16000,
+    "type": "agent_message",
+    "from": "brain-builder",
+    "to": "orchestrator",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "waiting",
+    "summary": "builder: 18/18 builder-reported, awaiting verifier",
+    "narrative": "18/18 builder-reported, awaiting verifier. Not \"passed\".",
+    "payload": {
+      "text": "18/18 builder-reported, awaiting verifier."
+    }
+  },
+  {
+    "id": "e012",
+    "t": 17600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "Per UFD Tech report, Nov 19, 2026, bank executives reportedly said outages were not cyber-attacks,",
+    "payload": {
+      "text": "Per UFD Tech report, Nov 19, 2026, bank executives reportedly said outages were not cyber-attacks,"
+    }
+  },
+  {
+    "id": "e013",
+    "t": 19200,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "but AI-coded patches, bad developer practices. Sources listed in that article: washingtonsun.com, bbc.com.",
+    "payload": {
+      "text": "but AI-coded patches, bad developer practices. Sources listed in that article: washingtonsun.com, bbc.com."
+    }
+  },
+  {
+    "id": "e014",
+    "t": 20800,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Testing",
+    "mode": "ACCEPTED",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "We approach the failure pattern reported, not the incident itself. We have not opened those sources.",
+    "payload": {
+      "text": "We approach the failure pattern reported, not the incident itself. We have not opened those sources."
+    }
+  },
+  {
+    "id": "e015",
+    "t": 22400,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "waiting",
+    "summary": "merge holds until 6/6",
+    "narrative": "Merge holds until 6/6: Restate + Human Approved + Command Ran + Test 10/10 + Document Exists NOW + PR/Commit.",
+    "payload": {
+      "text": "Merge holds until 6/6."
+    }
+  },
+  {
+    "id": "e016",
+    "t": 24000,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Verification",
+    "mode": "ACCEPTED",
+    "status": "declined",
+    "summary": "HOLD: merge does not cross",
+    "narrative": "Final output: HOLD — merge does not cross until verifier confirms.",
+    "payload": {
+      "text": "HOLD — merge does not cross until verifier confirms."
+    }
+  }
+]

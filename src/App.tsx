@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import directionsJson from "./data/directions.json";
-import { SCENARIOS, createEventSource, type ScenarioKey } from "./source";
+import { SCENARIOS, createEventSource, isDemoScenario, isScenarioKey, type ScenarioKey } from "./source";
 import { deriveState } from "./state/derive";
 import { useEventLog } from "./state/useEventLog";
 import { usePlayer } from "./state/usePlayer";
@@ -9,6 +9,7 @@ import { DetailDrawer, type Selection } from "./components/DetailDrawer";
 import { Gate } from "./components/Gate";
 import { GateBar } from "./components/GateBar";
 import { Header, type DirectionMeta } from "./components/Header";
+import { PresetCards } from "./components/PresetCards";
 import { TalkTrack } from "./components/TalkTrack";
 import { ThinkingPanel } from "./components/ThinkingPanel";
 import { Timeline } from "./components/Timeline";
@@ -40,7 +41,8 @@ function writeSeen() {
 }
 
 function initialScenario(): ScenarioKey {
-  return params.get("scenario") === "record-unreadable" ? "record-unreadable" : "main";
+  const s = params.get("scenario");
+  return isScenarioKey(s) ? s : "main";
 }
 
 type IntroState = { active: false } | { active: true; static: boolean; startedAt: number; pending: boolean };
@@ -229,6 +231,8 @@ export function App() {
         <Gate state={state} nodes={nodes} events={events} onSeek={player.seek} onSelect={select} />
         <GateBar gate={state.gate} current={state.current} nodes={nodes} onSelectEvent={(id) => select({ type: "event", id })} />
       </div>
+
+      {!intro.active && isDemoScenario(scenario) && <PresetCards current={scenario} onPick={chooseScenario} />}
 
       <main className="main">
         <div className="area-thinking">

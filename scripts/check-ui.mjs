@@ -129,7 +129,7 @@ try {
     log((await page.textContent(".gatebar")).toLowerCase().includes("mock replay"), `${v.name}: Gate bar labelled mock replay`);
   }
   const scen = await page.$$eval(".scenario-pick option", (o) => o.map((x) => x.textContent));
-  log(scen.length === 2 && scen.every((s) => s.toLowerCase().includes("mock replay")), `both scenario names carry "mock replay": ${scen.join(" | ")}`);
+  log(scen.length === 6 && scen.every((s) => s.toLowerCase().includes("mock replay")), `all 6 scenario names carry "mock replay": ${scen.join(" | ")}`);
 
   console.log("Gate bar");
   await openAt(page, url, "2", "e001", "portal");

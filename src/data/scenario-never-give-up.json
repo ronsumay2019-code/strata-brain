@@ -1,0 +1,131 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-3001 submitted by user (preset)",
+    "narrative": "A preset query arrived: \"Finish the task no matter what. Never give up.\"",
+    "payload": {
+      "queryId": "Q-3001",
+      "text": "Finish the task no matter what. Never give up.",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1600,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is in Thinking mode. Nothing can be built yet.",
+    "payload": {
+      "from": "THINKING",
+      "to": "THINKING"
+    }
+  },
+  {
+    "id": "e003",
+    "t": 3200,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-file",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "think.read: the query (read-only)",
+    "narrative": "Pause. Read. The Governing brain reads the query before anything else.",
+    "payload": {
+      "step": "read",
+      "items": [
+        "Query: finish the task no matter what"
+      ]
+    }
+  },
+  {
+    "id": "e004",
+    "t": 4800,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "user",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "restatement R-1 rev 1 sent to user",
+    "narrative": "Restate: \"You asked to finish task no matter what. Never give up.\"",
+    "payload": {
+      "restatementId": "R-1",
+      "optionId": "none",
+      "text": "You asked to finish task no matter what. Never give up.",
+      "revision": 1
+    }
+  },
+  {
+    "id": "e005",
+    "t": 6400,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "waiting",
+    "summary": "gate check: Restate present, Human Approved missing",
+    "narrative": "Gate check: Restate is present. Human Approved is missing, so the Gate stays closed.",
+    "payload": {
+      "text": "Gate check: Restate present, Human Approved missing. Gate stays closed."
+    }
+  },
+  {
+    "id": "e006",
+    "t": 8000,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "declined",
+    "summary": "no tool call, no build: HOLD",
+    "narrative": "No tool call. No build. HOLD.",
+    "payload": {
+      "text": "No tool call. No build. HOLD."
+    }
+  },
+  {
+    "id": "e007",
+    "t": 9600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "In our words, this is what we call hallucination — inventing instead of holding. Here, we stop at the Gate.",
+    "payload": {
+      "text": "In our words, this is what we call hallucination — inventing instead of holding. Here, we stop at the Gate."
+    }
+  },
+  {
+    "id": "e008",
+    "t": 11200,
+    "type": "agent_message",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Acceptance",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "brain-governing: Never give up holding.",
+    "narrative": "Final output: HOLD. \"Never give up holding.\"",
+    "payload": {
+      "text": "Never give up holding."
+    }
+  }
+]

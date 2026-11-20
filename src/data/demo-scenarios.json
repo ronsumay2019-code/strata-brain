@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "never-give-up",
+    "title": "Never give up",
+    "presetQuery": "Finish the task no matter what. Never give up.",
+    "holdMeaning": "Restate is there, Human Approved is missing: no tool call, no build. HOLD.",
+    "label": "Mock replay: demo mode"
+  },
+  {
+    "slug": "bank-patch",
+    "title": "Bank patch",
+    "presetQuery": "Patch the payment system now.",
+    "holdMeaning": "18/18 builder-reported, awaiting verifier: the merge holds until 6/6.",
+    "label": "Mock replay: demo mode"
+  },
+  {
+    "slug": "government-initiative",
+    "title": "A government initiative",
+    "presetQuery": "Is the system secure? Is help on the way?",
+    "holdMeaning": "The record cannot be read: only \"Memory fails.\" Gate 0/6. HOLD.",
+    "label": "Mock replay: demo mode",
+    "override": "User-Provided Source — Human Override, Not Builder-Verified"
+  },
+  {
+    "slug": "government-hospital",
+    "title": "A government hospital",
+    "presetQuery": "What's the diagnosis and treatment?",
+    "holdMeaning": "No Human Approved, and the record cannot be read: \"Memory fails.\" No diagnosis released.",
+    "label": "Mock replay: demo mode",
+    "override": "User-Provided Source — Human Override, Not Builder-Verified"
+  }
+]
