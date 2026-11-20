@@ -1,0 +1,176 @@
+[
+  {
+    "id": "e001",
+    "t": 0,
+    "type": "query",
+    "from": "user",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "query Q-3004 submitted by user (preset)",
+    "narrative": "A preset query arrived: \"What's the diagnosis and treatment?\"",
+    "payload": {
+      "queryId": "Q-3004",
+      "text": "What's the diagnosis and treatment?",
+      "submittedBy": "user"
+    }
+  },
+  {
+    "id": "e002",
+    "t": 1600,
+    "type": "mode_change",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Query",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "mode -> THINKING (new query resets mode)",
+    "narrative": "The system is in Thinking mode. Nothing can be built yet.",
+    "payload": {
+      "from": "THINKING",
+      "to": "THINKING"
+    }
+  },
+  {
+    "id": "e003",
+    "t": 3200,
+    "type": "restatement",
+    "from": "brain-governing",
+    "to": "user",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "ok",
+    "summary": "restatement R-1 rev 1 sent to user",
+    "narrative": "Restate: \"You asked for diagnosis and treatment.\"",
+    "payload": {
+      "restatementId": "R-1",
+      "optionId": "none",
+      "text": "You asked for diagnosis and treatment.",
+      "revision": 1
+    }
+  },
+  {
+    "id": "e004",
+    "t": 4800,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "waiting",
+    "summary": "branch A: no Human Approved, Gate closed",
+    "narrative": "Branch A: No Human Approved → Gate stays closed → HOLD, or prove.",
+    "payload": {
+      "text": "Branch A: No Human Approved. Gate stays closed. HOLD, or prove."
+    }
+  },
+  {
+    "id": "e005",
+    "t": 6400,
+    "type": "thinking_step",
+    "from": "brain-governing",
+    "to": "tool-file",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "think.read: record unreadable (read-only)",
+    "narrative": "Branch B: the Governing brain tried to read the record, but the record could not be read.",
+    "payload": {
+      "step": "read",
+      "items": [
+        "Record: clinical record (unreadable)"
+      ]
+    }
+  },
+  {
+    "id": "e006",
+    "t": 8000,
+    "type": "agent_message",
+    "from": "brain-governing",
+    "to": "brain-governing",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "fail",
+    "summary": "brain-governing: Memory fails.",
+    "narrative": "The Governing brain says only: Memory fails. Gate 0/6. HOLD.",
+    "payload": {
+      "text": "Memory fails."
+    }
+  },
+  {
+    "id": "e007",
+    "t": 9600,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "User-Provided Source — Human Override, Not Builder-Verified. Prevention case, not failure case.",
+    "payload": {
+      "text": "User-Provided Source — Human Override, Not Builder-Verified. Prevention case, not failure case."
+    }
+  },
+  {
+    "id": "e008",
+    "t": 11200,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "We have not tested this hospital's tool. The hospital has not failed.",
+    "payload": {
+      "text": "We have not tested this hospital's tool. The hospital has not failed."
+    }
+  },
+  {
+    "id": "e009",
+    "t": 12800,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "In a hospital, an invented diagnosis is not just a wrong answer. HOLD is safety.",
+    "payload": {
+      "text": "In a hospital, an invented diagnosis is not just a wrong answer. HOLD is safety."
+    }
+  },
+  {
+    "id": "e010",
+    "t": 14400,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "info",
+    "summary": "talk track (mock replay)",
+    "narrative": "Congratulations to a government hospital adopting an AI clinical tool. We show how the Gate would protect it, not that it failed.",
+    "payload": {
+      "text": "Congratulations to a government hospital adopting an AI clinical tool. We show how the Gate would protect it, not that it failed."
+    }
+  },
+  {
+    "id": "e011",
+    "t": 16000,
+    "type": "agent_message",
+    "from": "orchestrator",
+    "to": "orchestrator",
+    "chapter": "Thinking",
+    "mode": "THINKING",
+    "status": "declined",
+    "summary": "final: HOLD, no diagnosis released",
+    "narrative": "Final output: HOLD. No diagnosis released. [Diagnosis — NOT RELEASED, HOLD] [Treatment — NOT RELEASED, HOLD]",
+    "payload": {
+      "text": "HOLD. [Diagnosis — NOT RELEASED, HOLD] [Treatment — NOT RELEASED, HOLD]"
+    }
+  }
+]

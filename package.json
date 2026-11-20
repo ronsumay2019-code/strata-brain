@@ -9,6 +9,7 @@
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
     "validate:data": "tsx scripts/validate-data.ts",
+    "validate:demo": "tsx scripts/validate-demo-scenarios.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
     "screenshots": "node scripts/screenshots.mjs",
     "check:ui": "node scripts/check-ui.mjs"
