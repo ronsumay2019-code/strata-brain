@@ -11,7 +11,11 @@
     "validate:data": "tsx scripts/validate-data.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
     "screenshots": "node scripts/screenshots.mjs",
-    "check:ui": "node scripts/check-ui.mjs"
+    "check:ui": "node scripts/check-ui.mjs",
+    "ledger:test": "node --import tsx --test backend/ledger/ledger.test.ts",
+    "ledger:run": "tsx scripts/ledger-run.ts",
+    "ledger:production": "tsx scripts/ledger-run.ts production",
+    "ledger:verify": "tsx scripts/ledger-verify.ts"
   },
   "dependencies": {
     "react": "18.3.1",
