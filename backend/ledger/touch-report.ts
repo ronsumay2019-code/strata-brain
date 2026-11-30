@@ -1,33 +1,32 @@
 /**
- * Back-End Touch Report: generated only from ledger files, never from memory.
+ * Back-End Touch Report: generated only from ledger events, never from memory.
  * One section per environment, each ending with its integrity check and its decision.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { relative } from 'node:path';
-import { verifyLedgerFile } from './ledger';
-import type { EnvironmentId, LedgerEvent } from './types';
+import { verifyEvents } from './ledger.js';
+import type { EnvironmentId, LedgerEvent } from './types.js';
 
 export interface ReportSource {
   environmentId: EnvironmentId;
-  file: string;
-  /** Label shown in the report, e.g. "local store, not a deployed server". */
+  /** Where the events were read from (file path or database store). */
+  label: string;
+  events: LedgerEvent[];
+  /** Shown next to the store, e.g. "Supabase, Dev/Test schema". */
   note: string;
 }
-
 const esc = (s: unknown) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const short = (s: string | null) => (s ? (s.length > 24 ? s.slice(0, 22) + '…' : s) : '');
 
-export function generateTouchReport(title: string, sources: ReportSource[], rootDir: string, appendix: string[] = []): string {
+export function generateTouchReport(title: string, sources: ReportSource[], appendix: string[] = []): string {
   const out: string[] = [];
   const summary: string[] = [];
   const sections: string[] = [];
 
   for (const src of sources) {
-    const verify = verifyLedgerFile(src.file, src.environmentId);
-    const events = readEvents(src.file);
+    const events = src.events;
+    const verify = verifyEvents(events, src.environmentId);
     const decision = events.filter((e) => e.action === 'decision.recorded').at(-1);
     const query = events.find((e) => e.action === 'query.registered');
-    const rel = relative(rootDir, src.file);
+    const rel = src.label;
     summary.push(`| ${src.environmentId} | ${esc(query?.queryId)} | ${esc(decision?.acceptanceId)} | ${esc(decision?.runId ?? 'none')} | ${verify.eventCount} | ${verify.status} | **${esc(decision?.detail.decision ?? 'HOLD (no decision)')}** |`);
 
     const s: string[] = [];
@@ -79,14 +78,9 @@ export function generateTouchReport(title: string, sources: ReportSource[], root
     sections.push(s.join('\n'));
   }
 
-  out.push(`# ${title}`, '', 'Generated from the ledger files below. Nothing in this report comes from memory.', '');
+  out.push(`# ${title}`, '', 'Generated from the ledger stores below. Nothing in this report comes from memory.', '');
   out.push('| Environment | Query ID | Acceptance ID | Run ID | Events | Integrity | Decision |', '|---|---|---|---|---|---|---|', ...summary, '');
   out.push(...sections.flatMap((s) => [s, '']));
   out.push(...appendix);
   return out.join('\n').trimEnd() + '\n';
-}
-
-function readEvents(file: string): LedgerEvent[] {
-  if (!existsSync(file)) return [];
-  return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as LedgerEvent);
 }

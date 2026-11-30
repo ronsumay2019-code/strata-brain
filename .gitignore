@@ -22,3 +22,6 @@ secrets*.json
 .vite/
 test-results/
 playwright-report/
+
+# Vercel build output for the ledger API landing page
+api-public/

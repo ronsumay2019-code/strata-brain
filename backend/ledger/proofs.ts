@@ -3,11 +3,10 @@
  * These prove the system works. Repro does not prove the product is correct, and
  * provenance does not prove its quality: each proves exactly what its conditions say.
  */
-import { relative } from 'node:path';
-import { sha256 } from './canonical';
-import { productManifest } from './lifecycle';
-import type { ActivityLedger } from './ledger';
-import type { LedgerEvent, TestRecord } from './types';
+import { sha256 } from './canonical.js';
+import { productManifest } from './lifecycle.js';
+import type { ActivityLedger } from './ledger.js';
+import type { LedgerEvent, TestRecord } from './types.js';
 
 /** Ordered action:result pairs of one run, up to and including the product. */
 export function runShape(events: LedgerEvent[], runId: string): string[] {
@@ -43,12 +42,12 @@ const ORDER: LedgerEvent['action'][] = [
 ];
 
 /** Trace the product back to the verbatim query through an unbroken, verified chain. */
-export function provenanceTest(ledger: ActivityLedger, runId: string, rootDir: string, evidenceRef: string): TestRecord {
+export async function provenanceTest(ledger: ActivityLedger, runId: string, rootDir: string, evidenceRef: string): Promise<TestRecord> {
   const checks: Record<string, boolean> = {};
-  const verify = ledger.verify();
+  const verify = await ledger.verify();
   checks.chainIntegrity = verify.status === 'PASS';
 
-  const events = ledger.readAll();
+  const events = await ledger.readAll();
   const auth = events.find((e) => e.action === 'run.authorized' && e.runId === runId);
   const queryId = auth?.queryId;
   const acceptanceId = auth?.acceptanceId;
@@ -81,7 +80,7 @@ export function provenanceTest(ledger: ActivityLedger, runId: string, rootDir: s
 
   const passed = Object.values(checks).every(Boolean);
   return {
-    conditions: { environment: ledger.environmentId, runId, ledgerFile: relative(rootDir, ledger.file), eventCount: verify.eventCount },
+    conditions: { environment: ledger.environmentId, runId, ledger: ledger.label, eventCount: verify.eventCount },
     expected: Object.fromEntries(Object.keys(checks).map((k) => [k, true])),
     actual: { ...checks, recomputedProductSha256: recomputed, verifyErrors: verify.errors.slice(0, 3) },
     passed,
