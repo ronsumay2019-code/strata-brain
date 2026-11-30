@@ -135,9 +135,11 @@ async function runTool(sink: Sink, b: StrataBackend, runId: string, label: strin
   const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8' });
   const output = `$ ${shownCmd} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}\nexit ${r.status}\n`;
   const evidenceRef = await sink.evidence(b.env, `${runId}-${label}.log`, output);
-  const passed = Number(/^# pass (\d+)/m.exec(output)?.[1] ?? 0);
-  const failed = Number(/^# fail (\d+)/m.exec(output)?.[1] ?? 0);
-  const ok = r.status === 0 && failed === 0;
+  // node --test prints its summary as "# pass N" (Node 22, TAP) or "ℹ pass N" (Node 24+, spec reporter).
+  const passed = Number(/^(?:#|ℹ) pass (\d+)/m.exec(output)?.[1] ?? 0);
+  const failed = Number(/^(?:#|ℹ) fail (\d+)/m.exec(output)?.[1] ?? 0);
+  // A test suite that reports no passing tests proves nothing, so it does not count as success.
+  const ok = r.status === 0 && failed === 0 && (label !== 'ledger-tests' || passed > 0);
   await b.toolCall(runId, RUNNER, label, ok ? 'success' : 'failure', {
     evidenceRef,
     detail: { command: `${shownCmd} ${args.join(' ')}`, exitCode: r.status, summary: label === 'ledger-tests' ? `${passed} pass, ${failed} fail` : `exit ${r.status}` },
