@@ -174,6 +174,7 @@ export function renderControlRoom(root: HTMLElement) {
     cr.dataset.active = t;
     cr.querySelectorAll<HTMLButtonElement>(".cr-tabbar button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.go === t)));
     window.scrollTo(0, 0);
+    cr.querySelector<HTMLElement>(".cr-frame")!.scrollTop = 0;
   };
   cr.querySelectorAll<HTMLButtonElement>(".cr-tabbar button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.go!)));
   // On the phone, a folder link opens the tab that holds its section.
