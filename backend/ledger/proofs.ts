@@ -3,6 +3,7 @@
  * These prove the system works. Repro does not prove the product is correct, and
  * provenance does not prove its quality: each proves exactly what its conditions say.
  */
+import { relative } from 'node:path';
 import { sha256 } from './canonical';
 import { productManifest } from './lifecycle';
 import type { ActivityLedger } from './ledger';
@@ -80,7 +81,7 @@ export function provenanceTest(ledger: ActivityLedger, runId: string, rootDir: s
 
   const passed = Object.values(checks).every(Boolean);
   return {
-    conditions: { environment: ledger.environmentId, runId, ledgerFile: ledger.file, eventCount: verify.eventCount },
+    conditions: { environment: ledger.environmentId, runId, ledgerFile: relative(rootDir, ledger.file), eventCount: verify.eventCount },
     expected: Object.fromEntries(Object.keys(checks).map((k) => [k, true])),
     actual: { ...checks, recomputedProductSha256: recomputed, verifyErrors: verify.errors.slice(0, 3) },
     passed,

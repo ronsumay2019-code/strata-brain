@@ -81,9 +81,9 @@ function productVersion(): string {
   return `0.1.0+${git('rev-parse', '--short=12', 'HEAD')}`;
 }
 
-function runTool(b: StrataBackend, runId: string, label: string, cmd: string, args: string[]): { passed: number; failed: number; ok: boolean } {
+function runTool(b: StrataBackend, runId: string, label: string, cmd: string, args: string[], shownCmd = cmd): { passed: number; failed: number; ok: boolean } {
   const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8' });
-  const output = `$ ${cmd} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}\nexit ${r.status}\n`;
+  const output = `$ ${shownCmd} ${args.join(' ')}\n${r.stdout ?? ''}${r.stderr ?? ''}\nexit ${r.status}\n`;
   mkdirSync(EVIDENCE, { recursive: true });
   const logPath = join(EVIDENCE, `${b.env}-${runId}-${label}.log`);
   writeFileSync(logPath, output);
@@ -92,7 +92,7 @@ function runTool(b: StrataBackend, runId: string, label: string, cmd: string, ar
   const ok = r.status === 0 && failed === 0;
   b.toolCall(runId, RUNNER, label, ok ? 'success' : 'failure', {
     evidenceRef: `${relative(ROOT, logPath)}#sha256:${sha256(output)}`,
-    detail: { command: `${cmd} ${args.join(' ')}`, exitCode: r.status, summary: label === 'ledger-tests' ? `${passed} pass, ${failed} fail` : `exit ${r.status}` },
+    detail: { command: `${shownCmd} ${args.join(' ')}`, exitCode: r.status, summary: label === 'ledger-tests' ? `${passed} pass, ${failed} fail` : `exit ${r.status}` },
   });
   return { passed, failed, ok };
 }
@@ -104,7 +104,7 @@ function executeRun(b: StrataBackend, acceptanceId: string, version: string): { 
   const runId = auth.runId;
   b.startRun(runId, RUNNER);
   runTool(b, runId, 'typecheck', 'npx', ['tsc', '--noEmit', '-p', 'tsconfig.json']);
-  const tests = runTool(b, runId, 'ledger-tests', process.execPath, ['--import', 'tsx', '--test', 'backend/ledger/ledger.test.ts']);
+  const tests = runTool(b, runId, 'ledger-tests', process.execPath, ['--import', 'tsx', '--test', 'backend/ledger/ledger.test.ts'], 'node');
   const v = b.ledger.verify();
   b.backendOp(runId, RUNNER, 'ledger.verify', v.status === 'PASS' ? 'success' : 'failure', {
     afterRef: `head:${v.headHash}`, detail: { summary: `${v.status}, ${v.eventCount} events` },
