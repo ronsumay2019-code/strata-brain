@@ -7,10 +7,12 @@ export default defineConfig({
   server: { port: 5173, strictPort: false },
   build: {
     rollupOptions: {
-      // Mission Board stays at /, the Control Room (Sign-On, Desktop, Mobile) lives at /control-room/.
+      // / (see src/boot.ts), the public website at /website/, and Sign-On at /control-room/.
+      // A production build leaves out Sign-On: the Control Room is private, on the Dev/Test address only.
       input: {
         main: resolve(__dirname, "index.html"),
-        controlRoom: resolve(__dirname, "control-room/index.html"),
+        website: resolve(__dirname, "website/index.html"),
+        ...(process.env.VITE_STRATA_ENV === "production" ? {} : { controlRoom: resolve(__dirname, "control-room/index.html") }),
       },
     },
   },
