@@ -182,7 +182,7 @@ nav.tabbar{display:none}
     <p class="form-error" id="f-err" role="alert"></p>
     <button class="btn-primary" type="submit">SIGN IN — OPEN CONTROL ROOM</button>
     <div class="human-note"><b>Only Ron can say ACCEPTANCE MADE.</b> Human holds acceptance.</div>
-    <a class="board-link" href="/?view=portal">Open the Mission Board — public, no sign-on →</a>
+    <a class="board-link" href="/">Open the Control Room — public dashboard →</a>
   </form>
 </main>
 
@@ -336,7 +336,7 @@ nav.tabbar{display:none}
     if(!n||!u||!p){ err.textContent='Enter your name, email or username, and passcode.'; return; }
     err.textContent='';
     var sess={name:n,user:u,at:new Date().toISOString()};
-    setSession(sess); showRoom(sess);
+    setSession(sess); window.location.href='/';
   });
   document.getElementById('signout').addEventListener('click',function(){ setSession(null); showSignon(); });
 
@@ -425,7 +425,7 @@ nav.tabbar{display:none}
     });
   }
 
-  var s=getSession(); if(s&&s.name) showRoom(s); else showSignon();
+  showSignon();
 })();
 </script>
 </body>

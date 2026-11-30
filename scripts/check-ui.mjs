@@ -31,12 +31,31 @@ const dirOf = (page) => page.getAttribute(".app", "data-direction");
 const pos = (page) => page.textContent(".timeline-pos");
 
 try {
+  // ---------------------------------------------------------------- control room (public dashboard at /)
+  console.log("Control Room at /");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(url);
+    await page.waitForSelector(".cr");
+    const t = await page.textContent("body");
+    log(t.includes("STRATA BRAIN") && t.includes("CONTROL ROOM") && t.includes("One Query, One Acceptance, One Full Run, One Finished Product, Tested."), "title and motto");
+    log(["I AM STRATA", "LIVE DEV / TEST", "PRODUCTION EMPTY", "CONTROL MODE · EVIDENCE FIRST"].every((x) => t.includes(x)), "top bar");
+    log((await page.$$(".cr-scard")).length === 3 && t.includes("HOLD — GOOGLE AGENTS ONLY"), "3 status cards");
+    log((await page.$$(".cr-folder")).length === 5, "5 folder cards");
+    log((await page.textContent(".cr-count")).replace(/\s+/g, " ").trim() === "7 /8 gates" && t.includes("GATE 08 · HOLD"), "run completion 7/8, Gate 08 HOLD");
+    log((await page.$$(".cr-gates li.empty")).length === 1, "Gate 08 is the one empty gate");
+    log(!/bmad/i.test(t), 'no "BMAD" word');
+    log((await page.$(".app")) === null, "portal not rendered at /");
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- roles
   console.log("Direction roles");
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(url);
+    await page.goto(url + "?portal");
     await page.waitForSelector(".intro-banner");
     log((await dirOf(page)) === "3", "first load: intro (Storybook) plays");
     log((await page.textContent(".intro-banner")).includes("Intro — not proof."), 'intro carries "Intro — not proof."');
@@ -73,7 +92,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     await page.clock.install();
-    await page.goto(url);
+    await page.goto(url + "?portal");
     await page.waitForSelector(".intro-banner");
     log((await dirOf(page)) === "3", "reduced motion: intro shown");
     await page.waitForTimeout(300);
@@ -91,7 +110,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.clock.install();
-    await page.goto(url);
+    await page.goto(url + "?portal");
     await page.waitForSelector(".intro-banner");
     await page.clock.runFor(61_000);
     await page.waitForTimeout(200);
@@ -110,7 +129,7 @@ try {
       };
     });
     const page = await ctx.newPage();
-    await page.goto(url);
+    await page.goto(url + "?portal");
     await page.waitForSelector(".intro-banner");
     await page.click(".intro-skip");
     await page.reload();

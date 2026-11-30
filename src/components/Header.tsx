@@ -71,7 +71,7 @@ export function Header(props: {
         <span className="demo-label" title="The demo scenario is a replay of recorded sample events, not a real run.">
           Mock Replay
         </span>
-        <a className="btn btn-ghost small control-room-link" href="/control-room/">
+        <a className="btn btn-ghost small control-room-link" href="/">
           Control Room
         </a>
         <button type="button" className="btn btn-ghost small intro-btn" onClick={props.onIntro} disabled={props.introActive}>
