@@ -4,6 +4,7 @@
  * and it does not change any Gate. Gate 08 is intentionally empty: it is the production boundary.
  */
 import "./controlroom.css";
+import { FOLDER2_LINE, proofTests } from "./proof";
 
 const RUN = {
   id: "R-DEV-d1d00a76",
@@ -39,9 +40,9 @@ const passed = gates.filter((g) => g.done).length;
 
 const folders = [
   { no: "1", name: "Query", line: "Q-STRATA-001 / PR4", state: "ACCEPTED FOR RUN", tone: "green", href: "#cr-query" },
-  { no: "2", name: "Acceptance", line: "Acceptance Made — PR4", state: "HUMAN HELD", tone: "amber", href: "#cr-accept" },
-  { no: "3", name: "Evidence", line: `${RUN.files} evidence files · ${RUN.id}`, state: "RECORDED", tone: "cyan", href: "#cr-run" },
-  { no: "4", name: "Repro + Provenance", line: "Repro PASS · Provenance PASS", state: "PASS", tone: "green", href: "#cr-run" },
+  { no: "2", name: "Proof", line: "Repro Test PASS · Provenance Test PASS", state: "PASS", tone: "green", href: "#cr-proof" },
+  { no: "3", name: "Acceptance", line: "Acceptance Made — PR4", state: "HUMAN HELD", tone: "amber", href: "#cr-accept" },
+  { no: "4", name: "Evidence", line: `${RUN.files} evidence files · ${RUN.id}`, state: "RECORDED", tone: "cyan", href: "#cr-run" },
   { no: "5", name: "Google — GDP Secured Build", line: "Build 2 · Google PR GDP agents only", state: "HOLD", tone: "amber", href: "#cr-build2" },
 ];
 
@@ -78,6 +79,15 @@ function html() {
       </a>`,
         )
         .join("")}
+    </section>
+
+    <section class="cr-proofrow" data-panel="PROOF" id="cr-proof" aria-labelledby="cr-proof-h">
+      <div class="cr-colhead"><span class="cr-no">FOLDER 2 /</span><h2 id="cr-proof-h">PROOF · REPRO TEST + PROVENANCE TEST</h2><span class="cr-meta">BUILD 1 · DEV / TEST</span></div>
+      <p class="cr-muted cr-proof-line">${FOLDER2_LINE}</p>
+      ${proofTests({
+        repro: { label: "RECORDED PASS", tone: "green", note: `Recorded Dev/Test run ${RUN.id}, ${RUN.at}: replayed in a separate store, same run shape, same product hash, same ${RUN.tests} tests passed.` },
+        provenance: { label: "RECORDED PASS", tone: "green", note: `Recorded Dev/Test run ${RUN.id}, ${RUN.at}: verbatim query traced to the product hash over an unbroken hash chain. The live NOW check (source and link open now) is not wired yet; it comes with Gate as code, which needs its own acceptance.` },
+      })}
     </section>
 
     <div class="cr-grid">

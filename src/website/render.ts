@@ -4,6 +4,7 @@
  */
 import "../controlroom/controlroom.css";
 import "./website.css";
+import { FOLDER2_LINE, proofTests } from "../controlroom/proof";
 
 const ic = {
   folder: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.2h8.5A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>`,
@@ -28,7 +29,7 @@ const steps: { t: string; d: string; tone?: string }[] = [
 
 const folders = [
   { no: "1", name: "Query", line: "The one query, with its Query ID. Nothing starts without it.", tone: "cyan" },
-  { no: "2", name: "Proof", line: "Repro + Provenance. The run is replayed in a separate store, and the query is traced to the finished product.", tone: "green" },
+  { no: "2", name: "Proof", line: FOLDER2_LINE, tone: "green" },
   { no: "3", name: "Acceptance", line: "The restated contract and the human's ACCEPTANCE MADE, recorded word for word.", tone: "amber" },
   { no: "4", name: "Evidence", line: "Test results, logs and the backend touch log for the one run.", tone: "cyan" },
   { no: "5", name: "Google — GDP Secured Build", line: "Google agents only. A separate build, kept apart from Build 1.", tone: "amber" },
@@ -47,7 +48,7 @@ function html() {
   <header class="ws-nav">
     <a class="ws-brand" href="#top"><span class="cr-tag">I AM STRATA</span><b>Strata Brain</b></a>
     <nav aria-label="Sections">
-      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a>
+      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a>
     </nav>
   </header>
 
@@ -101,6 +102,11 @@ function html() {
         </article>`,
           )
           .join("")}
+      </div>
+      <div class="ws-proof" id="proof" aria-labelledby="proof-h">
+        <h3 class="ws-proof-h" id="proof-h">Folder 2 — Proof</h3>
+        <p class="ws-sub">${FOLDER2_LINE}</p>
+        ${proofTests()}
       </div>
     </section>
 
