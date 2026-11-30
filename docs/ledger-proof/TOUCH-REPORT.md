@@ -5,7 +5,7 @@ Generated from the ledger files below. Nothing in this report comes from memory.
 | Environment | Query ID | Acceptance ID | Run ID | Events | Integrity | Decision |
 |---|---|---|---|---|---|---|
 | dev-test | Q-DEV-a31dad47 | A-DEV-7ba1ed9f-v1 | R-DEV-99fd2253 | 14 | PASS | **PASS** |
-| production-live | Q-PROD-dae75e6a | A-PROD-e8d2314a-v1 | none | 5 | PASS | **HOLD** |
+| production-live | Q-PROD-dae75e6a | A-PROD-e8d2314a-v1 | R-PROD-0af83337 | 16 | PASS | **PASS** |
 
 ## dev-test
 
@@ -94,22 +94,60 @@ Query (verbatim, sha256 `114bbc1b1270739a4f022e…`):
 | 3 | 2026-11-30T11:36:24.661Z | acceptance.created | strata-backend | A-PROD-e8d2314a-v1 | success |  |
 | 4 | 2026-11-30T11:36:24.661Z | run.denied | strata-backend | A-PROD-e8d2314a-v1 | denied |  |
 | 5 | 2026-11-30T11:36:24.662Z | decision.recorded | strata-backend | A-PROD-e8d2314a-v1 | denied | ledger-head:b6202e2669… |
+| 6 | 2026-11-30T12:05:23.143Z | acceptance.approved | ron | A-PROD-e8d2314a-v1 | success | project-thread 2026-11… |
+| 7 | 2026-11-30T12:05:23.144Z | run.authorized | strata-backend | R-PROD-0af83337 | success |  |
+| 8 | 2026-11-30T12:05:23.144Z | run.started | strata-backend | R-PROD-0af83337 | success |  |
+| 9 | 2026-11-30T12:05:27.013Z | tool.call | strata-backend | typecheck | success | docs/ledger-proof/evid… |
+| 10 | 2026-11-30T12:05:27.295Z | tool.call | strata-backend | ledger-tests | success | docs/ledger-proof/evid… |
+| 11 | 2026-11-30T12:05:27.296Z | backend.op | strata-backend | ledger.verify | success |  |
+| 12 | 2026-11-30T12:05:27.296Z | run.completed | strata-backend | R-PROD-0af83337 | success |  |
+| 13 | 2026-11-30T12:05:27.302Z | product.recorded | strata-backend | strata-backend-activit… | success | manifest:backend/ledger |
+| 14 | 2026-11-30T12:05:30.443Z | test.repro | strata-backend | repro:R-PROD-0af83337 | success | docs/ledger-proof/stor… |
+| 15 | 2026-11-30T12:05:30.443Z | test.provenance | strata-backend | provenance:R-PROD-0af8… | success | docs/ledger-proof/stor… |
+| 16 | 2026-11-30T12:05:30.444Z | decision.recorded | strata-backend | R-PROD-0af83337 | success | ledger-head:8d58898c7a… |
 
 ### What the run touched
 
-No run events recorded in this environment.
+- tool.call `npx tsc --noEmit -p tsconfig.json`: **success**, exit 0 (evidence `docs/ledger-proof/evidence/production-live-R-PROD-0af83337-typecheck.log#sha256:30d7f52107b4c74f36568e225ebb1ddaef67c40656c9984715e11c3c455f0452`)
+- tool.call `node --import tsx --test backend/ledger/ledger.test.ts`: **success**, 14 pass, 0 fail (evidence `docs/ledger-proof/evidence/production-live-R-PROD-0af83337-ledger-tests.log#sha256:46a7c550e404d776e452593440f1a0f1b273f0d626dfccafffafd0902861501c`)
+- backend.op ledger.verify: **success**, PASS, 10 events
 - Model calls recorded: 0.
+
+### Finished Product
+
+Artifact `strata-backend-activity-ledger`, version `0.1.0+b8a8e51023d8`, location `backend/ledger`, manifest sha256 `f7752935aa43d4be43381555eff2f2a6b5a665a150b46d4f64881fb6347a513e`
+
+| File | sha256 |
+|---|---|
+| `backend/ledger/README.md` | `b9f9c5545083d981…` |
+| `backend/ledger/canonical.ts` | `8897c051e49fbbc4…` |
+| `backend/ledger/ledger.test.ts` | `391ea40cb3f99773…` |
+| `backend/ledger/ledger.ts` | `e1f9e4f013ea688c…` |
+| `backend/ledger/lifecycle.ts` | `01209d5bd65b940e…` |
+| `backend/ledger/proofs.ts` | `f6eb9c3584fb0434…` |
+| `backend/ledger/touch-report.ts` | `0a2d19de90184645…` |
+| `backend/ledger/types.ts` | `bae992ee51613bef…` |
+
+### Tests
+
+- **Repro: PASS** (evidence `docs/ledger-proof/stores/production-live-repro/production-live.ledger.jsonl#head:459f16552df6291a7cfea238540bd48d56aef828e50ac6f769d0eb20581f7284`)
+  - Conditions: `{"environment":"production-live","original":"R-PROD-0af83337","replayStore":"docs/ledger-proof/stores/production-live-repro","sameQueryText":true,"sameAcceptanceSpec":true,"crossEnvironmentShapeMatchesDevTest":true}`
+  - Expected: `{"shape":["run.authorized:success","run.started:success","tool.call:success","tool.call:success","backend.op:success","run.completed:success","product.recorded:success"],"productHash":"sha256:f7752935aa43d4be43381555eff2f2a6b5a665a150b46d4f64881fb6347a513e","testsPassed":14,"testsFailed":0}`
+  - Actual: `{"shape":["run.authorized:success","run.started:success","tool.call:success","tool.call:success","backend.op:success","run.completed:success","product.recorded:success"],"productHash":"sha256:f7752935aa43d4be43381555eff2f2a6b5a665a150b46d4f64881fb6347a513e","testsPassed":14,"testsFailed":0}`
+- **Provenance: PASS** (evidence `docs/ledger-proof/stores/production-live/production-live.ledger.jsonl#run:R-PROD-0af83337`)
+  - Conditions: `{"environment":"production-live","runId":"R-PROD-0af83337","ledgerFile":"docs/ledger-proof/stores/production-live/production-live.ledger.jsonl","eventCount":14}`
+  - Expected: `{"chainIntegrity":true,"everyRunEventCarriesIds":true,"lifecycleInOrder":true,"queryVerbatim":true,"productMatchesFiles":true}`
+  - Actual: `{"chainIntegrity":true,"everyRunEventCarriesIds":true,"lifecycleInOrder":true,"queryVerbatim":true,"productMatchesFiles":true,"recomputedProductSha256":"f7752935aa43d4be43381555eff2f2a6b5a665a150b46d4f64881fb6347a513e","verifyErrors":[]}`
 
 ### Integrity check
 
-Recomputed from `docs/ledger-proof/stores/production-live/production-live.ledger.jsonl`: **PASS**, 5 events, head `63c844a061bbc2bcad9abe41899f31d5f3040afdf05b7def1c65cede3dcbcfd7`.
+Recomputed from `docs/ledger-proof/stores/production-live/production-live.ledger.jsonl`: **PASS**, 16 events, head `17b38d5a4497d59366d22c8b601e8cc8055b1871ba8af7b848c010bbdaf314b9`.
 
 ### Decision
 
-**HOLD**
+**PASS**
 
-- no authorized run in production-live
-- acceptance A-PROD-e8d2314a-v1 is not approved in production-live
+- all evidence present and passing in this environment
 
 ## Instrumentation boundary
 
