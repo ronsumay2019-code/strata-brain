@@ -70,6 +70,9 @@ export function Header(props: {
             ))}
           </select>
         </label>
+        <a className="btn btn-ghost small control-room-link" href="/control-room/">
+          Control Room
+        </a>
         <button type="button" className="btn btn-ghost small intro-btn" onClick={props.onIntro} disabled={props.introActive}>
           Intro
         </button>

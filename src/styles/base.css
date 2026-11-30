@@ -2411,3 +2411,4 @@ kbd {
   stroke-width: 4px;
   stroke-linejoin: round;
 }
+a.control-room-link{text-decoration:none;display:inline-flex;align-items:center}

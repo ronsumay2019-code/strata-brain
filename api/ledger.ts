@@ -48,6 +48,8 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    // The public website (Mission Board + Control Room) has no ledger settings: the ledger is not on that address.
+    if (!process.env.STRATA_LEDGER_TOKEN) return send(res, 404, { error: 'The ledger is not on this address. It is private, at its own address.' });
     const cfg = config();
     const storeName = url.searchParams.get('store') === 'repro' ? 'repro' : 'main';
     const store = new SupabaseStore(env, storeName, cfg);

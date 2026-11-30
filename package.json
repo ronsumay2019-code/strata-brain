@@ -16,7 +16,8 @@
     "ledger:run": "tsx scripts/ledger-run.ts",
     "ledger:production": "tsx scripts/ledger-run.ts production",
     "ledger:verify": "tsx scripts/ledger-verify.ts",
-    "ledger:cloud": "tsx scripts/ledger-run.ts cloud"
+    "ledger:cloud": "tsx scripts/ledger-run.ts cloud",
+    "vercel:build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

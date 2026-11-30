@@ -304,10 +304,10 @@ async function cloudRun(): Promise<void> {
   ], APPENDIX('supabase'));
   await sink.evidence(env, `${r.runId}-TOUCH-REPORT.md`, md);
 
-  // Static landing page for the deployment; the API lives under /api.
-  const site = join(ROOT, 'api-public');
+  // The site itself (Mission Board + Control Room) is built by Vite into dist/; the API lives under /api.
+  const site = join(ROOT, 'dist');
   mkdirSync(site, { recursive: true });
-  writeFileSync(join(site, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Strata Brain Ledger API</title><p>Strata Brain Backend Activity Ledger (${env}). Run ${r.runId}: ${r.decision}. Read it at <code>/api/ledger</code>.</p>\n`);
+  writeFileSync(join(site, 'ledger-run.txt'), `Strata Brain Backend Activity Ledger (${env}). Run ${r.runId}: ${r.decision}. Read it at /api/ledger.\n`);
   if (r.decision !== 'PASS') {
     console.error(`Decision ${r.decision}: ${r.reasons.join('; ')}`);
     process.exit(1);

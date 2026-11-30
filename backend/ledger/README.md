@@ -2,7 +2,7 @@
 
 Strata Brain's backend record of everything that happens between a Query and its acceptance decision.
 It follows ChatGPT's "Dual-Environment Execution & Acceptance Specification, Draft v0.1" (SB-001 to SB-010).
-The Meta frontend shows these events and BMAD runs the workflow. This ledger is the proof layer underneath both.
+The Meta frontend shows these events and the agent workflow runs the work. This ledger is the proof layer underneath both.
 
 | File | What it does |
 |---|---|
