@@ -14,8 +14,8 @@ export type ScenarioKey = "main" | "record-unreadable";
 
 /** The recorded (mock) scenarios the viewer can switch between. */
 export const SCENARIOS: Record<ScenarioKey, { label: string; events: ReplayEvent[] }> = {
-  main: { label: "Main: monthly sales report (mock replay)", events: scenarioJson as unknown as ReplayEvent[] },
-  "record-unreadable": { label: "Record unreadable (mock replay)", events: unreadableJson as unknown as ReplayEvent[] },
+  main: { label: "Demo: monthly sales report", events: scenarioJson as unknown as ReplayEvent[] },
+  "record-unreadable": { label: "Demo: record unreadable", events: unreadableJson as unknown as ReplayEvent[] },
 };
 
 /** Picks the event source. Swap in a live stream here (or via VITE_EVENT_STREAM_URL). */

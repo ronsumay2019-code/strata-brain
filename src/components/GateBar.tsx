@@ -9,6 +9,9 @@ interface Props {
   onSelectEvent: (id: string) => void;
 }
 
+/** Display only: the Gate's detail text keeps its recorded wording; the per-item replay note is shown once, on the scenario. */
+const clean = (d: string) => d.replace(/\s*Mock replay\.$/, "");
+
 const TRAFFIC_LABEL = { thinking: "thinking traffic (read-only)", build: "build traffic", release: "release traffic" } as const;
 
 /**
@@ -31,17 +34,19 @@ export function GateBar({ gate, current, nodes, onSelectEvent }: Props) {
       data-testid="gate-bar"
     >
       <div className="gatebar-row gatebar-head">
-        <span className="gatebar-tag">Gate bar</span>
-        <span className="gatebar-formula mono">{GATE_FORMULA}</span>
-        <span className="gatebar-count mono" aria-label={`${gate.metCount} of 6 met`}>
-          {gate.metCount}/6 met
+        <span className="gatebar-count" aria-label={`Gate ${gate.metCount} of 6 met`}>
+          Gate {gate.metCount}/6
         </span>
-        <span className="mock-tag">mock replay</span>
-        {gate.hold && (
+        {gate.hold ? (
           <span className="hold-badge" role="status">
             HOLD · {HOLD_TEXT}
           </span>
+        ) : (
+          <span className="open-badge" role="status">
+            {gate.releaseOpen ? "Release open" : "Building open"}
+          </span>
         )}
+        <span className="gatebar-formula sr-only">{GATE_FORMULA}</span>
       </div>
 
       <ol className="gatebar-cats" aria-label="Gate categories at the current replay point">
@@ -55,12 +60,12 @@ export function GateBar({ gate, current, nodes, onSelectEvent }: Props) {
               <span className="gate-cat-state small">{c.met ? "met" : "not met"}</span>
             </span>
             {c.eventId ? (
-              <button type="button" className="gate-cat-detail link-btn small" onClick={() => onSelectEvent(c.eventId!)} title={c.detail}>
-                {c.detail}
+              <button type="button" className="gate-cat-detail link-btn small" onClick={() => onSelectEvent(c.eventId!)} title={clean(c.detail)}>
+                {clean(c.detail)}
               </button>
             ) : (
-              <span className="gate-cat-detail small" title={c.detail}>
-                {c.detail}
+              <span className="gate-cat-detail small" title={clean(c.detail)}>
+                {clean(c.detail)}
               </span>
             )}
           </li>

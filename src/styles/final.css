@@ -1,0 +1,121 @@
+/* Build 1 Final UI: clean system look. Layout and labels only; Gate logic is unchanged. */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* no prototype mock boxes */
+.mock-badge,
+.mock-tag,
+.gatebar-ports { display: none !important; }
+
+/* the top block scrolls with the page: proof + 3 sections + Gate is too tall to pin */
+.top-sticky { position: relative; }
+
+/* top bar: brand + motto */
+.brand-title { font-size: 18px; letter-spacing: 0.01em; }
+.brand-motto { font-size: 12px; font-weight: 600; color: var(--text); }
+.brand-sub { font-size: 11px; }
+.demo-label {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
+  background: var(--panel-2); white-space: nowrap;
+}
+
+/* proof cards */
+.proof-cards {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px; padding: 12px 16px 0;
+}
+.proof-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow); padding: 12px 14px; border-top: 4px solid var(--border-strong);
+}
+.proof-card.is-pass { border-top-color: var(--ok); }
+.proof-card.is-hold { border-top-color: var(--wait); }
+.proof-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.proof-env { font-weight: 700; font-size: 15px; }
+.proof-state { font-weight: 800; font-size: 13px; letter-spacing: 0.06em; padding: 1px 10px; border-radius: 999px; }
+.is-pass .proof-state { color: var(--panel); background: var(--ok); }
+.is-hold .proof-state { color: var(--panel); background: var(--wait); }
+.proof-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; font-size: 13px; }
+.is-hold .proof-list { grid-template-columns: minmax(0, 1fr); }
+.proof-note { margin: 8px 0 0; color: var(--muted); }
+
+/* 3 clean sections: Request / Query / Decision, white cards */
+.gate { padding: 12px 16px 4px; }
+.gate-grid.gate-main {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.7fr);
+  grid-template-areas: "user query accept";
+  max-height: none; overflow: visible; gap: 14px;
+}
+.gate-grid.gate-side-row {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "verif inbox";
+  max-height: none; overflow: visible; gap: 14px; margin-top: 14px;
+}
+.dir-2 .gate-cell { background: transparent; padding: 24px 0 0; }
+.dir-2 .gate-cell::before { left: 2px; top: 2px; font-size: 12px; color: var(--text); }
+.dir-2 .gate-side-row .gate-cell { counter-increment: none; }
+.dir-2 .gate-side-row .gate-cell::before { content: attr(data-step); color: var(--muted); }
+.dir-2 .gate .card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow); padding: 12px 14px;
+}
+.dir-2 .gate-side-row .verifier-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+/* Gate bar: one clean bar, 6 items below */
+.gatebar {
+  margin: 12px 16px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--panel); box-shadow: var(--shadow);
+}
+.gatebar.is-hold { border-style: solid; border-color: var(--border); border-left: 5px solid var(--wait); }
+.gatebar.is-release-open { border-left: 5px solid var(--m-released); }
+.gatebar-head { gap: 12px; }
+.gatebar-count { font-size: 18px; font-weight: 800; font-family: var(--font-ui, inherit); }
+.hold-badge { font-size: 13px; border-width: 1px; border-radius: 999px; padding: 2px 12px; }
+.open-badge { font-size: 13px; font-weight: 800; color: var(--ok); border: 1px solid var(--ok); border-radius: 999px; padding: 2px 12px; }
+.gatebar-cats { gap: 8px; margin: 10px 0; }
+.gate-cat { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); gap: 3px; }
+.gate-cat.is-unmet { border-left-style: solid; }
+.gate-cat-label { font-size: 13px; }
+.gate-cat-detail { font-size: 12px; }
+.gate-side.is-closed { border-style: solid; }
+.gatebar-sides { gap: 8px; }
+
+/* footer */
+.footer-motto { margin: 0 0 4px; }
+
+/* tablet */
+@media (max-width: 1100px) {
+  .gatebar-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dir-2 .gate-side-row .verifier-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .gate-grid.gate-main,
+  .gate-grid.gate-side-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  .gate-grid.gate-main > .gate-cell,
+  .gate-grid.gate-side-row > .gate-cell { grid-area: auto; }
+  .proof-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* phone */
+@media (max-width: 600px) {
+  .app-header { padding: 10px 12px; gap: 10px; }
+  .brand { width: 100%; }
+  .mode-indicator { flex-wrap: wrap; max-width: 100%; }
+  .header-controls { flex-wrap: wrap; gap: 8px; }
+  .proof-cards { padding: 10px 12px 0; }
+  .proof-list { grid-template-columns: minmax(0, 1fr); }
+  .gate { padding: 10px 12px 4px; }
+  .gatebar { margin: 10px 12px; }
+  .gatebar-cats { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .gate-crossing { margin-left: 0; }
+}
+
+/* one background for the top block; disabled replay buttons are plain, not dashed */
+.dir-2 .top-sticky { background: var(--bg); box-shadow: none; }
+.dir-2 .app-header { background: #ffffff; }
+.btn:disabled { border-style: solid; }
+a.control-room-link { color: var(--run); }

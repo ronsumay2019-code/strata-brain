@@ -1,7 +1,7 @@
 // Automated UI checks (extra evidence; the separate verifier runs its own checks):
 //  - direction roles: Mission Board default, intro once / skip / replay / 60 s cap / storage fallback /
 //    reduced motion, Builder view hidden by default with its banner
-//  - "mock replay" label visible in every view
+//  - one small "Mock Replay" label, on the demo scenario only; no dashed mock boxes
 //  - Gate bar between Layer 1 and Layer 2, full definition, per-category status, HOLD
 //  - "Record unreadable": only "Memory fails.", mode stays THINKING, HOLD, nothing crosses
 //  - no horizontal page scroll at 1440, 1024 and 768 px
@@ -39,7 +39,7 @@ try {
     await page.goto(url);
     await page.waitForSelector(".intro-banner");
     log((await dirOf(page)) === "3", "first load: intro (Storybook) plays");
-    log((await page.textContent(".intro-banner")).includes("Intro — not proof. Mock replay."), 'intro carries "Intro — not proof. Mock replay."');
+    log((await page.textContent(".intro-banner")).includes("Intro — not proof."), 'intro carries "Intro — not proof."');
     await page.waitForTimeout(1500);
     log((await page.textContent(".play-btn")).includes("Pause"), "intro auto-plays the main replay");
     log((await page.textContent(".speed-btn.is-on")).trim() === "2x", "intro plays at 2x");
@@ -56,7 +56,7 @@ try {
     log((await page.getAttribute(".builder-switch", "aria-checked")) === "false", 'the "Builder view" switch starts off');
     await page.click(".builder-switch");
     log((await dirOf(page)) === "1", "Builder view switch shows the Dev Console");
-    log((await page.textContent(".builder-banner")).includes("Builder view — not for demo. Mock replay."), "Builder view banner text");
+    log((await page.textContent(".builder-banner")).includes("Builder view — not for demo."), "Builder view banner text");
     await page.reload();
     await page.waitForSelector(".vm-window");
     log((await page.$(".builder-banner")) === null && (await dirOf(page)) === "2", "Builder view is not remembered (hidden again after reload)");
@@ -120,16 +120,22 @@ try {
   }
 
   // ---------------------------------------------------------------- labels + gate bar
-  console.log('"Mock replay" label in every view');
+  console.log('One "Mock Replay" label, on the demo scenario only');
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   for (const v of VIEWS) {
     await openAt(page, url, `${v.dir}`, "e010", v.view);
-    const badge = await page.$(".mock-badge");
-    log(!!badge && (await badge.isVisible()) && (await badge.textContent()).trim() === "MOCK REPLAY", `${v.name}: MOCK REPLAY badge visible in the header`);
-    log((await page.textContent(".gatebar")).toLowerCase().includes("mock replay"), `${v.name}: Gate bar labelled mock replay`);
+    const labels = await page.$$eval(".demo-label", (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.textContent.trim()));
+    log(labels.length === 1 && labels[0] === "Mock Replay", `${v.name}: exactly one visible "Mock Replay" label, by the scenario`);
+    const visibleMock = await page.$$eval(".mock-badge, .mock-tag", (els) => els.filter((e) => e.offsetParent !== null).length);
+    log(visibleMock === 0, `${v.name}: no dashed mock boxes`);
+    log(!(await page.textContent(".gatebar")).toLowerCase().includes("mock replay"), `${v.name}: Gate bar has no per-item mock label`);
   }
   const scen = await page.$$eval(".scenario-pick option", (o) => o.map((x) => x.textContent));
-  log(scen.length === 2 && scen.every((s) => s.toLowerCase().includes("mock replay")), `both scenario names carry "mock replay": ${scen.join(" | ")}`);
+  log(scen.length === 2 && scen.every((s) => s.startsWith("Demo:")), `both scenarios are named as demos: ${scen.join(" | ")}`);
+  const bodyText = (await page.textContent("body")) ?? "";
+  log(!/bmad/i.test(bodyText), 'no "BMAD" word on the page');
+  log(bodyText.includes("One Query, One Acceptance, One Full Run, One Finished Product, Tested."), "top bar motto");
+  log((await page.textContent("[data-testid=proof-devtest]")).includes("PASS") && (await page.textContent("[data-testid=proof-production]")).includes("HOLD"), "proof cards: Dev/Test PASS, Production HOLD");
 
   console.log("Gate bar");
   await openAt(page, url, "2", "e001", "portal");
@@ -142,22 +148,22 @@ try {
   log(order === "ok", "Gate bar sits between Layer 1 and Layer 2");
   log(
     (await page.textContent(".gatebar-formula")).trim() === "Gate = Restate + Human Approved + Command Ran + Test 10/10 + Document Exists NOW + PR/Commit",
-    "full Gate definition shown",
+    "full Gate definition present (screen readers; the 6 items are listed below it)",
   );
   log((await page.$$(".gate-cat")).length === 6, "6 categories with per-category status");
   log((await page.textContent(".hold-badge")).includes("HOLD · No build crosses"), 'HOLD = "No build crosses" at e001');
   const sides = await page.textContent(".gatebar-sides");
   log(sides.includes("To enter Building = Restate + Human Approved") && sides.includes("To release = all 6"), "two-sided: enter Building and release");
-  const stickyOk = await page.evaluate(() => getComputedStyle(document.querySelector(".top-sticky")).position === "sticky" && !!document.querySelector(".top-sticky .gatebar"));
-  log(stickyOk, "Gate bar pinned with the header and Layer 1");
+  log((await page.textContent(".gatebar-count")).trim() === "Gate 0/6", 'clean Gate bar head: "Gate 0/6"');
+  log((await page.$$eval(".gate-main > .gate-cell", (c) => c.map((x) => x.dataset.step))).join(",") === "Request,Query,Decision", "3 sections: Request / Query / Decision");
   await openAt(page, url, "2", "e048", "portal");
   const tests48 = await page.textContent(".gate-cat[data-cat='tests']");
   log(tests48.includes("18/18 builder-reported, awaiting verifier"), "Test 10/10 before the verifier: 18/18 builder-reported, awaiting verifier");
   log((await page.textContent(".gate-cat[data-cat='document']")).includes("awaiting verifier"), "Document Exists NOW not met from the builder's own event");
   await openAt(page, url, "2", "e057", "portal");
-  log((await page.textContent(".gatebar-count")).trim() === "6/6 met", "Gate is 6/6 at the RELEASED mode_change (e057)");
+  log((await page.textContent(".gatebar-count")).trim() === "Gate 6/6", "Gate is 6/6 at the RELEASED mode_change (e057)");
   log(
-    (await page.textContent(".gate-cat[data-cat='tests']")).includes("Test 10/10 (all passed): 18/18, verifier-confirmed (verifier-1). Mock replay."),
+    (await page.textContent(".gate-cat[data-cat='tests']")).includes("Test 10/10 (all passed): 18/18, verifier-confirmed (verifier-1)."),
     "Test 10/10 text after the verifier",
   );
 
