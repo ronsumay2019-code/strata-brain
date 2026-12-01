@@ -28,6 +28,19 @@ const VIEWS = [
   { view: "storybook", dir: 3, name: "Storybook (intro frame)" },
 ];
 const dirOf = (page) => page.getAttribute(".app", "data-direction");
+// The CV is a private file for email only: no public page or Control Room may mention, link or show it.
+// No phone number or email address either; the owner's name appears only in the website Bio.
+const privacyLeaks = async (page) => {
+  const text = await page.evaluate(() => document.body.innerText);
+  const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")));
+  const leaks = [];
+  if (/\bC\.?V\b|curriculum vitae|\br[eé]sum[eé]\b/i.test(text)) leaks.push("CV text");
+  if (hrefs.some((h) => /cv|resume|\.pdf$|\.docx?$/i.test(h))) leaks.push("CV link");
+  if (/mailto:|tel:/i.test(hrefs.join(" ")) || /[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) leaks.push("email");
+  if (/(\+63|\b09\d{2})[\s-]?\d{3}[\s-]?\d{4}/.test(text)) leaks.push("phone");
+  if (/website realignment/i.test(text)) leaks.push('"website realignment"');
+  return leaks;
+};
 const pos = (page) => page.textContent(".timeline-pos");
 
 try {
@@ -39,7 +52,7 @@ try {
     await page.goto(url);
     await page.waitForSelector(".cr");
     const t = await page.textContent("body");
-    log(t.includes("STRATA BRAIN") && t.includes("CONTROL ROOM") && t.includes("One Query, One Acceptance, One Full Run, One Finished Product, Tested."), "title and motto");
+    log(t.includes("STRATA BRAIN") && t.includes("CONTROL ROOM") && t.includes("CONTROL / LIVE STATE") && t.includes("One Query, One Acceptance, One Full Run, One Finished Product, Tested."), "title and motto");
     log(["I AM STRATA", "LIVE DEV / TEST", "PRODUCTION EMPTY", "CONTROL MODE · EVIDENCE FIRST"].every((x) => t.includes(x)), "top bar");
     log((await page.$$(".cr-scard")).length === 3 && t.includes("HOLD — GOOGLE AGENTS ONLY"), "3 status cards");
     log((await page.$$(".cr-folder")).length === 5, "5 folder cards");
@@ -47,6 +60,31 @@ try {
     log((await page.$$(".cr-gates li.empty")).length === 1, "Gate 08 is the one empty gate");
     log(!/bmad/i.test(t), 'no "BMAD" word');
     log((await page.$(".app")) === null, "portal not rendered at /");
+    const crLeaks = await privacyLeaks(page);
+    log(crLeaks.length === 0, `no CV, phone or email on the Control Room${crLeaks.length ? " (" + crLeaks.join(", ") + ")" : ""}`);
+    log(!/ron sumay/i.test(t), "owner name not on the Control Room (Bio only)");
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- public website (preview at /website/)
+  console.log("Website Aligned at /website/");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(new URL("website/", url).href);
+    await page.waitForSelector(".ws");
+    const t = await page.textContent("body");
+    log((await page.$$(".ws-folder")).length === 5 && (await page.$$(".pf-test")).length === 2, "5 folders and Folder 2 Proof with 2 tests");
+    const folder3 = await page.textContent('.ws-folder[data-folder="3"] h3');
+    const folder4 = await page.textContent('.ws-folder[data-folder="4"] h3');
+    log(folder3 === "Acceptance" && folder4 === "Evidence", "Folder 3 = Acceptance, Folder 4 = Evidence");
+    const bio = (await page.textContent("#bio")).replace(/\s+/g, " ");
+    log(bio.includes("Ron Sumay") && bio.includes("Founder, I Am Strata") && bio.includes("Davao City, Philippines"), "Bio: Ron Sumay, Founder, I Am Strata, Davao City, Philippines");
+    const outsideBio = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelector("#bio")?.remove(); return c.innerText; });
+    log(!/ron sumay/i.test(outsideBio), "name only in Bio");
+    const wsLeaks = await privacyLeaks(page);
+    log(wsLeaks.length === 0, `no CV, phone or email on the website${wsLeaks.length ? " (" + wsLeaks.join(", ") + ")" : ""}`);
+    log(!/bmad/i.test(t), 'no "BMAD" word');
     await ctx.close();
   }
 

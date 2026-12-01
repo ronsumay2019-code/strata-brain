@@ -3,27 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
 <title>I AM STRATA · Control Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  /* Light theme, same as the Control Room and the website. --cyan is the accent token; the accent is green. */
-  --bg:#f2f3f5; --surface:#ffffff; --surface-2:#f7f8fa; --surface-3:#eef0f3;
-  --line:#dfe2e7; --line-soft:#e8eaee;
-  --text:#0b0d12; --muted:#464d5b; --muted-2:#5b6271;
-  --cyan:#0a7a4b; --green:#0a7a4b; --amber:#9a5800; --red:#b42318; --grey:#5b6271;
-  --display:'Archivo',Inter,system-ui,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --bg:#04090d; --surface:#0a171f; --surface-2:#0e222e; --surface-3:#122b3a;
+  --line:#1e3a4b; --line-soft:#163041;
+  --text:#eef8ff; --muted:#9bb7c6; --muted-2:#6f8b99;
+  --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171; --grey:#64808f;
+  --display:'Barlow Condensed',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
   --body:'Inter',system-ui,sans-serif;
   --tabbar:76px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
 body{min-height:100vh;overflow-x:hidden;
-  background:radial-gradient(1200px 500px at 50% -200px,rgba(10,122,75,.06),transparent 70%),var(--bg)}
+  background:radial-gradient(1200px 500px at 50% -200px,rgba(34,211,238,.10),transparent 70%),var(--bg)}
 button,input{font:inherit;color:inherit}
 .hidden{display:none!important}
 .mono{font-family:var(--mono)}
@@ -34,22 +33,22 @@ button,input{font:inherit;color:inherit}
 
 /* ---------- Sign-On ---------- */
 #signon{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
-.signon-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 24px;box-shadow:0 30px 80px rgba(11,13,18,.08)}
-.brand-mark{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--surface-3);border:1px solid rgba(10,122,75,.4);color:var(--cyan);margin-bottom:20px}
+.signon-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 24px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.brand-mark{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--surface-3);border:1px solid rgba(34,211,238,.4);color:var(--cyan);margin-bottom:20px}
 .signon-card h1{font-family:var(--display);font-size:52px;line-height:.95;margin:0;letter-spacing:.06em}
 .signon-card .sub{color:var(--muted);font-size:17px;margin:8px 0 28px}
 .field{display:block;margin-bottom:16px}
 .field span{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .field input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);padding:0 16px;font-size:17px}
-.field input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(10,122,75,.1)}
-.btn-primary{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--cyan);color:#ffffff;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:.08em;cursor:pointer;margin-top:8px}
+.field input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.btn-primary{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--cyan);color:#03222a;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:.08em;cursor:pointer;margin-top:8px}
 .btn-primary:active{transform:translateY(1px)}
 .form-error{color:var(--red);font-size:14px;min-height:20px;margin:4px 0 0}
-.human-note{margin-top:24px;padding:16px;border-radius:14px;background:rgba(245,170,40,.12);border:1px solid rgba(154,88,0,.35);color:var(--amber);font-size:15px;line-height:1.45}
+.human-note{margin-top:24px;padding:16px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:15px;line-height:1.45}
 .human-note b{color:var(--amber)}
 
 /* ---------- Header ---------- */
-header.top{border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+header.top{border-bottom:1px solid var(--line-soft);background:rgba(4,9,13,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
 .top-row{display:flex;align-items:center;gap:16px;padding:16px;flex-wrap:wrap}
 .title-block{flex:1;min-width:0}
 .title-block .eyebrow{font-family:var(--display);font-size:16px;letter-spacing:.24em;color:var(--cyan);font-weight:700}
@@ -74,7 +73,7 @@ header.top{border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,
 .grid3{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:16px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
 .panel-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
-.panel-h .no{font-family:var(--display);font-size:15px;font-weight:800;color:var(--cyan);border:1px solid rgba(10,122,75,.4);border-radius:10px;padding:2px 8px}
+.panel-h .no{font-family:var(--display);font-size:15px;font-weight:800;color:var(--cyan);border:1px solid rgba(34,211,238,.4);border-radius:10px;padding:2px 8px}
 .panel-h h2{font-family:var(--display);font-size:28px;letter-spacing:.06em;margin:0;line-height:1}
 
 .acc{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:16px;padding:14px 16px;margin-bottom:12px}
@@ -84,7 +83,7 @@ header.top{border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,
 .tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.1em;white-space:nowrap;
   color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
 .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
-.rule{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(154,88,0,.45);color:var(--amber);font-size:15px;line-height:1.45}
+.rule{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(251,191,36,.5);color:#fde68a;font-size:15px;line-height:1.45}
 .rule b{color:var(--amber)}
 
 .steps{list-style:none;margin:0;padding:0}
@@ -158,7 +157,7 @@ nav.tabbar{display:none}
   body[data-active="STATUS"] .status-row{display:grid}
   footer.foot > span:first-child{display:block;margin-bottom:14px;text-align:center}
   nav.tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;
-    background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom)}
+    background:rgba(6,14,20,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom)}
   nav.tabbar button{min-height:var(--tabbar);border:0;background:transparent;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:.12em;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   nav.tabbar button[aria-selected="true"]{color:var(--cyan);box-shadow:inset 0 3px 0 var(--cyan)}
   nav.tabbar small{font-family:var(--body);font-size:11px;letter-spacing:0;font-weight:500}
@@ -298,7 +297,7 @@ nav.tabbar{display:none}
     </section>
 
     <footer class="foot" data-tab="STATUS RUN PROOF">
-      <span>Phone version for Ron. Laptop version for Mary Rose. Same system.</span>
+      <span>Phone and laptop: same system.</span>
       <span class="foot-actions"><a class="board-link inline" href="/?view=portal">Mission Board →</a><button class="btn-out" id="signout" type="button">Sign Out</button></span>
     </footer>
   </div>

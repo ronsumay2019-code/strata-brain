@@ -52,11 +52,13 @@ function html() {
   <div class="cr-frame">
     <header class="cr-top">
       <div class="cr-top-left">
-        <div class="cr-id"><span class="cr-tag">I AM STRATA</span><span class="cr-owner">RONIEL “RON SUMAY” SUMAY</span></div>
-        <h1 class="cr-title"><span>STRATA BRAIN</span><span class="cr-cyan">CONTROL ROOM</span></h1>
+        <div class="cr-id"><span class="cr-tag">I AM STRATA</span></div>
+        <h1 class="cr-title"><span>STRATA <span class="cr-cyan">BRAIN</span></span></h1>
+        <p class="cr-sub">CONTROL ROOM · THE SYSTEM INSIDE I AM STRATA</p>
         <p class="cr-motto">One Query, One Acceptance, One Full Run, One Finished Product, Tested.</p>
       </div>
-      <div class="cr-top-right">
+      <div class="cr-top-right cr-live" aria-label="Control / live state">
+        <span class="cr-k cyan">CONTROL / LIVE STATE</span>
         <span class="cr-pill green"><i class="dot"></i>LIVE DEV / TEST</span>
         <span class="cr-pill amber">${ic.pause}PRODUCTION EMPTY</span>
         <span class="cr-mode">CONTROL MODE · EVIDENCE FIRST</span>
@@ -162,7 +164,7 @@ function html() {
 
     <footer class="cr-foot">
       <p><b>Agent workflow</b> does the work. <b>Agents send events.</b> <b>Strata</b> holds acceptance, the ledger and the proof.</p>
-      <p class="cr-muted">Phone version for Ron. Laptop version for Mary Rose. Same system.</p>
+      <p class="cr-muted">Phone and laptop: same system.</p>
       <p class="cr-links"><a href="/control-room/">Sign On</a></p>
     </footer>
   </div>

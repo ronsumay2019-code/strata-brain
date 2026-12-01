@@ -46,15 +46,15 @@ function html() {
   return `
 <div class="ws">
   <header class="ws-nav">
-    <a class="ws-brand" href="#top"><span class="cr-tag">I AM STRATA</span><b>Strata Brain</b></a>
+    <a class="ws-brand" href="#top"><span class="cr-tag">I AM STRATA</span><b>STRATA <span class="cr-cyan">BRAIN</span></b></a>
     <nav aria-label="Sections">
-      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a>
+      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a><a href="#bio">Bio</a>
     </nav>
   </header>
 
   <main id="top">
     <section class="ws-hero">
-      <p class="ws-kicker">Strata Brain · acceptance, ledger and proof for agent work</p>
+      <p class="ws-kicker">I Am Strata · Strata Brain is the system inside · acceptance, ledger and proof for agent work</p>
       <h1>One Query, One Acceptance, One Full Run, One Finished Product, <span class="cr-cyan">Tested.</span></h1>
       <p class="ws-lede">Agents do the work. Strata makes sure they build the one thing a human accepted, in one run, and proves it with evidence.</p>
       <div class="ws-hero-row">
@@ -130,10 +130,18 @@ function html() {
         </ul>
       </div>
     </section>
+    <section class="ws-sec ws-bio" id="bio" aria-labelledby="bio-h">
+      <div class="ws-head"><span class="cr-no">06 /</span><h2 id="bio-h">Bio</h2></div>
+      <div class="ws-card ws-bio-card">
+        <h3>Ron Sumay</h3>
+        <p>Founder, I Am Strata</p>
+        <p class="ws-bio-place">Davao City, Philippines</p>
+      </div>
+    </section>
   </main>
 
   <footer class="ws-foot">
-    <p><b>Strata Brain</b> · One Query, One Acceptance, One Full Run, One Finished Product, Tested.</p>
+    <p><b>I Am Strata</b> · Strata Brain is the system inside · One Query, One Acceptance, One Full Run, One Finished Product, Tested.</p>
     <p class="cr-muted">Agent workflow does the work. Agents send events. Strata holds acceptance, the ledger and the proof.</p>
   </footer>
 </div>`;
