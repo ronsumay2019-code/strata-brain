@@ -3,7 +3,19 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // On the public production build, / is the website: give it the website's title, not the Control Room's.
+      name: "public-root-title",
+      transformIndexHtml(html) {
+        if (process.env.VITE_STRATA_ENV !== "production") return html;
+        return html
+          .replace("<title>Strata Brain Control Room</title>", "<title>I Am Strata · Strata Brain</title>")
+          .replace('<meta name="color-scheme" content="dark light" />', '<meta name="color-scheme" content="dark" />');
+      },
+    },
+  ],
   server: { port: 5173, strictPort: false },
   build: {
     rollupOptions: {
