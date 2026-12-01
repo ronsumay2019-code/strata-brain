@@ -32,6 +32,18 @@ Open the printed local URL (default `http://localhost:5173/`).
 
 `check:ui` and `screenshots` drive Chromium through Playwright. Playwright is **not** a project dependency: the scripts use an existing Playwright install (resolved through `NODE_PATH`). If you don't have one, run `npm i -D playwright && npx playwright install chromium`.
 
+## Deploy to a shareable link (Vercel)
+
+The app is a static site (no server, no secrets), so it can be hosted anywhere that serves `dist/`. `vercel.json` sets it up for Vercel:
+
+- Install `npm ci`, then build with `validate:data`, `scan:secrets` and `build`, so a deploy fails if the data or secret checks fail.
+- Output `dist/`, long cache on hashed `assets/`.
+- Leave `VITE_EVENT_STREAM_URL` unset so the deployed site stays a mock replay.
+
+To deploy: import the repository in Vercel (framework preset Vite is picked up from `vercel.json`), or run `npx vercel` from the repo root.
+
+**Link to share:** `https://<your-deployment>/?view=portal` opens straight on Mission Board and skips the 60-second intro. Add `&scenario=record-unreadable` or `&at=e018` to open a specific scenario or event.
+
 ## Views and their roles
 
 | View | Role | How you get there |
