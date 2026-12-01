@@ -52,7 +52,7 @@ function html() {
   <div class="cr-frame">
     <header class="cr-top">
       <div class="cr-top-left">
-        <div class="cr-id"><span class="cr-tag">I AM STRATA</span></div>
+        <div class="cr-id"><img class="brand-logo cr-mark" src="/brand/strata-mark-dark.svg" width="34" height="34" alt="" /><span class="cr-tag">I AM STRATA</span></div>
         <h1 class="cr-title"><span>STRATA <span class="cr-cyan">BRAIN</span></span></h1>
         <p class="cr-sub">CONTROL ROOM · THE SYSTEM INSIDE I AM STRATA</p>
         <p class="cr-motto">One Query, One Acceptance, One Full Run, One Finished Product, Tested.</p>

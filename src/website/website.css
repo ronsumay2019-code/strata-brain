@@ -9,6 +9,8 @@
   max-width: 1160px; margin: 0 auto; padding: 22px 24px;
 }
 .ws-brand { display: flex; align-items: center; gap: 10px; }
+.ws-mark { width: 30px; height: 30px; display: block; }
+.ws-logo { display: block; width: 232px; height: auto; margin: 0 0 28px -6px; }
 .ws-brand b { font-family: Archivo, Inter, sans-serif; font-weight: 800; font-size: 17px; }
 .ws-nav nav { display: flex; gap: 18px; flex-wrap: wrap; }
 .ws-nav nav a { font-size: 13px; color: var(--cr-muted); }
@@ -92,6 +94,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
   .ws-nav nav { gap: 6px 14px; }
   main { padding: 0 16px; }
   .ws-hero { padding: 36px 0 44px; }
+  .ws-logo { width: 172px; margin-bottom: 20px; }
   .ws-lede { font-size: 16px; }
   .ws-sec { padding: 40px 0; }
   .ws-steps, .ws-gate, .ws-folders, .ws-two { grid-template-columns: minmax(0, 1fr); }

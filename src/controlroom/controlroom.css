@@ -42,6 +42,7 @@
 /* top */
 .cr-top { display: flex; justify-content: space-between; gap: 24px; padding: 34px 34px 18px; }
 .cr-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cr-mark { width: 34px; height: 34px; display: block; }
 .cr-tag, .cr-owner, .cr-k, .cr-mode, .cr-pill, .cr-no, .cr-meta, .cr-qid, .cr-gno, .cr-folder-state {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }

@@ -47,7 +47,7 @@ function html() {
   return `
 <div class="ws">
   <header class="ws-nav">
-    <a class="ws-brand" href="#top"><span class="cr-tag">I AM STRATA</span><b>STRATA <span class="cr-cyan">BRAIN</span></b></a>
+    <a class="ws-brand" href="#top"><img class="brand-logo ws-mark" src="/brand/strata-mark-dark.svg" width="30" height="30" alt="" /><span class="cr-tag">I AM STRATA</span><b>STRATA <span class="cr-cyan">BRAIN</span></b></a>
     <nav aria-label="Sections">
       <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a><a href="#bio">Bio</a>
     </nav>
@@ -55,7 +55,8 @@ function html() {
 
   <main id="top">
     <section class="ws-hero">
-      <p class="ws-kicker">I Am Strata · Strata Brain is the system inside · acceptance, ledger and proof for agent work</p>
+      <img class="brand-logo ws-logo" src="/brand/i-am-strata-stacked-dark.svg" width="232" height="186" alt="I Am Strata" />
+      <p class="ws-kicker">Strata Brain is the system inside · acceptance, ledger and proof for agent work</p>
       <h1>One Query, One Acceptance, One Full Run, One Finished Product, <span class="cr-cyan">Tested.</span></h1>
       <p class="ws-lede">Agents do the work. Strata makes sure they build the one thing a human accepted, in one run, and proves it with evidence.</p>
       <div class="ws-hero-row">
@@ -152,7 +153,7 @@ function html() {
 }
 
 export function renderWebsite(root: HTMLElement) {
-  document.title = "Strata Brain";
+  document.title = "I Am Strata · Strata Brain";
   document.documentElement.classList.add("cr-doc");
   root.innerHTML = html();
 }

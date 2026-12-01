@@ -63,7 +63,8 @@ try {
     const crLeaks = await privacyLeaks(page);
     log(crLeaks.length === 0, `no CV, phone or email on the Control Room${crLeaks.length ? " (" + crLeaks.join(", ") + ")" : ""}`);
     log(!/ron sumay/i.test(t), "owner name not on the Control Room (Bio only)");
-    log((await page.$$("img")).length === 0, "no photo on the Control Room");
+    log((await page.$$("img:not(.brand-logo)")).length === 0, "no photo on the Control Room");
+    log(await page.$eval(".cr-id img.brand-logo", (i) => i.complete && i.naturalWidth > 0 && i.getAttribute("src") === "/brand/strata-mark-dark.svg"), "I Am Strata logo mark in the top bar, and it loads");
     await ctx.close();
   }
 
@@ -84,11 +85,15 @@ try {
     const outsideBio = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelector("#bio")?.remove(); return c.innerText; });
     log(!/ron sumay/i.test(outsideBio), "name only in Bio");
     const photo = await page.evaluate(() => {
-      const imgs = [...document.querySelectorAll("img")];
+      const imgs = [...document.querySelectorAll("img:not(.brand-logo)")];
       const bioImg = document.querySelector("#bio img.ws-bio-photo");
       return { total: imgs.length, inBio: !!bioImg, loaded: !!bioImg && bioImg.complete && bioImg.naturalWidth > 0, alt: bioImg?.alt };
     });
     log(photo.inBio && photo.loaded && photo.total === 1 && photo.alt === "Ron Sumay", "headshot shown in Bio only, and it loads");
+    const logos = await page.evaluate(() => [...document.querySelectorAll("img.brand-logo")].map((i) => ({ src: i.getAttribute("src"), ok: i.complete && i.naturalWidth > 0 })));
+    log(logos.length === 2 && logos.every((l) => l.ok) && logos.some((l) => l.src === "/brand/i-am-strata-stacked-dark.svg"), "I Am Strata stacked logo (dark) in the hero and mark in the header, both load");
+    const icons = await page.$$eval("link[rel~=icon]", (ls) => ls.map((l) => l.getAttribute("href")));
+    log(icons.includes("/favicon.ico") && icons.includes("/brand/favicon.svg"), "favicon set");
     const wsLeaks = await privacyLeaks(page);
     log(wsLeaks.length === 0, `no CV, phone or email on the website${wsLeaks.length ? " (" + wsLeaks.join(", ") + ")" : ""}`);
     log(!/bmad/i.test(t), 'no "BMAD" word');
