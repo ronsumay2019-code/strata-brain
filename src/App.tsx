@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import directionsJson from "./data/directions.json";
 import { SCENARIOS, createEventSource, type ScenarioKey } from "./source";
 import { deriveState } from "./state/derive";
 import { useEventLog } from "./state/useEventLog";
@@ -8,13 +7,13 @@ import { ControlRoom } from "./components/ControlRoom";
 import { DetailDrawer, type Selection } from "./components/DetailDrawer";
 import { Gate } from "./components/Gate";
 import { GateBar } from "./components/GateBar";
-import { Header, type DirectionMeta } from "./components/Header";
+import { ProofCards } from "./components/ProofCards";
+import { Header } from "./components/Header";
 import { TalkTrack } from "./components/TalkTrack";
 import { ThinkingPanel } from "./components/ThinkingPanel";
 import { Timeline } from "./components/Timeline";
 import { prefersReducedMotion } from "./components/useSize";
 
-const directions = directionsJson as DirectionMeta[];
 const params = new URLSearchParams(window.location.search);
 
 /** Intro (Direction 3) limits. */
@@ -182,7 +181,6 @@ export function App() {
   }, [player]);
 
   const select = useCallback((s: { type: "node" | "event"; id: string }) => setSelection(s), []);
-  const dir = directions.find((d) => d.id === direction) ?? directions[1];
   const introLeft = intro.active && !intro.pending ? Math.min(60, Math.max(0, Math.ceil((intro.startedAt + INTRO_MAX_MS - Math.max(now, intro.startedAt)) / 1000))) : 60;
   const viewName = direction === 2 ? "Mission Board · main portal" : direction === 1 ? "Dev Console · builder view" : "Storybook · intro";
 
@@ -200,7 +198,7 @@ export function App() {
       <div className="top-sticky">
         {intro.active && (
           <div className="view-banner intro-banner" role="region" aria-label="Intro">
-            <strong>Intro — not proof. Mock replay.</strong>
+            <strong>Intro — not proof.</strong>
             <span className="small">
               {intro.static ? "Static intro (reduced motion)." : `Auto-playing the main replay at ${INTRO_SPEED}x.`} Switches to Mission Board in {introLeft}s.
             </span>
@@ -211,7 +209,7 @@ export function App() {
         )}
         {!intro.active && builder && (
           <div className="view-banner builder-banner" role="region" aria-label="Builder view">
-            <strong>Builder view — not for demo. Mock replay.</strong>
+            <strong>Builder view — not for demo.</strong>
           </div>
         )}
         <Header
@@ -224,8 +222,9 @@ export function App() {
           onBuilder={setBuilder}
           onIntro={startIntro}
           introActive={intro.active}
-          viewName={`${viewName} · mock replay`}
+          viewName={viewName}
         />
+        <ProofCards />
         <Gate state={state} nodes={nodes} events={events} onSeek={player.seek} onSelect={select} />
         <GateBar gate={state.gate} current={state.current} nodes={nodes} onSelectEvent={(id) => select({ type: "event", id })} />
       </div>
@@ -270,16 +269,15 @@ export function App() {
       </main>
 
       <footer className="app-footer">
-        <div>
-          <strong>
-            Direction {dir.id}: {dir.name}
-          </strong>{" "}
-          <span className="muted">· {dir.role}</span>
-        </div>
-        <p className="small muted footer-rationale">{dir.rationale}</p>
+        <p className="footer-motto">
+          <strong>Strata Brain</strong> · One Query, One Acceptance, One Full Run, One Finished Product, Tested.
+        </p>
         <p className="small muted">
-          Keyboard: <kbd>space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Esc</kbd> close details. Mock replay of recorded mock
-          data: not a real run. No real credentials, URLs or people.
+          Agent workflow does the work. Agents send events. Strata holds the acceptance, the ledger and the proof. A human holds acceptance.
+        </p>
+        <p className="small muted">
+          Keyboard: <kbd>space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Esc</kbd> close details. The demo scenario replays
+          recorded sample events, not a real run.
         </p>
       </footer>
 

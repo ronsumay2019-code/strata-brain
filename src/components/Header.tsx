@@ -33,11 +33,9 @@ export function Header(props: {
     <header className="app-header">
       <div className="brand">
         <span className="brand-title">Strata Brain</span>
+        <span className="brand-motto">One Query, One Acceptance, One Full Run, One Finished Product, Tested.</span>
         <span className="brand-sub">{props.viewName}</span>
       </div>
-      <span className="mock-badge" title="Everything on screen is a replay of recorded mock data, not a real run.">
-        MOCK REPLAY
-      </span>
 
       <div className="mode-indicator" role="status" aria-live="polite" aria-label={`Brain mode: ${mode}`}>
         <div key={props.modeKey} className={`mode-badge mode-${mode.toLowerCase()}`}>
@@ -70,6 +68,12 @@ export function Header(props: {
             ))}
           </select>
         </label>
+        <span className="demo-label" title="The demo scenario is a replay of recorded sample events, not a real run.">
+          Mock Replay
+        </span>
+        <a className="btn btn-ghost small control-room-link" href="/">
+          Control Room
+        </a>
         <button type="button" className="btn btn-ghost small intro-btn" onClick={props.onIntro} disabled={props.introActive}>
           Intro
         </button>

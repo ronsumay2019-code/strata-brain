@@ -191,7 +191,7 @@ export function FlowLanes({ allNodes, state, events, reducedMotion, selectedId, 
               );
             })}
             <text x={6} y={bandY + BAND / 2 + 4} className="gateband-label" pointerEvents="none">
-              {state.gate.hold ? "GATE BAR · HOLD · No build crosses · mock replay" : `GATE BAR · ${state.gate.metCount}/6 met · mock replay`}
+              {state.gate.hold ? "GATE · HOLD · No build crosses" : `GATE · ${state.gate.metCount}/6 met`}
             </text>
           </svg>
         )}

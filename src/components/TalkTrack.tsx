@@ -130,7 +130,7 @@ export function TalkTrack({ events, nodes, cursor, onSeek, reducedMotion, groupB
       <div className="talk-head">
         <h2 className="card-title">Talk track</h2>
         <span className="muted small">
-          plain-language narration · mock replay · {groupByGate ? "cards grouped as Gate steps" : "click a line to jump"}
+          plain-language narration · {groupByGate ? "cards grouped as Gate steps" : "click a line to jump"}
         </span>
         <button type="button" className="btn btn-ghost small" onClick={copy}>
           <CopyIcon /> {copied === "ok" ? "Copied" : copied === "fail" ? "Copy failed" : "Copy as text"}

@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": false,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts/*.ts", "backend", "vite.config.ts"]
+  "include": ["src", "scripts/*.ts", "backend", "api", "vite.config.ts"]
 }

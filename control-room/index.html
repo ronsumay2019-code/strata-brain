@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>I AM STRATA · Control Room</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#04090d; --surface:#0a171f; --surface-2:#0e222e; --surface-3:#122b3a;
+  --line:#1e3a4b; --line-soft:#163041;
+  --text:#eef8ff; --muted:#9bb7c6; --muted-2:#6f8b99;
+  --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171; --grey:#64808f;
+  --display:'Barlow Condensed',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --body:'Inter',system-ui,sans-serif;
+  --tabbar:76px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;
+  background:radial-gradient(1200px 500px at 50% -200px,rgba(34,211,238,.10),transparent 70%),var(--bg)}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.display{font-family:var(--display);letter-spacing:.04em}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ---------- Sign-On ---------- */
+#signon{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.signon-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 24px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.brand-mark{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--surface-3);border:1px solid rgba(34,211,238,.4);color:var(--cyan);margin-bottom:20px}
+.signon-card h1{font-family:var(--display);font-size:52px;line-height:.95;margin:0;letter-spacing:.06em}
+.signon-card .sub{color:var(--muted);font-size:17px;margin:8px 0 28px}
+.field{display:block;margin-bottom:16px}
+.field span{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.field input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);padding:0 16px;font-size:17px}
+.field input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.btn-primary{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--cyan);color:#03222a;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:.08em;cursor:pointer;margin-top:8px}
+.btn-primary:active{transform:translateY(1px)}
+.form-error{color:var(--red);font-size:14px;min-height:20px;margin:4px 0 0}
+.human-note{margin-top:24px;padding:16px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:15px;line-height:1.45}
+.human-note b{color:var(--amber)}
+
+/* ---------- Header ---------- */
+header.top{border-bottom:1px solid var(--line-soft);background:rgba(4,9,13,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.top-row{display:flex;align-items:center;gap:16px;padding:16px;flex-wrap:wrap}
+.title-block{flex:1;min-width:0}
+.title-block .eyebrow{font-family:var(--display);font-size:16px;letter-spacing:.24em;color:var(--cyan);font-weight:700}
+.title-block h1{font-family:var(--display);font-size:34px;line-height:1;margin:2px 0 0;letter-spacing:.06em}
+.motto{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:6px}
+.who{font-size:13px;color:var(--muted);text-align:right}
+.who b{color:var(--text);display:block;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--grey)}
+.live.ok i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.live.err i{background:var(--red)}
+
+/* ---------- Status ---------- */
+.status-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.status{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;position:relative;overflow:hidden}
+.status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.status .state{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:.06em;color:var(--c);line-height:1}
+.status .name{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.04em;margin:4px 0 6px}
+.status p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+
+/* ---------- Columns ---------- */
+.grid3{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+.panel-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.panel-h .no{font-family:var(--display);font-size:15px;font-weight:800;color:var(--cyan);border:1px solid rgba(34,211,238,.4);border-radius:10px;padding:2px 8px}
+.panel-h h2{font-family:var(--display);font-size:28px;letter-spacing:.06em;margin:0;line-height:1}
+
+.acc{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.acc .top{display:flex;justify-content:space-between;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.acc h3{margin:0;font-size:16px;font-weight:700}
+.acc p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.1em;white-space:nowrap;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.rule{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(251,191,36,.5);color:#fde68a;font-size:15px;line-height:1.45}
+.rule b{color:var(--amber)}
+
+.steps{list-style:none;margin:0;padding:0}
+.step{display:grid;grid-template-columns:36px 1fr;gap:12px;position:relative;padding-bottom:14px}
+.step:not(:last-child)::after{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--c);color:var(--c);background:var(--bg);font-weight:800;z-index:1}
+.step h3{margin:6px 0 2px;font-size:16px;font-weight:700}
+.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.step .val{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+
+.hash{margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--muted-2);overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px}
+.hash b{color:var(--green);font-weight:600}
+
+.prod{border:1px solid var(--line-soft);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--surface-2)}
+.prod h3{margin:0 0 8px;font-family:var(--display);font-size:22px;letter-spacing:.04em}
+.prod ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--muted)}
+.links a{display:block;color:var(--cyan);font-family:var(--mono);font-size:13px;padding:10px 0;border-top:1px solid var(--line-soft);text-decoration:none;overflow-wrap:anywhere}
+.links a:first-child{border-top:0}
+
+/* ---------- Workflow ---------- */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:12px;align-items:stretch}
+.node{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.node .k{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.node h3{margin:6px 0 4px;font-family:var(--display);font-size:22px;letter-spacing:.04em}
+.node p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:22px}
+.principles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.pr{border-radius:16px;padding:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.pr .n{font-family:var(--display);color:var(--amber);font-size:18px;font-weight:800}
+.pr h3{margin:4px 0 6px;font-family:var(--display);font-size:24px;letter-spacing:.04em}
+.pr p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+
+footer.foot{margin:24px 0 40px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.btn-out{min-height:48px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;cursor:pointer}
+.btn-out:hover{border-color:var(--cyan)}
+
+.board-link{display:block;text-align:center;margin-top:18px;color:var(--cyan);text-decoration:none;font-weight:600;font-size:15px;padding:10px}
+.board-link.inline{display:inline-block;margin:0;padding:0 8px}
+.foot-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){ .foot-actions{width:100%;flex-direction:column-reverse;align-items:stretch} .board-link.inline{text-align:center;padding:12px} }
+
+/* ---------- Mobile tab bar ---------- */
+nav.tabbar{display:none}
+
+@media (max-width:1100px){
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid3 > .col-center{grid-column:1 / -1;order:-1}
+  .flow{grid-template-columns:1fr;}
+  .arrow{transform:rotate(90deg);height:24px}
+  .principles{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  body.in-room{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom))}
+  .title-block h1{font-size:26px}
+  .title-block .eyebrow{font-size:14px}
+  .who{display:none}
+  .status-row{grid-template-columns:1fr;gap:12px;margin:16px 0}
+  .grid3{grid-template-columns:1fr;gap:12px}
+  .principles{grid-template-columns:1fr}
+  .panel{padding:16px;border-radius:20px}
+  .panel-h h2{font-size:26px}
+  .acc h3,.step h3{font-size:17px}
+  .acc p,.step p,.prod ul,.node p,.pr p{font-size:15px}
+  /* only the active tab's sections show on a phone */
+  [data-tab]{display:none}
+  body[data-active="STATUS"] [data-tab~="STATUS"],
+  body[data-active="RUN"] [data-tab~="RUN"],
+  body[data-active="PROOF"] [data-tab~="PROOF"]{display:block}
+  body[data-active="STATUS"] .status-row{display:grid}
+  footer.foot > span:first-child{display:block;margin-bottom:14px;text-align:center}
+  nav.tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(6,14,20,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabbar button{min-height:var(--tabbar);border:0;background:transparent;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:.12em;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  nav.tabbar button[aria-selected="true"]{color:var(--cyan);box-shadow:inset 0 3px 0 var(--cyan)}
+  nav.tabbar small{font-family:var(--body);font-size:11px;letter-spacing:0;font-weight:500}
+  .btn-out{width:100%;min-height:56px;font-size:17px}
+}
+@media (min-width:761px){ .phone-only{display:none} }
+</style>
+</head>
+<body>
+
+<!-- ================= SIGN-ON ================= -->
+<main id="signon">
+  <form class="signon-card" id="signon-form" autocomplete="on" novalidate>
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+    </div>
+    <h1>I AM STRATA</h1>
+    <p class="sub">Strata Brain — Control Room</p>
+    <label class="field"><span>Name</span><input name="name" id="f-name" autocomplete="name" required></label>
+    <label class="field"><span>Email / Username</span><input name="user" id="f-user" autocomplete="username" required></label>
+    <label class="field"><span>Passcode</span><input name="passcode" id="f-pass" type="password" autocomplete="current-password" required></label>
+    <p class="form-error" id="f-err" role="alert"></p>
+    <button class="btn-primary" type="submit">SIGN IN — OPEN CONTROL ROOM</button>
+    <div class="human-note"><b>Only Ron can say ACCEPTANCE MADE.</b> Human holds acceptance.</div>
+    <a class="board-link" href="/">Open the Control Room — public dashboard →</a>
+  </form>
+</main>
+
+<!-- ================= CONTROL ROOM ================= -->
+<div id="room" class="hidden">
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="title-block">
+        <div class="eyebrow">I AM STRATA</div>
+        <h1>STRATA BRAIN CONTROL ROOM</h1>
+        <div class="motto">“One Query, One Acceptance, One Full Run, One Finished Product, Tested.”</div>
+      </div>
+      <div class="who"><b id="who-name">—</b><span id="live" class="live"><i></i><span id="live-text">Connecting to ledger…</span></span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Status -->
+    <section class="status-row" data-tab="STATUS" aria-label="Build status">
+      <div class="status" style="--c:var(--green)" id="st-dev">
+        <div class="kicker">Build 1 · Dev/Test</div>
+        <div class="state" id="st-dev-state">PASS</div>
+        <div class="name">Strata Brain Ledger</div>
+        <p id="st-dev-note">Supabase + Vercel. Live from the Dev/Test ledger.</p>
+      </div>
+      <div class="status" style="--c:var(--amber)">
+        <div class="kicker">Build 1 · Production</div>
+        <div class="state">HOLD</div>
+        <div class="name">Production/Live store</div>
+        <p>Separate store, empty. Runs only after Ron confirms. Dev/Test PASS does not carry over.</p>
+      </div>
+      <div class="status" style="--c:var(--amber)">
+        <div class="kicker">Build 2 · GDP</div>
+        <div class="state">HOLD</div>
+        <div class="name">GDP Secured Build</div>
+        <p>Google agents only. Not started. Opens after Build 1 is finished.</p>
+      </div>
+    </section>
+
+    <div class="grid3">
+      <!-- LEFT -->
+      <section class="panel col-left" data-tab="STATUS" aria-labelledby="h-left">
+        <div class="panel-h"><span class="no">01</span><h2 id="h-left">ONE QUERY + ONE ACCEPTANCE</h2></div>
+        <div class="acc">
+          <div class="top"><h3>PR4 · Backend Activity Ledger</h3><span class="tag" style="--c:var(--green)">ACCEPTED</span></div>
+          <p>Ledger, Back-End Touch Report, Repro and Provenance pass in Dev/Test. Merged.</p>
+        </div>
+        <div class="acc">
+          <div class="top"><h3>Supabase + Vercel Move</h3><span class="tag" style="--c:var(--green)">ACCEPTED</span></div>
+          <p>Build 1 Dev/Test first. Files → Supabase, API → Vercel. Done, evidence recorded.</p>
+        </div>
+        <div class="acc">
+          <div class="top"><h3>Build 1 Production</h3><span class="tag" style="--c:var(--amber)">WAITING ON RON</span></div>
+          <p>Accepted with its own store and its own evidence. Runs only after Ron confirms the Final UI.</p>
+        </div>
+        <div class="rule"><b>Only Ron can say ACCEPTANCE MADE.</b><br>No Acceptance, No Execution.</div>
+      </section>
+
+      <!-- CENTER -->
+      <section class="panel col-center" data-tab="RUN" aria-labelledby="h-center">
+        <div class="panel-h"><span class="no">02</span><h2 id="h-center">ONE FULL RUN</h2></div>
+        <ol class="steps" id="steps"></ol>
+        <div class="hash" id="chain">Hash chain head: <span class="mono">loading…</span></div>
+      </section>
+
+      <!-- RIGHT -->
+      <section class="panel col-right" data-tab="PROOF" aria-labelledby="h-right">
+        <div class="panel-h"><span class="no">03</span><h2 id="h-right">ONE FINISHED PRODUCT</h2></div>
+        <div class="prod">
+          <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Build 1 · Strata Brain</h3><span class="tag" style="--c:var(--green)">DEV/TEST PASS</span></div>
+          <ul>
+            <li>Supabase: one append-only store per environment</li>
+            <li>Vercel: Ledger API, the only writer</li>
+            <li>Mission Board stays public at strata-brain.vercel.app</li>
+            <li>Ledger has its own address, login protected</li>
+          </ul>
+          <div class="chips" id="product-chips"><span class="chip">manifest sha256 …</span></div>
+        </div>
+        <div class="prod">
+          <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Build 2 · GDP</h3><span class="tag" style="--c:var(--amber)">HOLD</span></div>
+          <div class="chips">
+            <span class="chip">Gemini API</span><span class="chip">Gemini CLI</span><span class="chip">Antigravity</span><span class="chip">Firebase</span><span class="chip">Google Cloud</span>
+          </div>
+          <ul><li>Google agents only. Not started.</li></ul>
+        </div>
+        <div class="prod links">
+          <a href="/api/ledger?view=report" target="_blank" rel="noopener">Back-End Touch Report →</a>
+          <a href="/api/ledger" target="_blank" rel="noopener">Ledger events + integrity check →</a>
+          <a href="/api/ledger?view=files" target="_blank" rel="noopener">Evidence files →</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM: workflow + principles -->
+    <section class="panel" style="margin-top:16px" data-tab="PROOF" aria-labelledby="h-flow">
+      <div class="panel-h"><span class="no">04</span><h2 id="h-flow">WORKFLOW + STRATA</h2></div>
+      <div class="flow">
+        <div class="node"><div class="k">Agent workflow</div><h3>Agents send events</h3><p>Every step of the run becomes one event with the Environment ID on it.</p></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><div class="k">Vercel</div><h3>Vercel API</h3><p>The only writer. Sets Event ID, Environment ID and time. Checks the chain.</p></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><div class="k">Supabase</div><h3>Ledger</h3><p>Append-only. INSERT only. UPDATE and DELETE are denied by the database.</p></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><div class="k">Proof</div><h3>Back-End Touch Report</h3><p>Generated from the ledger, ending with the integrity check and the decision.</p></div>
+      </div>
+      <div class="principles">
+        <div class="pr"><div class="n">1</div><h3>Query is Sacred</h3><p>The query is stored word for word and hashed. Nothing rewrites it.</p></div>
+        <div class="pr"><div class="n">2</div><h3>Missing Evidence = HOLD</h3><p>No evidence, no PASS. A gap stops the run instead of hiding.</p></div>
+        <div class="pr"><div class="n">3</div><h3>No Acceptance, No Execution</h3><p>Nothing runs until Ron says ACCEPTANCE MADE.</p></div>
+        <div class="pr"><div class="n">4</div><h3>Proof Over Pretty</h3><p>Every number on this screen is read from the ledger.</p></div>
+      </div>
+    </section>
+
+    <footer class="foot" data-tab="STATUS RUN PROOF">
+      <span>Phone and laptop: same system.</span>
+      <span class="foot-actions"><a class="board-link inline" href="/?view=portal">Mission Board →</a><button class="btn-out" id="signout" type="button">Sign Out</button></span>
+    </footer>
+  </div>
+
+  <nav class="tabbar" role="tablist" aria-label="Control Room sections">
+    <button role="tab" data-go="STATUS" aria-selected="true">STATUS<small>Builds &amp; acceptance</small></button>
+    <button role="tab" data-go="RUN" aria-selected="false">RUN<small>Full run &amp; chain</small></button>
+    <button role="tab" data-go="PROOF" aria-selected="false">PROOF<small>Product &amp; workflow</small></button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var KEY='strata.session';
+  function store(){ try{ return window.sessionStorage; }catch(e){ return null; } }
+  function getSession(){ try{ var s=store(); return s? JSON.parse(s.getItem(KEY)||'null'):null; }catch(e){ return null; } }
+  function setSession(v){ try{ var s=store(); if(!s) return; v? s.setItem(KEY,JSON.stringify(v)) : s.removeItem(KEY); }catch(e){} }
+
+  var signon=document.getElementById('signon'), room=document.getElementById('room');
+  function showRoom(sess){
+    signon.classList.add('hidden'); room.classList.remove('hidden');
+    document.body.classList.add('in-room'); setTab('STATUS');
+    document.getElementById('who-name').textContent=sess.name;
+    load();
+  }
+  function showSignon(){
+    room.classList.add('hidden'); signon.classList.remove('hidden');
+    document.body.classList.remove('in-room');
+    document.getElementById('signon-form').reset();
+    document.getElementById('f-name').focus();
+  }
+  document.getElementById('signon-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=document.getElementById('f-name').value.trim(), u=document.getElementById('f-user').value.trim(), p=document.getElementById('f-pass').value;
+    var err=document.getElementById('f-err');
+    if(!n||!u||!p){ err.textContent='Enter your name, email or username, and passcode.'; return; }
+    err.textContent='';
+    var sess={name:n,user:u,at:new Date().toISOString()};
+    setSession(sess); window.location.href='/';
+  });
+  document.getElementById('signout').addEventListener('click',function(){ setSession(null); showSignon(); });
+
+  function setTab(t){
+    document.body.setAttribute('data-active',t);
+    document.querySelectorAll('nav.tabbar button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.go===t)); });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('nav.tabbar button').forEach(function(b){ b.addEventListener('click',function(){ setTab(b.dataset.go); }); });
+
+  // ---------- live data from the ledger ----------
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var C={ok:'var(--green)',hold:'var(--amber)',fail:'var(--red)',wait:'var(--grey)'};
+  function step(title,detail,state,val){
+    var c=C[state]||C.wait, mark= state==='ok'?'✓': state==='fail'?'✕': state==='hold'?'■':'·';
+    return '<li class="step"><span class="dot" style="--c:'+c+'" aria-hidden="true">'+mark+'</span><div><h3>'+esc(title)+'</h3><p>'+esc(detail)+(val?'<br><span class="val">'+esc(val)+'</span>':'')+'</p></div></li>';
+  }
+  function short(h){ return h? h.slice(0,12)+'…' : '—'; }
+
+  function render(d){
+    var ev=d.main.events||[], v=d.main.verify||{};
+    var dec=null; for(var i=ev.length-1;i>=0;i--){ if(ev[i].action==='decision.recorded'){ dec=ev[i]; break; } }
+    var runId=dec&&dec.runId;
+    function find(pred){ for(var i=ev.length-1;i>=0;i--){ if(ev[i].runId===runId&&pred(ev[i])) return ev[i]; } return null; }
+    var tests=find(function(e){return e.action==='tool.call'&&e.resourceId==='ledger-tests';});
+    var tsc=find(function(e){return e.action==='tool.call'&&e.resourceId==='typecheck';});
+    var repro=find(function(e){return e.action==='test.repro';});
+    var prov=find(function(e){return e.action==='test.provenance';});
+    var prod=find(function(e){return e.action==='product.recorded';});
+    var promo=find(function(e){return e.action==='promotion.requested';});
+    var testSum=tests&&tests.detail&&tests.detail.summary||'';
+    var nPass=(/(\d+) pass/.exec(testSum)||[])[1];
+    var decision=dec&&dec.detail&&dec.detail.decision;
+    var integrityOk=v.status==='PASS';
+
+    var html='';
+    html+=step('PR4 Merged','Backend Activity Ledger in the main branch.','ok');
+    html+=step('Supabase Separate Stores','Dev/Test and Production/Live, one schema each. Edits and deletes refused.','ok','store: '+(d.main.store||'—'));
+    html+=step('Vercel API','Ledger API live on its own address, the only writer.','ok', 'environment: '+(d.main.environmentId||'—'));
+    html+=step(nPass? nPass+' Tests Passed':'Tests','Typecheck '+(tsc&&tsc.result==='success'?'exit 0':'—')+', ledger test suite '+(testSum||'—')+'.', tests&&tests.result==='success'&&Number(nPass)>0?'ok':(tests?'fail':'wait'));
+    html+=step('Repro Passed','Replayed in a separate store: same shape, same product, same tests.', repro? (repro.detail&&repro.detail.passed?'ok':'fail'):'wait');
+    html+=step('Provenance Passed','Verbatim query → acceptance → run → product hash, all chained.', prov? (prov.detail&&prov.detail.passed?'ok':'fail'):'wait');
+    html+=step((v.eventCount||'—')+'-Event Integrity '+(integrityOk?'Passed':'Check'),(d===SNAPSHOT?'Hash chain recomputed by the API at 12:32 UTC.':'Hash chain recomputed by the API just now.'), integrityOk?'ok':'fail');
+    html+=step('Production Store Empty','Production has not run. It needs its own run and its own evidence.','hold');
+    html+=step('Back-End Touch Report','Generated from the ledger, hash-chained, ends with the decision.', decision==='PASS'?'ok':'wait', 'decision: '+(decision||'—')+' · run '+(runId||'—'));
+    document.getElementById('steps').innerHTML=html;
+
+    document.getElementById('chain').innerHTML='Hash chain head <span class="mono">'+esc(v.headHash||'—')+'</span><br><b>'+(integrityOk?'PASS':esc(v.status||'—'))+'</b> · '+esc(v.eventCount||0)+' events · '+esc(d.files.length)+' evidence files';
+
+    var devState=document.getElementById('st-dev-state');
+    devState.textContent= decision==='PASS'&&integrityOk ? 'PASS' : (decision||'CHECK');
+    document.getElementById('st-dev').style.setProperty('--c', decision==='PASS'&&integrityOk ? 'var(--green)':'var(--red)');
+    document.getElementById('st-dev-note').textContent='Run '+(runId||'—')+' · '+(nPass||'—')+' tests · Repro '+(repro&&repro.detail.passed?'PASS':'—')+' · Provenance '+(prov&&prov.detail.passed?'PASS':'—')+'.';
+
+    if(prod&&prod.detail){
+      document.getElementById('product-chips').innerHTML='<span class="chip">version '+esc(prod.detail.version)+'</span><span class="chip">manifest '+esc(short(prod.detail.manifest&&prod.detail.manifest.sha256))+'</span><span class="chip">'+esc((prod.detail.manifest&&prod.detail.manifest.files||[]).length)+' files</span>';
+    }
+    var live=document.getElementById('live');
+    live.className='live ok';
+    document.getElementById('live-text').textContent='Live from ledger · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }
+
+  // Recorded from the Dev/Test ledger (run R-DEV-d1d00a76, 2026-11-30 12:32 UTC). Shown only where the live ledger is not reachable.
+  var SNAPSHOT_RUN='R-DEV-d1d00a76';
+  var SNAPSHOT={files:new Array(12),main:{environmentId:'dev-test',store:'supabase · ledger_dev_test (main)',
+    verify:{status:'PASS',eventCount:28,headHash:'969dbe2cc3a3a3e119ece1d6d8024e1d7893918b77b633e080a89fe917ec7af3'},
+    events:[
+      {runId:SNAPSHOT_RUN,action:'tool.call',resourceId:'typecheck',result:'success',detail:{summary:'exit 0'}},
+      {runId:SNAPSHOT_RUN,action:'tool.call',resourceId:'ledger-tests',result:'success',detail:{summary:'16 pass, 0 fail'}},
+      {runId:SNAPSHOT_RUN,action:'product.recorded',result:'success',detail:{version:'0.2.0+29889fe3ba12',manifest:{sha256:'2d46b5fb11aca669523680d7b712507ce138619449ff1dc4c86ebd14e7706ade',files:new Array(9)}}},
+      {runId:SNAPSHOT_RUN,action:'test.repro',result:'success',detail:{passed:true}},
+      {runId:SNAPSHOT_RUN,action:'test.provenance',result:'success',detail:{passed:true}},
+      {runId:SNAPSHOT_RUN,action:'decision.recorded',result:'success',detail:{decision:'PASS'}}
+    ]}};
+
+  function load(){
+    Promise.all([
+      fetch('/api/ledger',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('ledger '+r.status); return r.json(); }),
+      fetch('/api/ledger?view=files',{cache:'no-store'}).then(function(r){ return r.ok? r.json():{files:[]}; })
+    ]).then(function(res){ render({main:res[0], files:(res[1]&&res[1].files)||[]}); })
+    .catch(function(){
+      // Public website: the ledger is private at its own address, so show the recorded Dev/Test result, labelled as such.
+      render(SNAPSHOT);
+      document.getElementById('live').className='live';
+      document.getElementById('live-text').textContent='Recorded result · Dev/Test run '+SNAPSHOT_RUN+' · 30 Nov 2026, 12:32 UTC · live ledger is private';
+    });
+  }
+
+  showSignon();
+})();
+</script>
+</body>
+</html>

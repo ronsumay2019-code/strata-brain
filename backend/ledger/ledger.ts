@@ -1,19 +1,18 @@
 /**
- * ActivityLedger: one append-only, hash-chained store per environment (SB-008, SB-009).
+ * ActivityLedger: one append-only, hash-chained ledger per environment (SB-008, SB-009).
  *
- * - Append only: the class has no update or delete method. Lines are written with the
- *   'a' (append) flag. A correction is a new event pointing to the old one.
- * - Backend-controlled: Event ID, Environment ID, Timestamp, seq, prevHash and
- *   integrityRef are set here. A caller that supplies any of them is refused.
- * - Integrity: integrityRef = sha256(prevHash + canonical event body). verify()
- *   recomputes the whole chain, so an edited, removed or reordered line is a FAIL.
- * - Separation: a store directory is stamped with its environment on first use.
- *   Opening it as the other environment throws, so the two never share a store.
+ * - Append only: no update or delete method. A correction is a new event pointing to the old one.
+ * - Backend-controlled: Event ID, Environment ID, Timestamp, seq, prevHash and integrityRef are
+ *   set here. A caller that supplies any of them is refused.
+ * - Integrity: integrityRef = sha256(prevHash + canonical event body). verify() recomputes the
+ *   whole chain, so an edited, removed or reordered event is a FAIL.
+ * - Separation: the store is bound to one environment (stamped directory, or a database token
+ *   that maps to one schema), so the two environments never share a store.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
-import { canonicalJson, sha256 } from './canonical';
+import { existsSync, readFileSync } from 'node:fs';
+import { canonicalJson, sha256 } from './canonical.js';
+import { parseJsonl, type LedgerStore } from './store.js';
 import {
   ACTIONS,
   BACKEND_ONLY_FIELDS,
@@ -22,19 +21,14 @@ import {
   type LedgerEvent,
   type LedgerEventInput,
   type VerifyResult,
-} from './types';
+} from './types.js';
 
 export const GENESIS = 'GENESIS';
-const MARKER = 'ENVIRONMENT';
 const RESULTS = ['success', 'failure', 'denied', 'interrupted'];
 
 export interface LedgerOptions {
   /** Clock override for tests. Must return an ISO 8601 string with a timezone. */
   now?: () => string;
-}
-
-export function ledgerFile(dir: string, env: EnvironmentId): string {
-  return join(dir, `${env}.ledger.jsonl`);
 }
 
 /** Hash of an event without its integrityRef, chained to prevHash. */
@@ -45,41 +39,42 @@ export function computeIntegrity(event: Omit<LedgerEvent, 'integrityRef'> | Ledg
 }
 
 export class ActivityLedger {
-  readonly environmentId: EnvironmentId;
-  readonly file: string;
-  private readonly now: () => string;
   private seq = 0;
   private head = GENESIS;
+  private readonly now: () => string;
 
-  constructor(environmentId: EnvironmentId, dir: string, options: LedgerOptions = {}) {
-    if (!ENVIRONMENTS.includes(environmentId)) throw new Error(`Unknown environment: ${environmentId}`);
-    this.environmentId = environmentId;
+  private constructor(readonly environmentId: EnvironmentId, readonly store: LedgerStore, options: LedgerOptions) {
     this.now = options.now ?? (() => new Date().toISOString());
-    mkdirSync(dir, { recursive: true });
+  }
 
-    const marker = join(dir, MARKER);
-    if (existsSync(marker)) {
-      const stamped = readFileSync(marker, 'utf8').trim();
-      if (stamped !== environmentId) {
-        throw new Error(`Environment separation: store at ${dir} belongs to ${stamped}, not ${environmentId}`);
-      }
-    } else {
-      writeFileSync(marker, environmentId + '\n', { flag: 'wx' });
+  /** Open a store. Refuses a store bound to the other environment, or a broken chain. */
+  static async open(environmentId: EnvironmentId, store: LedgerStore, options: LedgerOptions = {}): Promise<ActivityLedger> {
+    if (!ENVIRONMENTS.includes(environmentId)) throw new Error(`Unknown environment: ${environmentId}`);
+    if (store.environmentId !== environmentId) {
+      throw new Error(`Environment separation: store belongs to ${store.environmentId}, not ${environmentId}`);
     }
-
-    this.file = ledgerFile(dir, environmentId);
-    const existing = this.readAll();
+    const ledger = new ActivityLedger(environmentId, store, options);
+    const existing = await store.readAll();
     if (existing.length > 0) {
-      const check = this.verify();
+      const check = verifyEvents(existing, environmentId);
       if (check.status !== 'PASS') throw new Error(`Refusing to append to a broken chain: ${check.errors[0]}`);
       const last = existing[existing.length - 1];
-      this.seq = last.seq;
-      this.head = last.integrityRef;
+      ledger.seq = last.seq;
+      ledger.head = last.integrityRef;
     }
+    return ledger;
+  }
+
+  get label(): string {
+    return this.store.label;
+  }
+
+  get headHash(): string {
+    return this.head;
   }
 
   /** The only write path. */
-  append(input: LedgerEventInput): LedgerEvent {
+  async append(input: LedgerEventInput): Promise<LedgerEvent> {
     for (const field of BACKEND_ONLY_FIELDS) {
       if (field in (input as object)) throw new Error(`Backend-controlled field supplied by caller: ${field}`);
     }
@@ -109,28 +104,20 @@ export class ActivityLedger {
     };
     const event: LedgerEvent = { ...body, integrityRef: computeIntegrity(body) };
 
-    appendFileSync(this.file, JSON.stringify(event) + '\n', { flag: 'a' });
+    await this.store.insert(event);
     this.seq = event.seq;
     this.head = event.integrityRef;
     return Object.freeze(structuredClone(event));
   }
 
-  /** Read-only copy of every event, in order. */
-  readAll(): LedgerEvent[] {
-    if (!existsSync(this.file)) return [];
-    return readFileSync(this.file, 'utf8')
-      .split('\n')
-      .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line) as LedgerEvent);
+  /** Read-only copy of every event, in order, straight from the store. */
+  readAll(): Promise<LedgerEvent[]> {
+    return this.store.readAll();
   }
 
-  get headHash(): string {
-    return this.head;
-  }
-
-  /** Recompute the chain from the file on disk. */
-  verify(): VerifyResult {
-    return verifyLedgerFile(this.file, this.environmentId);
+  /** Recompute the chain from the store. */
+  async verify(): Promise<VerifyResult> {
+    return verifyEvents(await this.store.readAll(), this.environmentId);
   }
 }
 
@@ -141,24 +128,13 @@ const REQUIRED_FIELDS: (keyof LedgerEvent)[] = [
 ];
 const TZ_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
-/** Standalone verifier: anyone can re-check a committed ledger file. */
-export function verifyLedgerFile(file: string, environmentId: EnvironmentId): VerifyResult {
+/** Standalone verifier over any list of events. */
+export function verifyEvents(events: LedgerEvent[], environmentId: EnvironmentId): VerifyResult {
   const errors: string[] = [];
   let prev = GENESIS;
-  let count = 0;
   const seen = new Set<string>();
-  const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.length > 0) : [];
-
-  lines.forEach((line, i) => {
-    const where = `line ${i + 1}`;
-    let event: LedgerEvent;
-    try {
-      event = JSON.parse(line) as LedgerEvent;
-    } catch {
-      errors.push(`${where}: not valid JSON`);
-      return;
-    }
-    count++;
+  events.forEach((event, i) => {
+    const where = `event ${i + 1}`;
     for (const f of REQUIRED_FIELDS) if (!(f in event)) errors.push(`${where}: missing field ${f}`);
     if (event.environmentId !== environmentId) errors.push(`${where}: environment ${event.environmentId} in ${environmentId} store`);
     if (event.seq !== i + 1) errors.push(`${where}: seq ${event.seq}, expected ${i + 1}`);
@@ -169,6 +145,20 @@ export function verifyLedgerFile(file: string, environmentId: EnvironmentId): Ve
     seen.add(event.eventId);
     prev = event.integrityRef;
   });
-
-  return { status: errors.length === 0 ? 'PASS' : 'FAIL', environmentId, eventCount: count, headHash: prev, errors };
+  return { status: errors.length === 0 ? 'PASS' : 'FAIL', environmentId, eventCount: events.length, headHash: prev, errors };
 }
+
+/** Re-check a committed JSONL ledger file. */
+export function verifyLedgerFile(file: string, environmentId: EnvironmentId): VerifyResult {
+  const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.length > 0) : [];
+  const events: LedgerEvent[] = [];
+  const errors: string[] = [];
+  lines.forEach((line, i) => {
+    try { events.push(JSON.parse(line) as LedgerEvent); } catch { errors.push(`line ${i + 1}: not valid JSON`); }
+  });
+  const result = verifyEvents(events, environmentId);
+  if (errors.length) return { ...result, status: 'FAIL', errors: [...errors, ...result.errors] };
+  return result;
+}
+
+export { parseJsonl };

@@ -5,6 +5,7 @@ import "./styles/base.css";
 import "./styles/dir1.css";
 import "./styles/dir2.css";
 import "./styles/dir3.css";
+import "./styles/final.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

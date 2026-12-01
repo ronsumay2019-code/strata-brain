@@ -37,7 +37,7 @@ export function ControlRoom({ direction, nodes, state, events, reducedMotion, se
           <i />
         </span>
         <span className="vm-title">
-          <span className="layer-tag">Layer 2</span> {session.title} <span className="mock-tag">mock replay</span>
+          <span className="layer-tag">Layer 2</span> {session.title}
         </span>
         <span className="vm-meta mono">session {session.sessionId}</span>
         <span className="vm-stages" aria-label="Stage">

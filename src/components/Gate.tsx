@@ -18,13 +18,13 @@ export function Gate({ state, nodes, events, onSeek, onSelect }: GateProps) {
   return (
     <section className="gate" aria-label="Layer 1: Outside Gate">
       <div className="gate-title">
-        <span className="layer-tag">Layer 1</span> Outside Gate <span className="mock-tag">mock replay</span>
+        <span className="layer-tag">Layer 1</span> Outside Gate
         <span className="gate-now" role="status">
           <strong>Now:</strong> {state.userStatus || "No query yet"} · Mode {state.mode} · Gate {state.gate.metCount}/6
           {state.gate.hold ? " · HOLD" : state.released ? " · released" : " · building open"}
         </span>
       </div>
-      <div className="gate-grid">
+      <div className="gate-grid gate-main">
         <div className="gate-cell gate-user" data-step="Request">
           <UserPanel state={state} label={label} onSelect={onSelect} />
           <OrchestratorCard state={state} onSelect={onSelect} />
@@ -35,6 +35,8 @@ export function Gate({ state, nodes, events, onSeek, onSelect }: GateProps) {
         <div className="gate-cell gate-accept" data-step="Decision">
           <AcceptancePanel state={state} events={events} onSeek={onSeek} />
         </div>
+      </div>
+      <div className="gate-grid gate-side-row">
         <div className="gate-cell gate-verifiers" data-step="Checks">
           <VerifierCards state={state} onSelect={onSelect} />
         </div>
