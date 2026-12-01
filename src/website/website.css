@@ -73,7 +73,8 @@ main { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .ws-nots h3 { font-size: 15px; font-weight: 700; }
 .ws-nots p { margin-top: 3px !important; font-size: 13.5px; line-height: 1.5; color: var(--cr-muted); }
 
-.ws-bio-card { max-width: 520px; }
+.ws-bio-card { max-width: 520px; display: flex; align-items: center; gap: 20px; }
+.ws-bio-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid var(--cr-cyan); background: var(--cr-surface-2); }
 .ws-bio-card h3 { color: var(--cr-text); }
 .ws-bio-card .ws-bio-place { margin-top: 2px !important; font-size: 14px; color: var(--cr-muted); }
 
@@ -96,5 +97,6 @@ main { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
   .ws-steps, .ws-gate, .ws-folders, .ws-two { grid-template-columns: minmax(0, 1fr); }
   .ws-folder:last-child { grid-column: auto; }
   .ws-step { flex-direction: row; gap: 14px; }
+  .ws-bio-photo { width: 96px; height: 96px; }
   .ws-foot { padding: 24px 16px 32px; }
 }

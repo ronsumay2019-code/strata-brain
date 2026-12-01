@@ -4,6 +4,7 @@
  */
 import "../controlroom/controlroom.css";
 import "./website.css";
+import ronPhoto from "./assets/ron-sumay.webp";
 import { FOLDER2_LINE, proofTests } from "../controlroom/proof";
 
 const ic = {
@@ -133,9 +134,12 @@ function html() {
     <section class="ws-sec ws-bio" id="bio" aria-labelledby="bio-h">
       <div class="ws-head"><span class="cr-no">06 /</span><h2 id="bio-h">Bio</h2></div>
       <div class="ws-card ws-bio-card">
-        <h3>Ron Sumay</h3>
-        <p>Founder, I Am Strata</p>
-        <p class="ws-bio-place">Davao City, Philippines</p>
+        <img class="ws-bio-photo" src="${ronPhoto}" width="120" height="120" alt="Ron Sumay" loading="lazy" decoding="async" />
+        <div>
+          <h3>Ron Sumay</h3>
+          <p>Founder, I Am Strata</p>
+          <p class="ws-bio-place">Davao City, Philippines</p>
+        </div>
       </div>
     </section>
   </main>

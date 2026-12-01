@@ -63,6 +63,7 @@ try {
     const crLeaks = await privacyLeaks(page);
     log(crLeaks.length === 0, `no CV, phone or email on the Control Room${crLeaks.length ? " (" + crLeaks.join(", ") + ")" : ""}`);
     log(!/ron sumay/i.test(t), "owner name not on the Control Room (Bio only)");
+    log((await page.$$("img")).length === 0, "no photo on the Control Room");
     await ctx.close();
   }
 
@@ -82,6 +83,12 @@ try {
     log(bio.includes("Ron Sumay") && bio.includes("Founder, I Am Strata") && bio.includes("Davao City, Philippines"), "Bio: Ron Sumay, Founder, I Am Strata, Davao City, Philippines");
     const outsideBio = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelector("#bio")?.remove(); return c.innerText; });
     log(!/ron sumay/i.test(outsideBio), "name only in Bio");
+    const photo = await page.evaluate(() => {
+      const imgs = [...document.querySelectorAll("img")];
+      const bioImg = document.querySelector("#bio img.ws-bio-photo");
+      return { total: imgs.length, inBio: !!bioImg, loaded: !!bioImg && bioImg.complete && bioImg.naturalWidth > 0, alt: bioImg?.alt };
+    });
+    log(photo.inBio && photo.loaded && photo.total === 1 && photo.alt === "Ron Sumay", "headshot shown in Bio only, and it loads");
     const wsLeaks = await privacyLeaks(page);
     log(wsLeaks.length === 0, `no CV, phone or email on the website${wsLeaks.length ? " (" + wsLeaks.join(", ") + ")" : ""}`);
     log(!/bmad/i.test(t), 'no "BMAD" word');
