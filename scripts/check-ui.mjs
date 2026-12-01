@@ -94,6 +94,15 @@ try {
     log(logos.length === 2 && logos.every((l) => l.ok) && logos.some((l) => l.src === "/brand/i-am-strata-stacked-dark.svg"), "I Am Strata stacked logo (dark) in the hero and mark in the header, both load");
     const icons = await page.$$eval("link[rel~=icon]", (ls) => ls.map((l) => l.getAttribute("href")));
     log(icons.includes("/favicon.ico") && icons.includes("/brand/favicon.svg"), "favicon set");
+    const exp = await page.evaluate(() => {
+      const items = [...document.querySelectorAll("#bio .ws-exp-item")].map((li) => li.dataset.exp);
+      const bio = document.querySelector("#bio").cloneNode(true); bio.querySelector(".ws-head")?.remove(); const text = bio.innerText; // section number "06 /" is not content
+      return { items, text, digits: [...new Set(text.match(/\d+/g) || [])].sort() };
+    });
+    log(JSON.stringify(exp.items) === JSON.stringify(["victory-rock", "myjoyai", "i-am-strata"]), "Experience: Victory Rock Capital, MyJoyAI, I Am Strata / Strata Brain");
+    log(exp.text.includes("Senior Software Engineer, 3 years at Victory Rock Capital") && exp.text.includes("GoHighLevel") && exp.text.includes("from zero to launch") && exp.text.includes("Pause, Read, Restate, Hold until Acceptance Made"), "Experience uses Ron's own words");
+    log(JSON.stringify(exp.digits) === JSON.stringify(["3"]), `no invented numbers in Bio / Experience (only "3 years")${exp.digits.length ? " [" + exp.digits.join(",") + "]" : ""}`);
+    log(!/\$|salary|revenue|\busers\b|certif|20\d\d/i.test(exp.text), "no dates, salary, revenue, user numbers or certificates in Bio / Experience");
     const wsLeaks = await privacyLeaks(page);
     log(wsLeaks.length === 0, `no CV, phone or email on the website${wsLeaks.length ? " (" + wsLeaks.join(", ") + ")" : ""}`);
     log(!/bmad/i.test(t), 'no "BMAD" word');
