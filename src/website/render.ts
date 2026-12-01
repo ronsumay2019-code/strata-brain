@@ -44,47 +44,18 @@ const nots = [
 ];
 
 
-/** Ron's experience, in his words and in plain language. No dates, pay, client names or numbers beyond what he gave. */
-const experience: { id: string; org: string; role: string; meta: string; lines: string[]; terms: [string, string][] }[] = [
-  {
-    id: "victory-rock",
-    org: "Victory Rock Capital",
-    role: "Senior Software Engineer",
-    meta: "3 years · Real estate project development",
-    lines: ["Built the company’s systems: website, portals, outreach system, command center and GoHighLevel. Everything automated, AI-enabled."],
-    terms: [
-      ["Website", "where clients see the projects."],
-      ["Portals", "where clients log in."],
-      ["Outreach", "reaches buyers automatically."],
-      ["Command center", "one screen where the owner sees everything."],
-      ["GoHighLevel", "follow-up and sales."],
-      ["Automated", "no manual typing every time."],
-      ["AI-enabled", "AI helps draft, sort and check. A human approves."],
-    ],
-  },
-  {
-    id: "myjoyai",
-    org: "MyJoyAI",
-    role: "One of two core engineers",
-    meta: "Launched in June",
-    lines: [
-      "Same CEO and owner. A funded project to compete with ChatGPT, Claude and Grok.",
-      "Just two of us: the CTO in America, and me, the other lead engineer, in the Philippines.",
-      "Laid the foundation and built the AI platform, from zero to launch.",
-    ],
-    terms: [["Foundation", "the base the whole AI stands on."]],
-  },
-  {
-    id: "i-am-strata",
-    org: "I Am Strata / Strata Brain",
-    role: "Founder",
-    meta: "Davao City, Philippines",
-    lines: ["One Query, One Acceptance, One Full Run, One Finished Product, Tested."],
-    terms: [
-      ["Gate", "Pause, Read, Restate, Hold until Acceptance Made."],
-      ["Proof", "Repro Test + Provenance Test."],
-    ],
-  },
+/** "What I Build": Ron's own words (Dec 1). Generic and public. No employer, client or CV details here. */
+const builds = [
+  "Websites that show work.",
+  "Portals where people log in.",
+  "Outreach that reaches people automatically.",
+  "Command centers — one screen where owner sees everything.",
+  "Follow-up and sales that happen by themselves.",
+];
+const buildTerms: [string, string[]][] = [
+  ["AI-enabled means", ["AI helps draft, sort, and check. A human still approves. Nothing posts, sends, or builds without acceptance."]],
+  ["Gate", ["Pause, Read, Restate, Hold until Acceptance Made.", "Agent does work. Person holds acceptance. Gate decides if job is done."]],
+  ["Proof", ["<b>Repro Test</b> — Run it again, get same proof.", "<b>Provenance Test</b> — Evidence exists now, with source and link, or it says Memory fails and holds."]],
 ];
 
 function html() {
@@ -93,7 +64,7 @@ function html() {
   <header class="ws-nav">
     <a class="ws-brand" href="#top"><img class="brand-logo ws-mark" src="/brand/strata-mark-dark.svg" width="30" height="30" alt="" /><span class="cr-tag">I AM STRATA</span><b>STRATA <span class="cr-cyan">BRAIN</span></b></a>
     <nav aria-label="Sections">
-      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a><a href="#bio">Bio</a>
+      <a href="#how">How It Works</a><a href="#gate">Gate</a><a href="#folders">Folders</a><a href="#proof">Proof</a><a href="#who">Who It's For</a><a href="#not">What It's Not</a><a href="#bio">What I Build</a>
     </nav>
   </header>
 
@@ -177,28 +148,30 @@ function html() {
       </div>
     </section>
     <section class="ws-sec ws-bio" id="bio" aria-labelledby="bio-h">
-      <div class="ws-head"><span class="cr-no">06 /</span><h2 id="bio-h">Bio / Experience</h2></div>
-      <div class="ws-card ws-bio-card">
-        <img class="ws-bio-photo" src="${ronPhoto}" width="120" height="120" alt="Ron Sumay" loading="lazy" decoding="async" />
-        <div>
-          <h3>Ron Sumay</h3>
-          <p>Founder, I Am Strata</p>
-          <p class="ws-bio-place">Davao City, Philippines</p>
-          <p class="ws-bio-role">Senior Software Engineer, 3 years at Victory Rock Capital</p>
+      <div class="ws-head"><span class="cr-no">06 /</span><h2 id="bio-h">What I Build</h2></div>
+      <div class="ws-build-top">
+        <div class="ws-card ws-bio-card">
+          <img class="ws-bio-photo" src="${ronPhoto}" width="120" height="120" alt="Ron Sumay" loading="lazy" decoding="async" />
+          <div>
+            <h3>Ron Sumay</h3>
+            <p>Founder, I Am Strata</p>
+            <p class="ws-bio-place">Davao City, Philippines</p>
+          </div>
+        </div>
+        <div class="ws-card ws-build">
+          <p class="ws-build-lead">I build AI-enabled systems that work by themselves, with One Query, One Acceptance principle.</p>
+          <p class="ws-build-motto">One Query. One Acceptance. One Full Run. One Finished Product, Tested.</p>
+          <p>You ask once. You approve once. I build once, fully, tested. No fragments. No guessing.</p>
         </div>
       </div>
-      <ol class="ws-exp" aria-label="Experience">
-        ${experience
-          .map(
-            (e) => `<li class="ws-card ws-exp-item" data-exp="${e.id}">
-          <div class="ws-exp-head"><h3>${e.org}</h3><span class="cr-k">${e.meta}</span></div>
-          <p class="ws-exp-role">${e.role}</p>
-          ${e.lines.map((l) => `<p>${l}</p>`).join("")}
-          ${e.terms.length ? `<dl class="ws-exp-terms">${e.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>` : ""}
-        </li>`,
-          )
-          .join("")}
-      </ol>
+      <div class="ws-card ws-build-list">
+        <h3>I build:</h3>
+        <ul>${builds.map((b) => `<li>${b}</li>`).join("")}</ul>
+        <p class="ws-build-all">All automated. All AI-enabled.</p>
+      </div>
+      <div class="ws-build-terms">
+        ${buildTerms.map(([t, ls]) => `<div class="ws-card ws-build-term"><h3>${t}</h3>${ls.map((l) => `<p>${l}</p>`).join("")}</div>`).join("")}
+      </div>
     </section>
   </main>
 

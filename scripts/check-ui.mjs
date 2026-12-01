@@ -30,6 +30,12 @@ const VIEWS = [
 const dirOf = (page) => page.getAttribute(".app", "data-direction");
 // The CV is a private file for email only: no public page or Control Room may mention, link or show it.
 // No phone number or email address either; the owner's name appears only in the website Bio.
+// Employer and job details stay in the private CV only (Ron, Dec 1). Checked on visible text and page source.
+const employerLeaks = async (page) => {
+  const src = await page.evaluate(() => document.body.innerText + "\n" + document.documentElement.outerHTML);
+  const bad = [/victory\s*rock/i, /my\s*joy\s*ai/i, /real estate/i, /launched in june/i, /core engineers?/i, /ceo and owner/i, /cto in america/i, /lead engineer/i, /senior software engineer/i, /\b3 years\b/i, /gohighlevel/i];
+  return bad.filter((r) => r.test(src)).map((r) => r.source);
+};
 const privacyLeaks = async (page) => {
   const text = await page.evaluate(() => document.body.innerText);
   const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")));
@@ -63,6 +69,8 @@ try {
     const crLeaks = await privacyLeaks(page);
     log(crLeaks.length === 0, `no CV, phone or email on the Control Room${crLeaks.length ? " (" + crLeaks.join(", ") + ")" : ""}`);
     log(!/ron sumay/i.test(t), "owner name not on the Control Room (Bio only)");
+    const crEmp = await employerLeaks(page);
+    log(crEmp.length === 0, `no Victory Rock Capital, no MyJoyAI, no job details on the Control Room${crEmp.length ? " (" + crEmp.join(", ") + ")" : ""}`);
     log((await page.$$("img:not(.brand-logo)")).length === 0, "no photo on the Control Room");
     log(await page.$eval(".cr-id img.brand-logo", (i) => i.complete && i.naturalWidth > 0 && i.getAttribute("src") === "/brand/strata-mark-dark.svg"), "I Am Strata logo mark in the top bar, and it loads");
     await ctx.close();
@@ -94,15 +102,17 @@ try {
     log(logos.length === 2 && logos.every((l) => l.ok) && logos.some((l) => l.src === "/brand/i-am-strata-stacked-dark.svg"), "I Am Strata stacked logo (dark) in the hero and mark in the header, both load");
     const icons = await page.$$eval("link[rel~=icon]", (ls) => ls.map((l) => l.getAttribute("href")));
     log(icons.includes("/favicon.ico") && icons.includes("/brand/favicon.svg"), "favicon set");
-    const exp = await page.evaluate(() => {
-      const items = [...document.querySelectorAll("#bio .ws-exp-item")].map((li) => li.dataset.exp);
-      const bio = document.querySelector("#bio").cloneNode(true); bio.querySelector(".ws-head")?.remove(); const text = bio.innerText; // section number "06 /" is not content
-      return { items, text, digits: [...new Set(text.match(/\d+/g) || [])].sort() };
+    const wib = await page.evaluate(() => {
+      const bio = document.querySelector("#bio").cloneNode(true); bio.querySelector(".ws-head")?.remove(); // section number "06 /" is not content
+      return { h: document.querySelector("#bio-h")?.textContent, text: bio.innerText.replace(/\s+/g, " "), digits: bio.innerText.match(/\d+/g) || [] };
     });
-    log(JSON.stringify(exp.items) === JSON.stringify(["victory-rock", "myjoyai", "i-am-strata"]), "Experience: Victory Rock Capital, MyJoyAI, I Am Strata / Strata Brain");
-    log(exp.text.includes("Senior Software Engineer, 3 years at Victory Rock Capital") && exp.text.includes("GoHighLevel") && exp.text.includes("from zero to launch") && exp.text.includes("Pause, Read, Restate, Hold until Acceptance Made"), "Experience uses Ron's own words");
-    log(JSON.stringify(exp.digits) === JSON.stringify(["3"]), `no invented numbers in Bio / Experience (only "3 years")${exp.digits.length ? " [" + exp.digits.join(",") + "]" : ""}`);
-    log(!/\$|salary|revenue|\busers\b|certif|20\d\d/i.test(exp.text), "no dates, salary, revenue, user numbers or certificates in Bio / Experience");
+    const ronWords = ["I build AI-enabled systems that work by themselves, with One Query, One Acceptance principle.", "One Query. One Acceptance. One Full Run. One Finished Product, Tested.", "You ask once. You approve once. I build once, fully, tested. No fragments. No guessing.", "Websites that show work.", "Portals where people log in.", "Outreach that reaches people automatically.", "Command centers — one screen where owner sees everything.", "Follow-up and sales that happen by themselves.", "All automated. All AI-enabled.", "AI helps draft, sort, and check. A human still approves. Nothing posts, sends, or builds without acceptance.", "Pause, Read, Restate, Hold until Acceptance Made.", "Agent does work. Person holds acceptance. Gate decides if job is done.", "Run it again, get same proof.", "Evidence exists now, with source and link, or it says Memory fails and holds."];
+    const missing = ronWords.filter((w) => !wib.text.includes(w));
+    log(wib.h === "What I Build" && missing.length === 0, `"What I Build" section in Ron's exact words${missing.length ? " (missing: " + missing.join(" | ") + ")" : ""}`);
+    log(wib.digits.length === 0, `no numbers in What I Build${wib.digits.length ? " [" + wib.digits.join(",") + "]" : ""}`);
+    log(!/\$|salary|revenue|\busers\b|certif|20\d\d/i.test(wib.text), "no dates, salary, revenue, user numbers or certificates in What I Build");
+    const wsEmp = await employerLeaks(page);
+    log(wsEmp.length === 0, `no Victory Rock Capital, no MyJoyAI, no job details on the website${wsEmp.length ? " (" + wsEmp.join(", ") + ")" : ""}`);
     const wsLeaks = await privacyLeaks(page);
     log(wsLeaks.length === 0, `no CV, phone or email on the website${wsLeaks.length ? " (" + wsLeaks.join(", ") + ")" : ""}`);
     log(!/bmad/i.test(t), 'no "BMAD" word');
