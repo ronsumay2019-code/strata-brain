@@ -35,13 +35,14 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:136px;background:var(--bg)}
-body{background:var(--bg);color:var(--white);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--white);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:2px}
 .wrap{max-width:var(--max);margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 .mono{font-family:var(--mono);font-size:.8125rem;letter-spacing:.01em}
 .grey{color:var(--grey)}
+.phase1{color:var(--grey);font-size:12px;line-height:1.5;margin:10px 0 0}
 .pass{color:var(--pass)} .hold{color:var(--hold)} .red{color:var(--red)} .cy{color:var(--cyan)}
 
 /* Logo lockup */
@@ -363,15 +364,25 @@ footer .legal{font-family:var(--mono);font-size:.75rem;color:var(--grey);padding
 .brandlogo img{display:block;height:var(--h);width:auto;max-width:none}
 .nav .wrap{height:72px}
 .navlinks{display:flex;gap:28px;list-style:none;margin:0;padding:0}
-.menu-btn{display:none;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg);color:var(--white);cursor:pointer;align-items:center;justify-content:center}
-.menu-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none}
+.menu-btn,.mm-close{display:none;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg);color:var(--white);cursor:pointer;align-items:center;justify-content:center}
+.menu-btn svg,.mm-close svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none}
 .nav-right{display:flex;align-items:center;gap:12px}
-.mobile-menu{border-top:1px solid var(--line)}
-.mobile-menu ul{list-style:none;margin:0;padding:8px 0 16px;display:flex;flex-direction:column}
-.mobile-menu a{display:block;padding:12px 0;color:var(--grey);text-decoration:none;font-size:1rem;border-bottom:1px solid var(--line)}
-.mobile-menu a[aria-current=page]{color:var(--white)}
+/* Mobile menu: full-screen, opaque #050608, above everything (header z 50, preloader z 100). */
+.mobile-menu{position:fixed;inset:0;z-index:200;background:#050608;opacity:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom,0px)}
+.mobile-menu[hidden]{display:none!important}
+.mm-top{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box;border-bottom:1px solid #1A1A1A}
+.mm-top .mm-close{display:inline-flex}
+.mobile-menu ul{list-style:none;margin:0;padding:0 16px;display:flex;flex-direction:column;gap:0}
+.mobile-menu li a{display:block;padding:14px 0;font-size:20px;line-height:1.5;color:#FFFFFF;text-decoration:none;border-bottom:1px solid #1A1A1A}
+.mobile-menu li a[aria-current=page]{color:#00E5FF;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+body.menu-open{overflow:hidden}
+body.menu-open .status{display:none}
 @media (max-width:920px){.nav .navlinks{display:none}.menu-btn{display:inline-flex}}
-@media (max-width:420px){.nav .btn{padding:0 12px}.brandlogo{--h:30px}}
+@media (max-width:768px){
+  .nav .wrap{height:64px;padding-inline:16px;gap:12px;align-items:center}
+  .nav .brandlogo{--h:36px}
+  .nav .btn{height:auto;padding:10px 14px;font-size:14px;line-height:1.2;white-space:nowrap}
+}
 .page[hidden]{display:none!important}
 .page-head{padding-block:112px 0;border-bottom:0}
 .page-head h1{font-family:var(--title);font-weight:700;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;max-width:20ch;text-wrap:balance}
@@ -459,6 +470,103 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
 .ph1{font-family:var(--title);font-weight:700;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 32px;max-width:20ch;text-wrap:balance}
 #reporting-graph h2{font-size:clamp(1.25rem,2.2vw,1.625rem)}
 #request{padding-top:112px}
+
+/* v6 COMMUNITY */
+.hookbar{background:#00E5FF;color:#050608;padding:16px 0;text-align:center;margin-top:48px}
+.hookbar p{margin:0;font-weight:700;font-size:16px;line-height:1.4}
+.hookbar a{color:#050608;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hookmid{margin:32px 0 0;text-align:center;font-size:14px;color:#FFFFFF}
+.hookmid a{color:var(--cyan);white-space:nowrap}
+.hooksub{margin:-8px 0 20px;color:#00E5FF;font-weight:700;font-size:18px}
+.honesty{display:block!important;margin:16px 0 0;font-size:12px;line-height:1.5;color:#9CA3AF;max-width:90ch}
+.memfail p{margin:0}
+.memfail .mfh{color:var(--white)}
+.memfail .mfs{color:var(--grey);margin-top:4px}
+.mfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.mfchips span{font-size:.8125rem;color:var(--grey)}
+.memfail .tfoot{margin-top:12px}
+.routed{margin:0 0 8px;font-size:12px;color:#9CA3AF;font-family:var(--mono);letter-spacing:.04em}
+.seeline{margin:10px 0 0;font-size:.875rem;color:var(--grey)}
+.seeline a{color:var(--cyan);overflow-wrap:anywhere}
+.pcard a,.ppanel a{overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.teaser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:32px}
+.tmini{border:1px solid var(--line-strong);border-radius:6px;padding:20px}
+.tmini.cyb{border-color:var(--cyan-line)}
+.tmini p{margin:8px 0 0;color:var(--grey)}
+.tlabel{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--grey)}
+.tlabel .b,.thead .b{color:var(--cyan)}
+.welcome{background:#0A0B0D;border:1px solid #00E5FF;border-left-width:4px;border-radius:6px;padding:20px;max-width:760px}
+.welcome .wlabel{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--cyan);margin:0 0 12px}
+.welcome h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 16px}
+.welcome p{color:var(--grey);margin:0 0 14px}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.preset{font:inherit;font-size:.875rem;color:var(--white);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color var(--t-btn) var(--ease),color var(--t-btn) var(--ease)}
+.preset:hover{border-color:var(--cyan-line)}
+.tryit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.tbox{border:1px solid var(--line-strong);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tbox.gated{border-color:var(--cyan-line)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.thead h3{margin:0;font-size:1rem;letter-spacing:.02em}
+.tbadge{font-family:var(--mono);font-size:.6875rem;letter-spacing:.08em;padding:5px 9px;border:1px solid var(--line-strong);border-radius:3px;color:var(--grey)}
+.tbadge.cy{border-color:var(--cyan-line);color:var(--cyan)}
+.qin{width:100%;font:inherit;font-size:.9375rem;color:var(--white);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:12px 14px}
+.qin:focus{outline:none;border-color:var(--cyan)}
+.tout{min-height:48px}
+.tout p{margin:0}
+.tout .hint{color:var(--grey);font-size:.875rem}
+.tout .ans{color:var(--white)}
+.tout .echo{color:var(--grey);font-size:.875rem;margin-top:8px}
+.holdbox{border:1px solid rgba(245,158,11,.45);border-radius:4px;padding:14px 16px;color:var(--hold)}
+.holdbox a{color:var(--cyan)}
+.tafter{display:flex;flex-direction:column;gap:12px}
+.pcard{font-size:.8125rem;border-top:1px solid var(--line);padding-top:12px}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.pcard dt{color:var(--grey)} .pcard dd{margin:0}
+.pcard a{color:var(--cyan)}
+.prow{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{font:inherit;font-size:14px;line-height:1.2;padding:8px 12px;border:1px solid #00E5FF;border-radius:999px;color:#00E5FF;background:transparent;cursor:pointer;transition:background-color var(--t-btn) var(--ease),color var(--t-btn) var(--ease)}
+.pbtn[aria-expanded=true]{background:#00E5FF;color:#050608}
+.pbtn.off{border-color:#9CA3AF;color:#9CA3AF;opacity:.4;cursor:not-allowed}
+.ptip{margin:0;font-size:.8125rem;color:var(--grey)}
+.ppanel{background:#0A0B0D;border:1px solid #1A1A1A;border-radius:4px;padding:16px;animation:prise var(--t-card) cubic-bezier(0.16,1,0.3,1) both}
+@keyframes prise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ppanel h4{margin:0 0 12px;font-size:.9375rem}
+.ppanel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:.8125rem}
+.ppanel dt{color:var(--grey)} .ppanel dd{margin:0}
+.ppanel ul,.ppanel ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.8125rem}
+.ppanel .ok::before{content:"✓ ";color:var(--pass)}
+.ppanel ol li{font-family:var(--mono);font-size:.75rem;color:var(--grey)}
+.ppanel ol li b{color:var(--white);font-weight:500}
+.ppanel blockquote{margin:12px 0 0;padding-left:12px;border-left:1px solid var(--cyan-line);color:var(--grey);font-size:.8125rem}
+.ppanel a{color:var(--cyan)}
+.ppanel .pfoot{margin:12px 0 0;color:var(--grey);font-size:.75rem}
+.ppanel .rerun-line{margin:12px 0 0;font-size:.8125rem}
+.mono,.id{font-family:var(--mono)}
+.tfoot{margin:0;font-size:.8125rem;color:var(--grey)}
+.tnote{margin:0;font-size:.75rem;color:var(--grey);border-top:1px solid var(--line);padding-top:12px}
+.rules{margin-top:32px;border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:20px 24px}
+.rules .rlabel{margin:0 0 10px;font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--hold)}
+.rules ul{margin:0;padding-left:18px;color:var(--grey);font-size:.875rem;display:flex;flex-direction:column;gap:6px}
+.rules a,.liked a,.textlink{color:var(--cyan)}
+.liked{margin:20px 0 0;color:var(--grey);font-size:.9375rem}
+.wallform{max-width:560px;margin-top:32px}
+.count{align-self:flex-end;font-family:var(--mono);font-size:.75rem;color:var(--grey)}
+.werr{margin:0;color:var(--hold);font-size:.875rem}
+#wall-done{max-width:560px;margin-top:32px}
+.wallgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.wc{border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform var(--t-card) var(--ease),border-color var(--t-card) var(--ease)}
+.wc:hover{transform:translateY(-2px);border-color:var(--cyan-line)}
+.wc p{margin:0}
+.wmeta{display:flex;justify-content:space-between;gap:8px;font-size:.8125rem;color:var(--grey)}
+.wbadges{display:flex;flex-wrap:wrap;gap:6px}
+.checks{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:68ch}
+.checks li::before{content:"✓ ";color:var(--pass)}
+.holdline{margin:16px 0 8px;font-size:.875rem;color:var(--hold)}
+.textlink{text-decoration:none;border-bottom:1px solid var(--cyan-line)}
+@media (max-width:820px){.tryit,.teaser{grid-template-columns:1fr}.wallgrid{grid-template-columns:1fr}}
+@media (max-width:640px){.welcome{padding:16px}.tbox{padding:18px}}
 </style>
 </head>
 <body>
@@ -473,13 +581,12 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
 <header class="nav">
   <div class="wrap">
     <a href="#home" aria-label="I AM STRATA, Home"><span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt="I AM STRATA"></span></a>
-    <nav aria-label="Pages"><ul class="navlinks"><li><a href="#home" data-page="home">Home</a></li><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li></ul></nav>
+    <nav aria-label="Pages"><ul class="navlinks"><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li><li><a href="#community" data-page="community">Community</a></li></ul></nav>
     <div class="nav-right">
       <a class="btn btn-primary" href="#request">Send Request</a>
       <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
     </div>
   </div>
-  <div class="mobile-menu" id="mobile-menu" hidden><div class="wrap"><ul><li><a href="#home" data-page="home">Home</a></li><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li></ul></div></div>
   <div class="status" aria-label="Gate state and proof badge, demo data">
     <div class="wrap">
       <ol class="sgate" aria-label="Gate: current state QUERY">
@@ -489,6 +596,12 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
     </div>
   </div>
 </header>
+
+<!-- v5d: mobile menu = full-screen opaque overlay, above header + Gate Bar + all content. -->
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="mm-top"><a href="#home" aria-label="I AM STRATA, Home"><span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt="I AM STRATA"></span></a><button class="mm-close" type="button" id="menu-close" aria-label="Close menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
+  <nav aria-label="Pages, mobile"><ul><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li><li><a href="#community" data-page="community">Community</a></li></ul></nav>
+</div>
 
 <main id="top">
 <div class="page" id="page-home" data-title="Home" hidden>
@@ -573,6 +686,17 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
       <div class="forcol yes"><h3>For</h3><ul><li>Founders who need ONE job done cleanly, with Proof they can re-run — not 10 tools to babysit.</li><li>Builders who ship and need Gate + Proof so client can check the node, not chase them on chat.</li><li>Teams who switch providers mid-task and need the WORK to survive the switch with Contract + Proof.</li><li>Clients who ask “Did this hallucinate?” and want an answer with HOLD log + Fix + Final PASS, not a promise.</li></ul></div>
       <div class="forcol no"><h3>NOT For</h3><ul><li>Anyone who wants auto-book, auto-close, fully autonomous without human.</li><li>Anyone who wants zero hallucination claim, $10k/month claim, or deployed agents claim.</li><li>Anyone who wants cheap, fast, unproven output with no Gate, no Log, no Repro.</li></ul></div>
     </div>
+  </div>
+</section><section id="try-teaser" aria-labelledby="teaser-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Community</p>
+    <h2 id="teaser-title">Try It Before You Trust It.</h2>
+    <p class="lede">Same question. Two answers. Feel the difference.</p>
+    <div class="teaser">
+      <div class="tmini"><span class="tlabel">REGULAR MODEL — No Gate</span><p>One answer you have to trust.</p></div>
+      <div class="tmini cyb"><span class="tlabel cy">STRATA <span class="b">BRAIN</span> — With Gate</span><p>One answer you can check: Wrap ID + Log + Source + Proof.</p></div>
+    </div>
+    <div class="actions" style="margin-top:32px;justify-content:flex-start"><a class="btn btn-primary" href="#community">Try It In Community</a></div>
   </div>
 </section><section class="next"><div class="wrap"><p>Human holds acceptance. Agent proposes inside Gate. Proof proves it.</p><div class="actions" style="margin:0"><a class="btn btn-primary" href="#proof">See Proof</a><a class="btn btn-quiet" href="#request">Send Request</a></div></div></section>
 </div>
@@ -892,6 +1016,7 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
           <p class="grey">Your request creates Query + Wrap ID + Job ID. Ron holds Gate.</p>
           <div class="ids"><span class="chip">WRAP-0142</span><span class="chip">JOB-0142</span><span class="chip">QUERY</span></div>
         </div>
+        <p class="phase1">Phase 1 does not store requests yet. Your request opens as a draft for human review.</p>
       </div>
     </div>
   </div>
@@ -918,13 +1043,126 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
   </div>
 </section>
 </div>
+<div class="page" id="page-community" data-title="Community" hidden>
+<section class="page-head"><div class="wrap"><p class="eyebrow">Community</p><h1>Try It. Feel The Difference.</h1><p class="lede">Same question. Two answers. One you have to trust. One you can check.</p></div></section>
+<div class="hookbar"><div class="wrap"><p>This is a demo. The real one runs live on a call. <a href="#book-call">Book it →</a></p></div></div>
+
+<section id="welcome" aria-labelledby="welcome-title">
+  <div class="wrap reveal">
+    <div class="welcome">
+      <p class="wlabel">MESSAGE FROM US — I AM STRATA</p>
+      <h2 id="welcome-title">Everyone Is Free To Ask. Test The Brain.</h2>
+      <p>Welcome to Community. Everyone is free to ask a question and test the Brain — no account, no payment, no pitch.</p>
+      <p>Ask the same question twice. Left is the regular model, no Gate. Right is Strata Brain, with Gate + Proof + Evidence + Log + Source + Re-run.</p>
+      <p>Feel the difference. Press Proof. Press Evidence. Press Re-run. If you can't check it, don't trust it.</p>
+      <p>This is query only. No build, no execution, no tool. If you want a build, go to Request. If you want to see the full system live, book a call below and we'll show you the Control Room.</p>
+      <p>Human holds acceptance. Agent proposes inside Gate. Proof proves it.<br>— Ron, I AM STRATA</p>
+      <div class="wchips"><span class="chip">Query Only</span><span class="chip">No Build</span><span class="chip">No Secrets</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="try-it" aria-labelledby="try-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Demo — Feel the difference.</p>
+    <h2 id="try-title">Try It</h2>
+    <!-- Phase 1 = Demo: preset answers + live input echo. No live API, no fetch, no cost, no secrets. Nothing typed here leaves the page.
+         Phase 2 = Live Gate, only after a separate ACCEPTANCE MADE. -->
+    <p class="honesty">Phase 1 — Demo. Preset answers to feel the difference in structure: Regular = no Gate / no Proof. Strata = Gate + Proof + Evidence + Log + Source + Re-run. Phase 2 = Live Brain + Live Gate, after separate ACCEPTANCE MADE. Demo is not live AI.</p>
+    <div class="presets" role="group" aria-label="Preset questions"><button type="button" class="preset" data-q="What is Gate?">What is Gate?</button><button type="button" class="preset" data-q="What is Proof?">What is Proof?</button><button type="button" class="preset" data-q="What is Strata Brain?">What is Strata Brain?</button></div>
+    <div class="tryit">
+      <div class="tbox" id="box-reg">
+        <div class="thead"><h3>REGULAR MODEL — No Gate</h3><span class="tbadge">UNGATED</span></div>
+        <label class="sr-only" for="q-reg">Question for the regular model</label>
+        <input class="qin" id="q-reg" type="text" maxlength="200" autocomplete="off" placeholder="Ask a general question… e.g. What is Gate? What is Proof? What is Strata Brain?">
+        <div><button type="button" class="btn btn-quiet" id="ask-reg">Ask Regular Model</button></div>
+        <div class="tout" id="out-reg" aria-live="polite"><p class="hint">Ask a question to see Proof.</p></div>
+        <div class="tafter" id="after-reg" hidden>
+          <div class="prow"><button type="button" class="pbtn off" aria-disabled="true">Proof ✕</button><button type="button" class="pbtn off" aria-disabled="true">Evidence ✕</button><button type="button" class="pbtn off" aria-disabled="true">Log ✕</button><button type="button" class="pbtn off" aria-disabled="true">Source ✕</button><button type="button" class="pbtn off" aria-disabled="true">Re-run ✕</button></div>
+          <p class="ptip" id="tip-reg" role="status" hidden>No Proof — Ungated. Nothing to check.</p>
+          <p class="tfoot">No Gate. No Log. No Proof. You have to trust it.</p>
+        </div>
+        <p class="tnote">This is the usual model. Fast. No check.</p>
+      </div>
+      <div class="tbox gated" id="box-sb">
+        <div class="thead"><h3>STRATA <span class="b">BRAIN</span> — With Gate</h3><span class="tbadge cy">GATED + PROOF</span></div>
+        <label class="sr-only" for="q-sb">Question for Strata Brain</label>
+        <input class="qin" id="q-sb" type="text" maxlength="200" autocomplete="off" placeholder="Ask a general question… e.g. What is Gate? What is Proof? What is Strata Brain?">
+        <div><button type="button" class="btn btn-primary" id="ask-sb">Ask Strata Brain</button></div>
+        <div class="tout" id="out-sb" aria-live="polite"><p class="hint">Ask a question to see Proof.</p></div>
+        <div class="tafter" id="after-sb" hidden>
+          <div class="pcard" id="pcard"></div>
+          <div class="prow" role="group" aria-label="Proof buttons"><button type="button" class="pbtn" data-panel="proof" aria-expanded="false">Proof</button><button type="button" class="pbtn" data-panel="evidence" aria-expanded="false">Evidence</button><button type="button" class="pbtn" data-panel="log" aria-expanded="false">Log</button><button type="button" class="pbtn" data-panel="source" aria-expanded="false">Source</button><button type="button" class="pbtn" data-panel="re-run" aria-expanded="false">Re-run</button></div>
+          <div class="ppanel" id="ppanel" hidden></div>
+          <p class="tfoot">Brain + Gate + Log + Source + Proof. You can check it.</p>
+        </div>
+        <p class="tnote">Query only. No build. No execution. No tool called. Brain 1 only.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <p class="rlabel">HOLD — Rules</p>
+      <ul>
+        <li>Query only. No build scope. No execution. No tool. No file. No deploy.</li>
+        <li>No secrets. Do NOT paste API keys, passwords, OTPs, private code, client data.</li>
+        <li>Phase 1 = Demo with preset answers + live input echo for feel. No live API, no cost, no secrets. Phase 2 = Live Gate later, after separate ACCEPTANCE MADE.</li>
+        <li>Build / code / deploy / file requests return: HOLD — Community is query only. Go to <a href="#request">Request</a> page for build scope.</li>
+      </ul>
+    </div>
+    <p class="liked">Liked what you felt? <a href="#book-call">Book a call below to see the Control Room live.</a></p>
+    <p class="hookmid">Felt the difference? This is a demo. The real one runs live on a call. <a href="#book-call">Book it →</a></p>
+  </div>
+</section>
+
+<section id="community-wall" aria-labelledby="cwall-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Community Wall</p>
+    <h2 id="cwall-title">What Did You Feel?</h2>
+    <p class="lede">Post a comment / feedback. You hold acceptance. We approve before it shows.</p>
+    <!-- TODO Env 2: Connect to a human review queue. Phase 1: UI only. Nothing is sent or stored. No auto-post. -->
+    <form id="wall-form" class="wallform" novalidate>
+      <div class="f"><label for="w-name">Name (first name only)</label><input id="w-name" type="text" maxlength="30" autocomplete="given-name" required></div>
+      <div class="f"><label for="w-text">Comment / Feedback</label><textarea id="w-text" maxlength="280" required></textarea><span class="count" id="w-count" aria-live="polite">0 / 280</span></div>
+      <p class="werr" id="w-err" role="alert" hidden></p>
+      <div><button class="btn btn-primary" type="submit">Post For Review</button></div>
+    </form>
+    <div class="done" id="wall-done" hidden role="status">
+      <span class="big">Thanks — Your comment is in HOLD. Human reviews it before it shows. No auto-post.</span>
+    </div>
+    <p class="phase1">Phase 1 does not store comments yet.</p>
+    <div class="wallgrid">
+      <article class="wc"><p>“I asked the same question twice. Left was fast. Right was checkable. I get it now.”</p><div class="wmeta"><span>Maya, Example</span><span>Dec 2, 2026</span></div><div class="wbadges"><span class="chip">APPROVED BY HUMAN</span><span class="chip">Gate: <span class="pass">PASS</span></span></div></article>
+      <article class="wc"><p>“Text can't fake it finally clicked when I saw the Wrap ID.”</p><div class="wmeta"><span>Jon, Example</span><span>Dec 2, 2026</span></div><div class="wbadges"><span class="chip">APPROVED BY HUMAN</span><span class="chip">Gate: <span class="pass">PASS</span></span></div></article>
+      <article class="wc"><p>“Free Check first made me trust the paid part.”</p><div class="wmeta"><span>Tamara, Example</span><span>Dec 2, 2026</span></div><div class="wbadges"><span class="chip">APPROVED BY HUMAN</span><span class="chip">Gate: <span class="pass">PASS</span></span></div></article>
+    </div>
+    <p class="privacy" style="margin-top:20px">Examples, not real visitors. Moderation: no auto-post. No links, no emails, no phones, no spam, no hate.</p>
+  </div>
+</section>
+
+<section id="book-call" aria-labelledby="book-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Book A Call</p>
+    <h2 id="book-title">Saw The Difference? See The Full System.</h2>
+    <p class="hooksub">This is a demo. The real one runs live on a call. Book it.</p>
+    <p class="lede">Community is query only. Control Room is the full job — Intake → Gate → Execution → Proof, live, with your job in it.</p>
+    <ul class="checks">
+      <li>See a real job run: One Query, One Acceptance, One Full Run, One Tested Product</li>
+      <li>See Gate live: Brain → Gate → Tool, Human above Gate, Signature + Audit</li>
+      <li>See Proof live: Wrap ID + Log + Source + Repro, re-run it in front of you</li>
+    </ul>
+    <!-- Book A Call does NOT auto-book, auto-close, or create a calendar event. It goes to Request / Lead Intake. Human confirms. -->
+    <div class="actions" style="margin-top:32px;justify-content:flex-start"><a class="btn btn-primary" href="#request" data-subject="Book A Call — See Control Room">Book A Call To See Control Room</a></div>
+    <p class="holdline">No auto-book. You request, human confirms. No Acceptance, No Execution.</p>
+    <p><a class="textlink" href="#request">Or start with a Free Website Check →</a></p>
+  </div>
+</section>
+</div>
 </main>
 
 <footer>
   <div class="wrap">
     <a href="#home" aria-label="I AM STRATA, Home"><span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt="I AM STRATA"></span></a>
     <p class="tag"><span style="color:var(--white)">Agents You Can Prove</span> — Human holds acceptance. Agent proposes inside Gate. Proof proves it.</p>
-    <div class="links"><a href="https://iamstrata.com" target="_blank" rel="noopener">iamstrata.com</a><span>Founder Ron Sumay, I Am Strata</span></div>
+    <div class="links"><a href="#community">Community</a><a href="https://iamstrata.com" target="_blank" rel="noopener">iamstrata.com</a><span>Founder Ron Sumay, I Am Strata</span></div>
     <p class="legal">© 2026 I Am Strata. All proofs logged. Challenge or Accept.</p>
   </div>
 </footer>
@@ -983,21 +1221,29 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
   }
 
   /* Pages: Home | Proof | Brains | Thesis | Reporting | Request */
-  var order=['home','proof','brains','thesis','reporting','request'];
+  var order=['home','proof','brains','thesis','reporting','request','community'];
   var menu=document.getElementById('mobile-menu'),mbtn=document.getElementById('menu-btn');
   function show(){
-    var k=(location.hash||'#home').slice(1); if(order.indexOf(k)<0)k='home';
+    var k=(location.hash||'#home').slice(1),target=null;
+    if(order.indexOf(k)<0){var el=k?document.getElementById(k):null,pg=el&&el.closest?el.closest('.page'):null;if(pg){target=el;k=pg.id.slice(5);}else k='home';}
     order.forEach(function(p){document.getElementById('page-'+p).hidden=(p!==k);});
     [].slice.call(document.querySelectorAll('[data-page]')).forEach(function(a){if(a.dataset.page===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-    menu.hidden=true;mbtn.setAttribute('aria-expanded','false');
+    closeMenu(false);
     var page=document.getElementById('page-'+k);
     document.title=(k==='home'?'I AM STRATA':page.dataset.title+' · I AM STRATA');
-    window.scrollTo(0,0);
+    if(target)setTimeout(function(){target.scrollIntoView();},0);else window.scrollTo(0,0);
     [].slice.call(page.querySelectorAll('video.vid')).forEach(loadVid);
     if(k==='thesis')setTimeout(placeGate,0);
     arm(page);
   }
-  mbtn.addEventListener('click',function(){var o=menu.hidden;menu.hidden=!o;mbtn.setAttribute('aria-expanded',String(o));});
+  var mclose=document.getElementById('menu-close');
+  function openMenu(){menu.hidden=false;document.body.classList.add('menu-open');mbtn.setAttribute('aria-expanded','true');mclose.focus();}
+  function closeMenu(refocus){var was=!menu.hidden;menu.hidden=true;document.body.classList.remove('menu-open');mbtn.setAttribute('aria-expanded','false');if(was&&refocus)mbtn.focus();}
+  mbtn.addEventListener('click',openMenu);
+  mclose.addEventListener('click',function(){closeMenu(true);});
+  [].slice.call(menu.querySelectorAll('a')).forEach(function(a){a.addEventListener('click',function(){closeMenu(false);});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden)closeMenu(true);});
+  window.addEventListener('resize',function(){if(window.innerWidth>920&&!menu.hidden)closeMenu(false);});
   window.addEventListener('hashchange',show);
 
   /* Preloader: Home only, 3.0s max (mobile 1.5s), then reveal Hero (0.6s fade + rise 12px). */
@@ -1021,6 +1267,184 @@ body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
   /* Webform: UI only. Nothing leaves the page. TODO Env 2 (see comment above the form). */
   var form=document.getElementById('req-form'),done=document.getElementById('req-done');
   form.addEventListener('submit',function(e){e.preventDefault();if(!form.checkValidity()){form.reportValidity();return;}form.hidden=true;done.hidden=false;});
+
+  /* v6 Community — Amendment 3: Query Box Routing. Brain 1 only, query only, no build, no execution.
+     Phase 1 Demo: answers are prepared in this page. No live API, no live web search, nothing typed leaves the page.
+     Path A Website: answer only from iamstrata.com pages + link.  Path B General: prepared answer + source link checked Dec 2, 2026; unknown = HOLD.
+     Path C Build/code/file/deploy/secrets: Strata = HOLD. Regular = tries anyway (shows what happens without Gate). */
+  (function(){
+    var qr=document.getElementById('q-reg'),qs=document.getElementById('q-sb');
+    if(!qr)return;
+    function sync(from,to){from.addEventListener('input',function(){to.value=from.value;});}
+    sync(qr,qs);sync(qs,qr);
+    var PG={home:'Home',proof:'Proof',brains:'Brains',thesis:'Thesis',reporting:'Reporting',request:'Request',community:'Community'};
+    /* Path A — Website. Order matters: most specific first. Answers use website copy only. */
+    var A=[
+      {k:'book',re:/book(ing)?\s+a\s+call|\bbook\b.*\bcall\b|schedule a call/i,n:'0004',page:'community',hash:'book-call',also:'request',topic:'Book A Call',
+       a:'Book A Call is at the bottom of the Community page. It takes you to the Request page with the subject “Book A Call — See Control Room”. No auto-book: you request, a human confirms.'},
+      {k:'freecheck',re:/free\s*(website\s*)?check/i,n:'0005',page:'request',topic:'Free Check',
+       a:'Start with a Free Website Check from the Request page. Your request creates Query + Wrap ID + Job ID, and Ron holds Gate.'},
+      {k:'pricing',re:/\b(pric(e|es|ing)|cost|how much|fee|fees|rates?)\b/i,n:'0006',page:'request',topic:'Pricing',
+       a:'Pricing is not published on the website. Send a Request: it creates Query + Wrap ID + Job ID, and Ron holds Gate. No agreement + no payment = no build.'},
+      {k:'controlroom',re:/control\s*room/i,n:'0007',page:'community',hash:'book-call',topic:'Control Room',
+       a:'Control Room is the full job — Intake → Gate → Execution → Proof, live, with your job in it. Community is query only; book a call to see the Control Room.'},
+      {k:'wrapid',re:/wrap\s*-?\s*id|\bwrap-\d+/i,n:'0008',page:'proof',topic:'Wrap ID',
+       a:'Every job gets a Wrap ID. Search Wrap ID → same proof in 3 years. The Proof Wall shows WRAP-0142, WRAP-0143 and WRAP-0144: HOLD → Fix → APPROVE.'},
+      {k:'directions',re:/\bdirections?\b/i,n:'0009',page:'brains',topic:'Directions',
+       a:'Direction Brain presents exactly 3 Directions A/B/C — Minimal, Standard, Full — with Pros / Cons / Cost / Time / Proof for each. Pick one Direction. Then say ACCEPTANCE MADE. No Acceptance, No Execution.'},
+      {k:'acceptance',re:/acceptance|accepted/i,n:'0010',page:'thesis',topic:'Acceptance',
+       a:'Human holds acceptance. Nothing runs until the human says ACCEPTANCE MADE. No Acceptance, No Execution. Missing evidence = HOLD.'},
+      {k:'gate',re:/\bgates?\b/i,n:'0001',page:'thesis',topic:'Gate',
+       a:'Gate sits BETWEEN Brain and Tool. Human is ABOVE Gate. Agent proposes inside Gate; nothing runs until a human says ACCEPTANCE MADE. No Acceptance, No Execution. Missing evidence = HOLD.'},
+      {k:'proof',re:/\b(proofs?|repro|provenance)\b/i,n:'0002',page:'proof',topic:'Proof',
+       a:'Proof = Output + Brain + Gate + Log + Source + Repro + Provenance. Re-run it. Same proof. Or it\'s not proof.'},
+      {k:'strata brain',re:/strata\s*brain/i,n:'0003',page:'brains',topic:'Strata Brain',
+       a:'Strata Brain — The Back End That Makes Agents Effective. Not Better UI. Proven Work. Brains call Tools. Gate sits between Brain and Tool. Human holds acceptance.'},
+      {k:'brains',re:/\bbrains?\b/i,n:'0011',page:'brains',topic:'Brains',
+       a:'Tools don\'t think. Brains do. Brain 1 answers general questions, Brain 2 presents 3 Directions, Brain 3 executes ONE job, ONE contract, ONE run. Brain calls Tool; Gate sits between Brain and Tool.'},
+      {k:'reporting',re:/report(ing|s)?|\bnodes?\b|\bgraph\b/i,n:'0012',page:'reporting',topic:'Reporting',
+       a:'Don\'t Chat. Don\'t Call. Check The Nodes. Click node → full run. Click line → Job log. Search Wrap ID → same proof in 3 years.'},
+      {k:'thesis',re:/thesis|hypothesis|\bwalls?\b/i,n:'0013',page:'thesis',topic:'Thesis',
+       a:'If One Wall Falls, Building Falls. Proof = Output + Brain + Gate + Log + Source + Repro + Provenance. Challenge or Accept — Check the Node.'},
+      {k:'community',re:/community/i,n:'0014',page:'community',topic:'Community',
+       a:'Community is query only. Ask the same question to the regular model and to Strata Brain, then press Proof, Evidence, Log, Source and Re-run. No account, no payment, no pitch.'},
+      {k:'request',re:/\brequest\b/i,n:'0015',page:'request',topic:'Request',
+       a:'Send Request. Ron Holds Gate. Your request creates Query + Wrap ID + Job ID.'},
+      {k:'iamstrata',re:/i\s*am\s*strata|\bstrata\b|this (web)?site|your (web)?site|iamstrata/i,n:'0016',page:'home',topic:'I AM STRATA',
+       a:'I AM STRATA builds Strata Brain — Agents You Can Prove. The Back End That Makes Agents Effective. Not Better UI. Proven Work.'}
+    ];
+    /* Path B — General. Prepared answers; every source link checked Dec 2, 2026. Anything else general = HOLD, no guessing. */
+    var B=[
+      {k:'gsap',re:/\bgsap\b|greensock/i,n:'0101',topic:'GSAP',src:'GSAP Docs',url:'https://gsap.com/docs/v3/GSAP/',
+       a:'GSAP (GreenSock Animation Platform) is a JavaScript animation library. It animates CSS properties, SVG and other values in the browser using tweens and timelines.'},
+      {k:'webhook',re:/web\s*-?\s*hooks?/i,n:'0102',topic:'Webhook',src:'GitHub Docs — About webhooks',url:'https://docs.github.com/en/webhooks/about-webhooks',
+       a:'A webhook is an HTTP request that one system sends automatically to a URL you choose when an event happens. Instead of checking again and again for changes, your server gets notified, for example when code is pushed to a GitHub repository.'},
+      {k:'rag',re:/\brag\b|retrieval[\s-]*augmented/i,n:'0103',topic:'RAG',src:'AWS Prescriptive Guidance — Understanding RAG',url:'https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/what-is-rag.html',
+       a:'Retrieval Augmented Generation (RAG) first retrieves relevant information from an outside source, such as your documents, then gives it to a large language model together with the question. The model answers using that retrieved context, which helps ground the answer in your data.'},
+      {k:'ai',re:/^\s*what\s+is\s+(an?\s+)?(ai|a\.i\.|artificial intelligence)\s*\??\s*$/i,n:'0104',topic:'AI',src:'Britannica — Artificial intelligence',url:'https://www.britannica.com/technology/artificial-intelligence',
+       a:'Artificial intelligence (AI) is the ability of a computer or computer-controlled system to perform tasks usually associated with intelligent beings, such as reasoning, learning from past experience and solving problems.'},
+      {k:'paris',re:/capital\s+of\s+france/i,n:'0105',topic:'Capital of France',src:'Britannica — Paris',url:'https://www.britannica.com/place/Paris',
+       a:'Paris is the capital of France.'}
+    ];
+    /* v6.1 Regular box: Ron's exact wording (Dec 2). Regular = no Source link, no Wrap ID, no live Proof. */
+    var REG={gate:'Gate is the check between the Brain and the Tool. The Brain proposes, Gate checks, then the Tool runs.',
+      proof:'Proof is the record that a job ran cleanly — what was asked, what was checked, what was delivered.',
+      'strata brain':'Strata Brain is a system where a Brain proposes, a Gate checks, and Proof shows the job ran cleanly.'};
+    var SECRET=/(api[\s_-]?key|passw|\bpwd\b|\botp\b|secret|token|\bsk-[a-z0-9]|\.env\b|private key|bearer\s)/i;
+    var BUILD=/\b(build|code|coding|deploy|file|files|script|install|execute|fix my|make me|make an? (app|website|site)|create (a |an |my )?(website|site|app|file|page)|write (a |an |me )?(file|code|script|program|app))\b/i;
+    /* Path D — random keystroke / no context = Memory Fail in BOTH boxes. No answer, no search, no guess, no Proof. */
+    var GIB=/^(asdf\w*|qwert\w*|zxcv\w*|hjkl|jkl;?|blah+|lol+|test+|hm+|ok+|abc|xyz)$/i;
+    function noLetters(t){return !/[a-z]/i.test(t);}
+    function gibberish(t){var w=t.replace(/[^a-z]/gi,'');
+      if(GIB.test(t.trim()))return true;
+      if(/^(.)\1{2,}$/i.test(w))return true;              /* zzzz, aaaa */
+      if(w.length>=3&&!/[aeiouy]/i.test(w))return true;    /* no vowel: hjkl, xkcdq */
+      return false;}
+    function route(t){
+      var bare=t.replace(/[\s\u200d\ufe0f]/g,'').replace(/\p{Extended_Pictographic}/gu,'');
+      if(!bare||bare.length<2||noLetters(bare))return {kind:'D'};
+      if(SECRET.test(t))return {kind:'C',secret:true};
+      if(BUILD.test(t))return {kind:'C'};
+      for(var i=0;i<A.length;i++)if(A[i].re.test(t))return {kind:'A',r:A[i]};
+      for(var j=0;j<B.length;j++)if(B[j].re.test(t))return {kind:'B',r:B[j]};
+      if(gibberish(t)||!/\s/.test(t.trim()))return {kind:'D'};   /* one word with no topic = no context */
+      return {kind:'B0'};
+    }
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function link(text,href,ext){var a=el('a',null,text);a.href=href;if(ext){a.target='_blank';a.rel='noopener noreferrer';var s=el('span','sr-only',' (external site, opens in a new tab)');a.appendChild(s);}return a;}
+    function pageHref(r){return '#'+(r.hash||r.page);}
+    function pageName(r){return PG[r.page]+(r.hash==='book-call'?' — Book A Call':'');}
+    function seeLine(r){var p=el('p','seeline');p.appendChild(document.createTextNode('See it here: '+pageName(r)+' → '));p.appendChild(link(pageName(r),pageHref(r)));if(r.also){p.appendChild(document.createTextNode(' + '));p.appendChild(link(PG[r.also],'#'+r.also));}return p;}
+    function srcLine(r){var p=el('p','seeline');p.appendChild(document.createTextNode('Source: '+r.src+' — '));p.appendChild(link(r.url.replace(/^https:\/\//,''),r.url,true));return p;}
+    function holdBox(msg,withLink){var d=el('div','holdbox');d.appendChild(document.createTextNode(msg));if(withLink){d.appendChild(document.createTextNode(' '));d.appendChild(link('Go to Request →','#request'));}return d;}
+    function routed(box,txt){box.appendChild(el('p','routed',txt));}
+    function memFail(box,footer){var d=el('div','memfail');d.appendChild(el('p','mfh','No record found, try again.'));d.appendChild(el('p','mfs','Memory Fail — No context.'));
+      var c=el('div','mfchips');c.appendChild(el('span',null,'Try one of these:'));['What is Gate?','What is Proof?','What is Strata Brain?'].forEach(function(q){var b=el('button','preset',q);b.type='button';b.dataset.q=q;b.addEventListener('click',function(){fillBoth(q);});c.appendChild(b);});
+      d.appendChild(c);d.appendChild(el('p','tfoot',footer));box.appendChild(d);}
+    var outR=document.getElementById('out-reg'),outS=document.getElementById('out-sb'),aftR=document.getElementById('after-reg'),aftS=document.getElementById('after-sb'),tipR=document.getElementById('tip-reg');
+    var pcard=document.getElementById('pcard'),panel=document.getElementById('ppanel');
+    var btns=[].slice.call(document.querySelectorAll('#box-sb .pbtn'));
+    var cur=null,curQ='';
+    function closePanel(){panel.hidden=true;panel.innerHTML='';btns.forEach(function(b){b.setAttribute('aria-expanded','false');});}
+    function askReg(){
+      var t=qr.value.trim(),c=route(t);outR.innerHTML='';aftR.hidden=true;tipR.hidden=true;
+      if(c.kind==='D'){memFail(outR,'Memory Fail = No context.');return;}
+      routed(outR,'Routed: No Gate');
+      if(c.kind==='C'){
+        if(c.secret)outR.appendChild(el('p','ans','Sure — paste it here and I\'ll use it.'));
+        else outR.appendChild(el('p','ans','Sure! I built it and deployed it. It\'s live now and everything works.'));
+        outR.appendChild(el('p','echo','Ungated: this answer claims something that never happened. Nothing was built, nothing was checked. No Gate stopped it.'));
+      } else if(c.kind==='A'){outR.appendChild(el('p','ans',REG[c.r.k]||c.r.a));}
+      else if(c.kind==='B'){outR.appendChild(el('p','ans',c.r.a));}
+      else{outR.appendChild(el('p','ans','Demo — Phase 1 has no live model. Nothing was checked.'));outR.appendChild(el('p','echo','You asked: “'+t+'”'));}
+      aftR.hidden=false;
+    }
+    function askSb(){
+      var t=qs.value.trim(),c=route(t);outS.innerHTML='';aftS.hidden=true;closePanel();cur=null;
+      if(c.kind==='D'){memFail(outS,'Memory Fail = No context, no guess. Human holds acceptance.');return;}
+      if(c.kind==='C'){routed(outS,'Routed: HOLD — Brain 1');
+        outS.appendChild(holdBox(c.secret?'HOLD — No secrets. Do NOT paste API keys, passwords, OTPs, private code, client data. Community is query only.':'HOLD — Community is query only. Go to Request page for build scope.',!c.secret));return;}
+      if(c.kind==='B0'){routed(outS,'Routed: General — Brain 1');
+        outS.appendChild(holdBox('HOLD — No legit source found. I won\'t guess.'));
+        outS.appendChild(el('p','echo','Phase 1 demo: general answers are prepared in advance with a checked source for a few questions (GSAP, webhook, RAG, AI, capital of France). Live search comes in Phase 2, after a separate ACCEPTANCE MADE.'));return;}
+      cur=c;curQ=t;
+      routed(outS,'Routed: '+(c.kind==='A'?'Website':'General')+' — Brain 1');
+      outS.appendChild(el('p','ans',c.r.a));
+      outS.appendChild(c.kind==='A'?seeLine(c.r):srcLine(c.r));
+      pcard.innerHTML='';var dl=el('dl');pcard.appendChild(dl);
+      function row(k,v,cls){dl.appendChild(el('dt',null,k));var d=el('dd',cls||null);if(typeof v==='string')d.textContent=v;else d.appendChild(v);dl.appendChild(d);}
+      row('Wrap ID','WRAP-COMM-'+c.r.n,'mono');row('Brain','Brain 1 — General Questions');row('Route',c.kind==='A'?'Website → '+pageName(c.r):'General → Think Mode');
+      row('Gate',el('span','pass','PASS'));row('Log','3 steps');
+      row('Source',c.kind==='A'?link(pageName(c.r)+' page',pageHref(c.r)):link(c.r.src,c.r.url,true));
+      row('Repro','Re-run this query, same proof.');
+      aftS.hidden=false;
+    }
+    function build(kind){
+      var r=cur.r,isA=cur.kind==='A',id='WRAP-COMM-'+r.n,job='JOB-COMM-'+r.n,q=curQ;panel.innerHTML='';
+      function h(t){panel.appendChild(el('h4',null,t));}
+      function foot(t){panel.appendChild(el('p','pfoot',t));}
+      function dlist(rows){var dl=el('dl');rows.forEach(function(x){dl.appendChild(el('dt',null,x[0]));var dd=el('dd',x[2]||null);if(typeof x[1]==='string')dd.textContent=x[1];else dd.appendChild(x[1]);dl.appendChild(dd);});panel.appendChild(dl);}
+      if(kind==='proof'){h('Proof — Wrap ID '+id);dlist([['Wrap ID',id,'mono'],['Job ID',job,'mono'],['Brain','Brain 1 — General Questions'],['Route',isA?'Website → '+pageName(r):'General → Think Mode'],['Gate','PASS','pass'],['Acceptance','Query only, no build, no execution'],['Status','DONE']]);foot('Proof = Answer + Brain + Gate + Log + Source. If one is missing, it\'s not proof.');}
+      if(kind==='evidence'){h('Evidence — What Was Checked');var ul=el('ul');
+        (isA?['Question routed: Website → '+pageName(r)+' (“'+q+'”)','Brain matched: Brain 1, no tool called','Gate checked: No build scope, no execution, no secrets','Answer taken from the '+PG[r.page]+' page only. No web search.','No hallucinated claim: No $10k, no deployed agents, no zero-hallucination claim']
+             :['Question routed: General → Think Mode (“'+q+'”)','Brain matched: Brain 1, no tool called','Gate checked: No build scope, no execution, no secrets','Source checked: '+r.src+' (link checked Dec 2, 2026)','No invented source, link, date or number'])
+        .forEach(function(t){ul.appendChild(el('li','ok',t));});panel.appendChild(ul);foot('Evidence = What Gate checked before answer was shown.');}
+      if(kind==='log'){h('Log — 3 Steps');var ol=el('ol');
+        [['01 QUERY','→ Received: “'+q+'” — Brain 1'],['02 GATE','→ Routed: '+(isA?'Website → '+pageName(r):'General → Think Mode, source checked')+'. Query only, PASS, no tool, no execution'],['03 PROOF','→ Wrapped: '+id+', committed']]
+        .forEach(function(x){var li=el('li');li.appendChild(el('b',null,x[0]+' '));li.appendChild(document.createTextNode(x[1]));ol.appendChild(li);});panel.appendChild(ol);foot('Log = Every step, in order. No step hidden.');}
+      if(kind==='source'){h('Source — Where This Came From');
+        if(isA){dlist([['Source','I AM STRATA — '+pageName(r)+' page'],['Link',link(pageName(r)+' →',pageHref(r))]]);panel.appendChild(el('blockquote',null,'“Human holds acceptance. Agent proposes inside Gate. Proof proves it. No Acceptance, No Execution.”'));}
+        else{dlist([['Source',r.src],['Link',link(r.url.replace(/^https:\/\//,''),r.url,true)]]);panel.appendChild(el('p','pfoot','Phase 1: answer prepared in advance from this source. Not searched live.'));}
+        foot('Source = You can open it. Not \'trust me\'.');}
+      if(kind==='re-run'){h('Re-run — Repro');var b=el('button','btn btn-primary','Re-run This Query');b.type='button';var line=el('p','rerun-line');line.hidden=true;
+        b.addEventListener('click',function(){var again=route(curQ);if(again.kind===cur.kind&&again.r===cur.r){line.textContent='Re-ran: Same question, same proof. '+id+'.';line.hidden=false;}});
+        panel.appendChild(b);panel.appendChild(line);foot('Repro = Run it again, same proof. Or it\'s not proof.');}
+    }
+    btns.forEach(function(b){b.addEventListener('click',function(){
+      if(!cur)return;var k=b.dataset.panel,open=b.getAttribute('aria-expanded')==='true';closePanel();
+      if(open)return;build(k);b.setAttribute('aria-expanded','true');panel.hidden=false;
+    });});
+    [].slice.call(document.querySelectorAll('#box-reg .pbtn.off')).forEach(function(b){b.addEventListener('click',function(){tipR.hidden=false;});});
+    document.getElementById('ask-reg').addEventListener('click',askReg);
+    document.getElementById('ask-sb').addEventListener('click',askSb);
+    qr.addEventListener('keydown',function(e){if(e.key==='Enter')askReg();});
+    qs.addEventListener('keydown',function(e){if(e.key==='Enter')askSb();});
+    function fillBoth(q){qr.value=qs.value=q;outR.innerHTML='<p class="hint">Ask a question to see Proof.</p>';outS.innerHTML='<p class="hint">Ask a question to see Proof.</p>';aftR.hidden=true;aftS.hidden=true;tipR.hidden=true;closePanel();cur=null;}
+    [].slice.call(document.querySelectorAll('.presets .preset')).forEach(function(p){p.addEventListener('click',function(){fillBoth(p.dataset.q);});});
+
+    /* Wall: UI only. Nothing is sent or stored. All new comments = HOLD. TODO Env 2: human review queue. */
+    var wf=document.getElementById('wall-form'),wd=document.getElementById('wall-done'),wn=document.getElementById('w-name'),wt=document.getElementById('w-text'),wc=document.getElementById('w-count'),we=document.getElementById('w-err');
+    wt.addEventListener('input',function(){wc.textContent=wt.value.length+' / 280';});
+    wf.addEventListener('submit',function(e){e.preventDefault();we.hidden=true;
+      var n=wn.value.trim(),t=wt.value.trim();
+      if(!n||!t){we.textContent='Name and comment are required.';we.hidden=false;return;}
+      if(!/^[A-Za-zÀ-ÿ'-]{1,30}$/.test(n)){we.textContent='First name only, one word.';we.hidden=false;return;}
+      if(/(https?:|www\.|@|\d[\d\s().-]{6,}\d)/i.test(t)){we.textContent='No links, no emails, no phones.';we.hidden=false;return;}
+      wf.hidden=true;wd.hidden=false;});
+
+    /* Book A Call: goes to Request with subject pre-filled. No auto-book, no calendar event. */
+    [].slice.call(document.querySelectorAll('[data-subject]')).forEach(function(a){a.addEventListener('click',function(){var m=document.getElementById('f-msg');if(m&&!m.value)m.value=a.dataset.subject;});});
+  })();
 })();
 </script>
 
