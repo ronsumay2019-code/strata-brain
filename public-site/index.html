@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I AM STRATA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="I AM STRATA. Strata Brain — Agents You Can Prove. The Back End That Makes Agents Effective. Not Better UI. Proven Work.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050608'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='700' font-size='40' fill='%2300E5FF'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one centered column, max 1120px, 8px grid, wide quiet gaps. Single dark world by brand rule. */
+:root{
+  --bg:#050608;          /* Background, everywhere */
+  --white:#FFFFFF;       /* STRATA, always white */
+  --cyan:#00E5FF;        /* BRAIN, always cyan */
+  --grey:#9CA3AF;        /* Accent text, subtext */
+  --pass:#10B981;        /* Repro PASS / Provenance PASS */
+  --hold:#F59E0B;        /* HOLD */
+  --red:#EF4444;         /* Drift / HOLD alert, sparingly */
+  --line:rgba(156,163,175,.16);
+  --line-strong:rgba(156,163,175,.28);
+  --cyan-soft:rgba(0,229,255,.10);
+  --cyan-line:rgba(0,229,255,.45);
+  --title:"Sora","Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --max:1120px;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --t-hero:.6s;--t-scroll:.4s;--t-card:.3s;--t-btn:.15s;--t-nav:.2s;--t-draw:.8s;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:136px;background:var(--bg)}
+body{background:var(--bg);color:var(--white);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-size:.8125rem;letter-spacing:.01em}
+.grey{color:var(--grey)}
+.pass{color:var(--pass)} .hold{color:var(--hold)} .red{color:var(--red)} .cy{color:var(--cyan)}
+
+/* Logo lockup */
+.logo{font-family:var(--title);font-weight:700;letter-spacing:.14em;white-space:nowrap;text-decoration:none}
+.logo .s{color:var(--white)} .logo .b{color:var(--cyan)}
+
+/* Buttons: one primary per section */
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 24px;border-radius:4px;font:600 .9375rem/1 var(--body);letter-spacing:.01em;text-decoration:none;cursor:pointer;border:1px solid var(--cyan);transition:background-color var(--t-btn) var(--ease),color var(--t-btn) var(--ease),border-color var(--t-btn) var(--ease)}
+.btn-primary{background:transparent;color:var(--cyan);border-color:var(--cyan)}
+.btn-primary:hover{background:var(--cyan-soft)}
+.btn-quiet{background:transparent;color:var(--grey);border-color:var(--line-strong)}
+.btn-quiet:hover{color:var(--white);border-color:var(--grey)}
+.btn[disabled]{cursor:not-allowed;background:transparent;color:var(--grey);border-color:var(--line-strong)}
+
+/* NAV */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.nav .logo{font-size:1.0625rem}
+.nav ul{display:flex;gap:32px;list-style:none;margin:0;padding:0}
+.nav ul a{font-size:.875rem;color:var(--grey);text-decoration:none;padding-block:6px;background:linear-gradient(var(--cyan),var(--cyan)) no-repeat left bottom/0 1px;transition:background-size var(--t-nav) var(--ease),color var(--t-nav) var(--ease)}
+.nav ul a:hover,.nav ul a[aria-current=page]{color:var(--white);background-size:100% 1px}
+.nav .btn{height:40px;padding:0 18px;font-size:.875rem}
+.status{border-top:1px solid var(--line)}
+.status .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;min-height:40px;padding-block:8px;font-family:var(--mono);font-size:.6875rem;letter-spacing:.06em;color:var(--grey)}
+.sgate{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:nowrap}
+.sgate li{white-space:nowrap}
+.sgate li.now{color:var(--cyan);border:1px solid var(--cyan);padding:2px 7px;border-radius:3px}
+.sgate .ar{color:var(--line-strong)}
+.sbadge{display:flex;gap:4px 10px;flex-wrap:wrap}
+.sbadge .d{color:var(--line-strong)}
+.sbadge .id{color:var(--white)}
+@media (max-width:640px){.status .wrap{font-size:.59rem;gap:6px;justify-content:center}.sgate{gap:4px}.sbadge{justify-content:center;gap:2px 6px}}
+@media (max-width:920px){.nav ul{display:none}}
+
+/* Sections */
+section{padding-block:128px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin:0 0 20px}
+h2{font-family:var(--title);font-weight:700;font-size:clamp(1.75rem,3.4vw,2.625rem);line-height:1.15;letter-spacing:-.015em;margin:0 0 24px;text-wrap:balance;max-width:24ch}
+h3{font-family:var(--title);font-weight:600;font-size:1.0625rem;letter-spacing:.04em;margin:0}
+p{margin:0}
+.lede{color:var(--grey);font-size:1.0625rem;max-width:62ch}
+@media (max-width:640px){section{padding-block:88px}}
+
+/* HERO */
+.hero{position:relative;text-align:center;padding-block:24px 112px;overflow:hidden}
+.grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M64 0H0V64' fill='none' stroke='%239CA3AF' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");}
+.hero .wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;padding-block:clamp(72px,12vw,150px) clamp(48px,6vw,72px);margin-bottom:8px;width:100%}
+.hero-video{position:absolute;left:50%;top:50%;width:min(760px,118vw);aspect-ratio:1/1;height:auto;max-width:none;transform:translate(-50%,-50%);opacity:.8;mix-blend-mode:lighten;z-index:0;pointer-events:auto;object-fit:cover;background:var(--bg)}
+.stage>*:not(.hero-video){position:relative;z-index:1}
+.hero .wrap>*:not(.stage){position:relative;z-index:1}
+.hero{overflow:hidden}
+
+/* Orb: Strata Brain identity. Original: a sphere cut by strata layers. */
+.orb-wrap{position:relative;margin-bottom:48px}
+.orb{--size:168px;position:relative;width:var(--size);height:var(--size);border-radius:50%;border:1px solid var(--cyan-line);background:var(--bg);overflow:hidden;cursor:default;
+  opacity:.9;animation:orbPulse 3s var(--ease) infinite;box-shadow:0 0 36px rgba(0,229,255,.22);border-color:rgba(0,229,255,.6)}
+.orb::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(0,229,255,.22)}
+.orb .strata{position:absolute;left:0;right:0;height:1px;background:var(--cyan)}
+.orb .core{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.8)}
+@keyframes orbPulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:1;transform:scale(1.02)}}
+.tip{position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,4px);white-space:nowrap;font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;padding:8px 12px;border:1px solid var(--cyan-line);background:var(--bg);color:var(--white);opacity:0;pointer-events:none;transition:opacity .4s var(--ease),transform .4s var(--ease);z-index:3}
+.orb-wrap:hover .tip,.orb-wrap:focus-within .tip{opacity:1;transform:translate(-50%,0)}
+
+/* Lock frame around the hero lockup */
+.lockup{position:relative;padding:28px 44px;margin-bottom:40px}
+.lockup .logo{font-size:clamp(2.25rem,7vw,5.25rem);letter-spacing:.12em;line-height:1;display:block}
+.corner{position:absolute;width:22px;height:22px;border-color:var(--cyan);border-style:solid;opacity:.9}
+.c1{left:0;top:0;border-width:1px 0 0 1px;--dx:-18px;--dy:-18px}
+.c2{right:0;top:0;border-width:1px 1px 0 0;--dx:18px;--dy:-18px}
+.c3{left:0;bottom:0;border-width:0 0 1px 1px;--dx:-18px;--dy:18px}
+.c4{right:0;bottom:0;border-width:0 1px 1px 0;--dx:18px;--dy:18px}
+.bolt{position:absolute;left:50%;bottom:-1px;height:1px;width:64px;margin-left:-32px;background:var(--cyan);transform-origin:left}
+
+.hero h1{font-family:var(--title);font-weight:700;font-size:clamp(2rem,5vw,3.75rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px}
+.hero .sub{font-size:clamp(1.0625rem,1.8vw,1.25rem);color:var(--white);max-width:52ch;margin:0 auto 20px;text-wrap:balance}
+.hero .small{font-size:.9375rem;color:var(--grey);max-width:60ch;margin:0 auto 40px;text-wrap:balance}
+.actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.badge-bar{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;align-items:center;padding:12px 20px;border:1px solid var(--line-strong);border-radius:4px;font-family:var(--mono);font-size:.8125rem;color:var(--grey);margin-bottom:28px}
+.badge-bar .dot{color:var(--line-strong)}
+.badge-bar b{font-weight:500}
+.principle{font-size:.875rem;color:var(--grey);max-width:66ch;text-wrap:balance}
+.principle strong{color:var(--white);font-weight:500}
+
+/* PROOF STRIP */
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:56px}
+@media (max-width:1040px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cards4{grid-template-columns:1fr}}
+.card{display:flex;flex-direction:column;gap:16px;padding:28px 24px 20px;border:1px solid var(--line);border-radius:6px;background:var(--bg);transition:transform var(--t-card) var(--ease),border-color var(--t-card) var(--ease)}
+.card:hover{transform:translateY(-2px);border-color:var(--cyan-line)}
+.card svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.card p{color:var(--grey);font-size:.9375rem;flex:1}
+.card .foot{border-top:1px solid var(--line);padding-top:14px;color:var(--grey)}
+
+/* REPRO + PROVENANCE */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start;margin-top:48px}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:48px}}
+.defs{display:flex;flex-direction:column;gap:28px}
+.def h3{margin-bottom:8px;color:var(--white)}
+.def p{color:var(--grey)}
+.panel{border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);min-width:0}
+.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;padding:20px;font-family:var(--mono);font-size:.8125rem}
+.kv dt{color:var(--grey)} .kv dd{margin:0;text-align:right;color:var(--white)}
+.verdict{display:flex;gap:16px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:.8125rem}
+.diff{padding:20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:.8125rem}
+.diff ol{list-style:none;margin:0 0 16px;padding:0;position:relative}
+.diff ol::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line-strong)}
+.diff li{position:relative;display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:baseline;padding:7px 0}
+.diff li i{width:11px;height:11px;border-radius:50%;border:1px solid var(--grey);background:var(--bg);position:relative;top:1px}
+.diff li.h i{border-color:var(--red)} .diff li.ok i{border-color:var(--pass);background:var(--pass)}
+.diff li .t{color:var(--white)} .diff .tag{font-size:.6875rem;letter-spacing:.08em;padding:2px 8px;border:1px solid currentColor;border-radius:3px}
+.diff .final{color:var(--grey)}
+.quote{margin-top:72px;padding-top:40px;border-top:1px solid var(--line);font-family:var(--title);font-size:clamp(1.125rem,2.2vw,1.5rem);font-weight:500;line-height:1.45;max-width:46ch;text-wrap:balance}
+.quote .grey{font-family:var(--body);font-weight:400}
+
+/* THINK + BUILD */
+.tb{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:stretch;margin-top:48px}
+.mode{border:1px solid var(--line);border-radius:6px;padding:32px 28px;display:flex;flex-direction:column;gap:16px}
+.mode .env{color:var(--grey)}
+.mode ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;color:var(--grey)}
+.mode li{padding-left:18px;position:relative}
+.mode li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:1px;background:var(--grey)}
+.mode .ends{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);color:var(--white);font-size:.9375rem}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:40px;height:16px;stroke:var(--cyan);fill:none;stroke-width:1.5}
+@media (max-width:820px){.tb{grid-template-columns:1fr}.arrow{height:56px}.arrow svg{transform:rotate(90deg)}}
+.equation{margin-top:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.equation div{border-top:1px solid var(--line-strong);padding-top:16px;color:var(--grey);font-size:.9375rem}
+.equation div:last-child{border-top-color:var(--cyan)}
+.equation div:last-child strong{color:var(--white)}
+@media (max-width:820px){.equation{grid-template-columns:1fr}}
+
+/* ENV 1 WINDOW */
+.window{margin-top:48px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(0,229,255,.05)}
+.w-top{display:flex;align-items:center;gap:32px;padding:16px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.w-top .logo{font-size:.875rem}
+.gate{flex:1;min-width:0;display:flex;align-items:center;position:relative}
+.gate-track{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-strong)}
+.gate-fill{position:absolute;left:0;top:50%;height:1px;background:var(--cyan);width:0}
+.gate ol{position:relative;display:flex;justify-content:space-between;width:100%;list-style:none;margin:0;padding:0}
+.gate li{font-family:var(--mono);font-size:.6875rem;letter-spacing:.1em;color:var(--grey);background:var(--bg);padding:6px 10px;border:1px solid var(--line);border-radius:3px;}
+.gate li.now{color:var(--cyan);border-color:var(--cyan)}
+.gate li.now.locked{box-shadow:0 0 0 3px rgba(0,229,255,.12)}
+.w-body{display:grid;grid-template-columns:minmax(0,1fr) 240px}
+.w-main{padding:40px 40px 32px;border-right:1px solid var(--line);min-width:0}
+.ask{font-family:var(--title);font-size:clamp(1.5rem,3vw,2.25rem);font-weight:500;letter-spacing:-.01em;margin-bottom:20px}
+.qbox{display:flex;align-items:center;gap:12px;border:1px solid var(--line-strong);border-radius:6px;padding:14px 16px;color:var(--grey);margin-bottom:32px}
+.qbox .caret{width:1px;height:18px;background:var(--cyan)}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dir{border:1px solid var(--line);border-radius:6px;padding:18px;transition:border-color var(--t-card) var(--ease),transform var(--t-card) var(--ease)}
+.dir:hover{border-color:var(--cyan-line);transform:translateY(-2px)}
+.dir .k{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--grey);margin-bottom:6px}
+.dir h4{font-family:var(--title);font-weight:600;font-size:1rem;margin:0 0 14px}
+.dir dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:.8125rem;line-height:1.45}
+.dir dt{color:var(--grey)} .dir dd{margin:0;color:var(--white)}
+.pickline{margin:24px 0 0;color:var(--grey)}.pickline strong{color:var(--white)}
+#brains-example .qbox{max-width:640px}
+.accept{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.review{display:flex;align-items:center;gap:12px;font-size:.9375rem;cursor:pointer;user-select:none}
+.review input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1px solid var(--line-strong);border-radius:3px;margin:0;display:grid;place-items:center;cursor:pointer}
+.review input:checked{border-color:var(--cyan)}
+.review input:checked::after{content:"";width:8px;height:8px;background:var(--cyan);border-radius:1px}
+.btn-accept{letter-spacing:.12em;font-family:var(--mono);font-weight:500;font-size:.8125rem}
+.btn-accept.locked{background:var(--cyan);color:var(--bg)}
+.w-side{padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.w-side .orb{--size:88px}
+.w-side .ids{width:100%;display:flex;flex-direction:column;gap:12px;font-family:var(--mono);font-size:.75rem}
+.w-side .ids div{display:flex;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.w-side .ids span:first-child{color:var(--grey)}
+.w-note{margin-top:20px;color:var(--grey);font-size:.875rem;max-width:72ch}
+.locked-msg{font-family:var(--mono);font-size:.75rem;color:var(--grey)}
+@media (max-width:900px){.w-body{grid-template-columns:1fr}.w-main{border-right:0;border-bottom:1px solid var(--line);padding:28px 20px}.w-side{flex-direction:row;flex-wrap:wrap;justify-content:center}.w-side .ids{flex:1;min-width:180px}.dirs{grid-template-columns:1fr}}
+@media (max-width:640px){.w-top{gap:16px;padding:14px 16px}.gate{flex-basis:100%}.gate li{font-size:.5625rem;letter-spacing:.06em;padding:5px 6px}}
+
+/* REPORTING GRAPH */
+.graph-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:40px}
+@media (max-width:900px){.graph-wrap{grid-template-columns:1fr}}
+.graph{width:100%;height:auto;display:block;max-width:100%}
+.graph .edge{stroke:var(--cyan);stroke-opacity:.35;stroke-width:1;stroke-dasharray:240;stroke-dashoffset:0;transition:stroke-dashoffset var(--t-draw) var(--ease)}
+.graph.pending .edge{stroke-dashoffset:240}
+.graph .node circle{fill:var(--bg);stroke:var(--grey);stroke-opacity:.6;stroke-width:1;transition:stroke .3s,stroke-opacity .3s}
+.graph .node .pulse{fill:var(--cyan)}
+.graph .node text{fill:var(--grey);font-family:var(--body);font-size:15px;transition:fill .3s}
+.graph .node:hover circle{stroke:var(--cyan);stroke-opacity:1}
+.graph .node:hover text{fill:var(--white)}
+.graph .center-ring{fill:var(--bg);stroke:var(--cyan);stroke-width:1.5}
+.views{display:flex;flex-direction:column;gap:24px}
+.view{padding:24px;border:1px solid var(--line);border-radius:6px}
+.view h3{margin-bottom:8px}
+.view p{color:var(--grey);font-size:.9375rem}
+.callout{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.callout p{color:var(--grey);font-size:.9375rem;border-left:1px solid var(--line-strong);padding-left:20px}
+.callout p:first-child{color:var(--white);border-left-color:var(--cyan)}
+@media (max-width:820px){.callout{grid-template-columns:1fr}}
+
+/* FUNNEL */
+.flow{display:flex;align-items:center;gap:0;margin:48px 0 40px;overflow-x:auto;padding-bottom:4px}
+.flow .step{flex:1 0 auto;padding:16px 20px;border:1px solid var(--line-strong);border-radius:4px;font-size:.9375rem;white-space:nowrap;text-align:center}
+.flow .step:last-child{border-color:var(--cyan-line)}
+.flow .sep{flex:0 0 40px;height:1px;background:var(--line-strong);position:relative}
+.flow .sep::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:1px solid var(--grey);border-right:1px solid var(--grey);transform:rotate(45deg)}
+@media (max-width:760px){.flow{flex-direction:column;align-items:stretch;overflow:visible}.flow .sep{flex:0 0 28px;width:1px;height:28px;align-self:center}.flow .sep::after{right:-3px;top:auto;bottom:0;transform:rotate(135deg)}}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.facts p{color:var(--grey)}
+.facts p strong{color:var(--white);font-weight:500}
+@media (max-width:820px){.facts{grid-template-columns:1fr}}
+.table-scroll{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.8125rem}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-weight:400;font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+td.m{font-family:var(--mono)}
+tr:last-child td{border-bottom:0}
+.brief{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.brief div{border:1px solid var(--line);border-radius:6px;padding:18px}
+.brief .n{font-family:var(--mono);font-size:1.5rem;font-variant-numeric:tabular-nums;display:block;margin-bottom:4px}
+.brief .l{color:var(--grey);font-size:.8125rem}
+@media (max-width:820px){.brief{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:48px}
+.label-row h3{font-size:1rem}
+
+/* FORM */
+.form-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:64px;align-items:start;margin-top:40px}
+@media (max-width:900px){.form-wrap{grid-template-columns:1fr;gap:40px}}
+form{display:flex;flex-direction:column;gap:20px}
+.f{display:flex;flex-direction:column;gap:8px}
+.f label{font-size:.8125rem;color:var(--grey);letter-spacing:.02em}
+.f input,.f select,.f textarea{font:inherit;font-size:1rem;color:var(--white);background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:14px 16px;transition:border-color .3s;width:100%}
+.f textarea{min-height:132px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--cyan)}
+.f select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239CA3AF'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.privacy{font-size:.8125rem;color:var(--grey)}
+.done{border:1px solid var(--cyan-line);border-radius:6px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.done .big{font-family:var(--title);font-size:1.5rem;font-weight:600}
+.done .ids{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:.75rem;padding:6px 10px;border:1px solid var(--line-strong);border-radius:3px}
+
+/* MARKET */
+.claims{display:flex;flex-direction:column;gap:20px;margin-top:40px;max-width:68ch}
+.claims p{font-size:1.0625rem;color:var(--grey)}
+.claims p strong{color:var(--white);font-weight:500}
+.cmp td:first-child{font-family:var(--title);font-weight:600;width:200px}
+.cmp tr.us td{color:var(--white)}
+.cmp tr.us td:first-child .b{color:var(--cyan)}
+.cmp td{white-space:normal}
+.cmp td:last-child{color:var(--grey)}
+.cmp tr.us td:last-child{color:var(--white)}
+.ade{margin-top:24px;color:var(--grey);font-size:.9375rem;max-width:72ch}
+
+/* EVENTS: Where To Find I AM STRATA */
+.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
+@media (max-width:1000px){.events{grid-template-columns:1fr}}
+.ev{display:flex;flex-direction:column;gap:14px;padding:28px 24px;border:1px solid var(--line);border-radius:6px;transition:transform var(--t-card) var(--ease),border-color var(--t-card) var(--ease)}
+.ev:hover{transform:translateY(-2px)}
+.ev .st{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.ev .st svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ev h3{font-size:1.125rem;letter-spacing:0;line-height:1.3}
+.ev .meta{font-family:var(--mono);font-size:.75rem;color:var(--grey);line-height:1.7}
+.ev .ext{color:var(--cyan);text-decoration:none;border-bottom:1px solid var(--cyan-line);white-space:nowrap}
+.ev .ext:hover{border-bottom-color:var(--cyan)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ev p{color:var(--grey);font-size:.9375rem}
+.ev p strong{color:var(--white);font-weight:500}
+.ev .badge{margin-top:auto;align-self:flex-start;font-family:var(--mono);font-size:.6875rem;letter-spacing:.04em;padding:6px 10px;border:1px solid var(--line-strong);border-radius:3px;color:var(--grey);line-height:1.5}
+.ev.up{border-color:var(--cyan-line)}
+.ev.up:hover{border-color:var(--cyan)}
+.ev.up .st{color:var(--cyan)}
+.ev.up .badge{border-color:var(--cyan-line);color:var(--white)}
+.ev.hold{border-color:rgba(245,158,11,.35)}
+.ev.hold .st,.ev.hold .badge{color:var(--hold)}
+.ev.hold .badge{border-color:rgba(245,158,11,.45)}
+.present{margin-top:24px;border:1px solid var(--cyan-line);border-radius:6px;padding:32px}
+.present h3{font-size:1.25rem;letter-spacing:0;margin-bottom:20px}
+.present ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.present li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;color:var(--grey);font-size:.9375rem;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.present li span:first-child{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--white);padding-top:3px}
+.present .cta{margin-top:24px;font-family:var(--title);font-weight:600;font-size:clamp(1.0625rem,2vw,1.375rem);color:var(--white)}
+.present .cta .cy{white-space:nowrap}
+@media (max-width:640px){.present{padding:24px 20px}.present li{grid-template-columns:1fr;gap:6px}}
+.other{margin-top:24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:20px 24px;border:1px solid var(--line);border-radius:6px;font-size:.9375rem;color:var(--grey)}
+.other .k{font-family:var(--mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);padding-top:3px}
+.other strong{color:var(--white);font-weight:500}
+@media (max-width:640px){.other{grid-template-columns:1fr;gap:8px}}
+
+/* FOOTER */
+footer{padding-block:72px 48px}
+footer .wrap{display:flex;flex-direction:column;gap:20px}
+footer .logo{font-size:1.25rem;white-space:normal}footer .logo .grey{white-space:nowrap}
+footer .tag{color:var(--grey)}
+footer .links{display:flex;gap:24px;flex-wrap:wrap;font-size:.875rem;color:var(--grey)}
+footer .links a{text-decoration:none;border-bottom:1px solid var(--line-strong)}
+footer .links a:hover{color:var(--white);border-color:var(--white)}
+footer .legal{font-family:var(--mono);font-size:.75rem;color:var(--grey);padding-top:24px;border-top:1px solid var(--line)}
+
+/* Scroll reveal: only for sections below the first screen, one at a time */
+.reveal{transition:opacity var(--t-scroll) var(--ease),transform var(--t-scroll) var(--ease)}
+.reveal.pending{opacity:0;transform:translateY(12px)}
+
+@media (max-width:640px){
+  .hero{padding-block:64px 80px}
+  .orb{--size:132px}
+  .lockup{padding:22px 26px}
+  .actions .btn{width:100%}
+  .actions{width:100%;flex-direction:column}
+  .badge-bar{font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal.pending{opacity:1;transform:none}
+  .graph.pending .edge{stroke-dashoffset:0}
+}
+
+/* ===== v5: I AM STRATA logo, 6 pages, preloader, backgrounds, tight motion ===== */
+/* Logo: i_am_strata_final_transparent.png (Ron, Dec 2), used exactly as given. */
+.brandlogo{--h:36px;display:block;flex:0 0 auto;line-height:0}
+.brandlogo img{display:block;height:var(--h);width:auto;max-width:none}
+.nav .wrap{height:72px}
+.navlinks{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.menu-btn{display:none;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg);color:var(--white);cursor:pointer;align-items:center;justify-content:center}
+.menu-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none}
+.nav-right{display:flex;align-items:center;gap:12px}
+.mobile-menu{border-top:1px solid var(--line)}
+.mobile-menu ul{list-style:none;margin:0;padding:8px 0 16px;display:flex;flex-direction:column}
+.mobile-menu a{display:block;padding:12px 0;color:var(--grey);text-decoration:none;font-size:1rem;border-bottom:1px solid var(--line)}
+.mobile-menu a[aria-current=page]{color:var(--white)}
+@media (max-width:920px){.nav .navlinks{display:none}.menu-btn{display:inline-flex}}
+@media (max-width:420px){.nav .btn{padding:0 12px}.brandlogo{--h:30px}}
+.page[hidden]{display:none!important}
+.page-head{padding-block:112px 0;border-bottom:0}
+.page-head h1{font-family:var(--title);font-weight:700;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;max-width:20ch;text-wrap:balance}
+.page-head .lede{font-size:1.125rem}
+.next{padding-block:72px;border-bottom:0}
+.next .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.next p{color:var(--grey)}
+/* Hero entrance: 0.6s fade + rise 12px, after the preloader */
+.hero .wrap>*{transition:opacity var(--t-hero) var(--ease),transform var(--t-hero) var(--ease)}
+body.pre .hero .wrap>*{opacity:0;transform:translateY(12px)}
+/* Preloader (Home only): logo on top, orb below, nodes connect once, 3.0s max */
+.preloader{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:opacity .3s var(--ease),visibility .3s}
+.preloader.out{opacity:0;visibility:hidden}
+.preloader .brandlogo{--h:64px}
+.preloader video,.preloader img.still{width:min(300px,70vw);aspect-ratio:1/1;height:auto;opacity:.95;mix-blend-mode:lighten;object-fit:cover}
+/* V2 orb as a quiet background on Thesis + Reporting */
+.has-bg{position:relative;overflow:hidden}
+.bg-video{position:absolute;left:50%;top:50%;width:min(900px,140vw);aspect-ratio:1/1;height:auto;max-width:none;transform:translate(-50%,-50%);opacity:.35;mix-blend-mode:lighten;pointer-events:none;z-index:0;object-fit:cover}
+.has-bg>.wrap{position:relative;z-index:1}
+/* Home: How it works + Who it's for */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:48px;border:1px solid var(--line);border-radius:6px}
+.steps li{list-style:none;padding:24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.steps li:last-child{border-right:0}
+.steps .k{font-family:var(--mono);font-size:.6875rem;letter-spacing:.12em;color:var(--grey)}
+.steps .v{font-family:var(--title);font-weight:600;font-size:1.0625rem}
+.steps ol,.steps{padding:0}
+@media (max-width:820px){.steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}}
+.three-years{margin-top:24px;color:var(--grey)}
+.forgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:48px}
+@media (max-width:820px){.forgrid{grid-template-columns:1fr}}
+.forcol{border:1px solid var(--line);border-radius:6px;padding:28px}
+.forcol h3{margin-bottom:16px}
+.forcol ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;color:var(--grey)}
+.forcol.yes{border-color:var(--cyan-line)}
+.forcol.no h3{color:var(--grey)}
+.todo{font-family:var(--mono);font-size:.8125rem;color:var(--grey)}
+/* Proof wall */
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
+@media (max-width:900px){.wall{grid-template-columns:1fr}}
+.wcard{border:1px solid var(--line);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:16px;transition:transform var(--t-card) var(--ease),border-color var(--t-card) var(--ease)}
+.wcard:hover{transform:translateY(-2px);border-color:var(--cyan-line)}
+.wcard .id{font-family:var(--mono);font-size:.9375rem;color:var(--white)}
+.trail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.75rem}
+.trail span{padding:4px 8px;border:1px solid currentColor;border-radius:3px}
+.trail .ar{border:0;padding:0;color:var(--line-strong)}
+.trail .fx{color:var(--grey)}
+.wcard .foot{border-top:1px solid var(--line);padding-top:12px;font-family:var(--mono);font-size:.75rem;color:var(--grey)}
+.wall-note{margin-top:24px;color:var(--white);font-family:var(--title);font-weight:600}
+/* Brains */
+.pitch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
+.pitch div{border-top:1px solid var(--line-strong);padding-top:16px;font-size:1.125rem;color:var(--grey)}
+.pitch div:last-child{border-top-color:var(--cyan);color:var(--white)}
+@media (max-width:820px){.pitch{grid-template-columns:1fr}}
+.brains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
+@media (max-width:900px){.brains{grid-template-columns:1fr}}
+.stack{margin-top:56px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:48px;align-items:center}
+@media (max-width:820px){.stack{grid-template-columns:1fr}}
+.layers{display:flex;flex-direction:column;gap:0}
+.layer{border:1px solid var(--line-strong);border-radius:4px;padding:14px 18px;font-family:var(--mono);font-size:.8125rem;letter-spacing:.1em;display:flex;justify-content:space-between;gap:12px}
+.layer small{color:var(--grey);letter-spacing:.02em;font-size:.75rem}
+.layer.gate{border-color:var(--cyan);color:var(--cyan)}
+.layers .ln{width:1px;height:18px;background:var(--line-strong);margin-left:24px}
+.keyline{font-size:1.125rem;color:var(--grey);max-width:52ch}
+.keyline strong{color:var(--white);font-weight:500}
+/* Thesis */
+.walls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--cyan-line)}
+.walls li{list-style:none;padding:24px 20px 0;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.walls li:first-child{border-left:0;padding-left:0}
+.walls .n{font-family:var(--mono);font-size:.75rem;color:var(--grey)}
+.walls .t{font-family:var(--title);font-weight:600;font-size:1.125rem}
+@media (max-width:820px){.walls{grid-template-columns:1fr}.walls li{border-left:0;padding-left:0;padding-bottom:20px;border-bottom:1px solid var(--line)}}
+.walls{padding:0}
+.hypo{margin-top:56px;border:1px solid var(--line-strong);border-radius:6px;padding:32px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+.hypo p{color:var(--grey);font-size:1.0625rem}
+.hypo p strong{color:var(--white);font-weight:500}
+.hypo .eq{font-family:var(--mono);font-size:.875rem;color:var(--white)}
+.hypo .ca{font-family:var(--title);font-weight:600;color:var(--white)}
+/* Mobile: durations -50%, no orb pulse, no node animation, static */
+@media (max-width:640px){
+  :root{--t-hero:.3s;--t-scroll:.2s;--t-card:.15s;--t-btn:.075s;--t-nav:.1s;--t-draw:0s}
+  .orb{animation:none!important}
+  .graph.pending .edge{stroke-dashoffset:0}
+}
+@media (prefers-reduced-motion:reduce){body.pre .hero .wrap>*{opacity:1;transform:none}}
+.ph1{font-family:var(--title);font-weight:700;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 32px;max-width:20ch;text-wrap:balance}
+#reporting-graph h2{font-size:clamp(1.25rem,2.2vw,1.625rem)}
+#request{padding-top:112px}
+</style>
+</head>
+<body>
+
+
+<!-- PRELOADER: Home only. Logo (top) + Orb V1 (below): nodes connect once, orb pulses once. 3.0s max, no loop. Mobile: 1.5s, still frame. -->
+<div class="preloader" id="preloader" hidden aria-hidden="true">
+  <span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt=""></span>
+  <video id="pre-video" muted playsinline preload="auto" poster="orb_v1_still.jpg"></video>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#home" aria-label="I AM STRATA, Home"><span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt="I AM STRATA"></span></a>
+    <nav aria-label="Pages"><ul class="navlinks"><li><a href="#home" data-page="home">Home</a></li><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li></ul></nav>
+    <div class="nav-right">
+      <a class="btn btn-primary" href="#request">Send Request</a>
+      <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden><div class="wrap"><ul><li><a href="#home" data-page="home">Home</a></li><li><a href="#proof" data-page="proof">Proof</a></li><li><a href="#brains" data-page="brains">Brains</a></li><li><a href="#thesis" data-page="thesis">Thesis</a></li><li><a href="#reporting" data-page="reporting">Reporting</a></li><li><a href="#request" data-page="request">Request</a></li></ul></div></div>
+  <div class="status" aria-label="Gate state and proof badge, demo data">
+    <div class="wrap">
+      <ol class="sgate" aria-label="Gate: current state QUERY">
+        <li class="now">QUERY</li><li class="ar">→</li><li>ACCEPTED</li><li class="ar">→</li><li>BUILDING</li><li class="ar">→</li><li>PROOF</li><li class="ar">→</li><li>DONE</li>
+      </ol>
+      <div class="sbadge"><span class="pass">Repro PASS</span><span class="d">•</span><span class="pass">Provenance PASS</span><span class="d">•</span><span>2 Runs</span><span class="d">•</span><span>Wrap ID <span class="id">WRAP-0142</span></span><span class="d">•</span><span>Job ID <span class="id">JOB-0142</span></span></div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="page" id="page-home" data-title="Home" hidden>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="stage">
+      <!-- Hero: Orb V1 (hero_orb_v1_hero). Muted, autoplay, loop, opacity 0.8. Only motion on the Hero. Mobile: still frame. -->
+      <video class="hero-video vid" muted loop playsinline preload="none" poster="orb_v1_still.jpg" data-src="hero_orb_v1_hero.mp4" data-webm="hero_orb_v1_hero.webm" aria-label="STRATA BRAIN — Source of Truth" title="STRATA BRAIN — Source of Truth"></video>
+      <div class="lockup">
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <span class="logo"><span class="s">STRATA</span> <span class="b">BRAIN</span></span>
+        <span class="bolt" aria-hidden="true"></span>
+      </div>
+      <h1 id="hero-title">Agents You Can Prove.</h1>
+    </div>
+    <p class="sub">The Back End That Makes Agents Effective. Not Better UI. Proven Work.</p>
+    <p class="small">We cannot stop agents from hallucinating. We can control them. Controlled, tracked, fixed in Control Room before client catches it — check the node.</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="#proof">See Proof</a>
+      <a class="btn btn-quiet" href="#request">Send Request</a>
+    </div>
+
+    <div class="badge-bar" aria-label="Proof badge">
+      <span><b class="pass">Repro PASS</b></span><span class="dot">•</span>
+      <span><b class="pass">Provenance PASS</b></span><span class="dot">•</span>
+      <span>2 Runs</span><span class="dot">•</span>
+      <span>Wrap ID <span style="color:var(--white)">WRAP-0142</span></span><span class="dot">•</span>
+      <span>Job ID <span style="color:var(--white)">JOB-0142</span></span>
+    </div>
+
+    <p class="principle"><strong>Human holds acceptance. Agent proposes inside Gate. Proof proves it.</strong> No Acceptance, No Execution. Missing evidence = <span class="hold">HOLD</span>.</p>
+  </div>
+</section><section id="home-proof" aria-labelledby="proof-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">What makes us different</p>
+    <h2 id="proof-title">Don't Trust Output. Trust Proof.</h2>
+    <div class="cards4">
+      <article class="card">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 3h10l5 5v17H7z"/><path d="M17 3v5h5"/><path d="M11 17l3 3 5-6"/></svg>
+        <h3>ACCEPTANCE CONTRACT</h3>
+        <p>Only human can say ACCEPTANCE MADE. Agent proposes inside Gate. No Acceptance, No Execution.</p>
+        <span class="foot mono">WRAP-0142</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="6" cy="14" r="3"/><path d="M9 14h10"/><rect x="19" y="9" width="7" height="10" rx="1"/></svg>
+        <h3>ONE QUERY = ONE PRODUCT</h3>
+        <p>One Query, One Acceptance, One Full Run, One Tested Product. No reuse of old proof for new job.</p>
+        <span class="foot mono">WRAP-0142 · JOB-0142</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M3 24c0-4 3-7 6-7"/><rect x="15" y="14" width="10" height="10" rx="1"/><path d="M18 19l2 2 3-4"/></svg>
+        <h3>AGENT HALLUCINATES, JOB DOES NOT</h3>
+        <p>Agent is actor, Job is artifact. Hallucination caught in Control Room, fixed before client catches it. HOLD log stays.</p>
+        <span class="foot mono">JOB-0142 · EVT-0142</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="3.5"/><circle cx="5" cy="6" r="2"/><circle cx="23" cy="6" r="2"/><circle cx="5" cy="22" r="2"/><circle cx="23" cy="22" r="2"/><path d="M6.5 7.5l5 4M21.5 7.5l-5 4M6.5 20.5l5-4M21.5 20.5l-5-4"/></svg>
+        <h3>CHECK THE NODES</h3>
+        <p>Client checks their own Obsidian-like dashboard. No chat / call / email needed. Let's check on the nodes.</p>
+        <span class="foot mono">WRAP-0142</span>
+      </article>
+    </div>
+  </div>
+</section><section id="how" aria-labelledby="how-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">How It Works In 10 Seconds</p>
+    <h2 id="how-title">10 Seconds To Understand. 3 Years To Prove.</h2>
+    <ol class="steps">
+      <li><span class="k">QUERY</span><span class="v">One Query</span></li>
+      <li><span class="k">ACCEPTED</span><span class="v">One Acceptance</span></li>
+      <li><span class="k">BUILDING</span><span class="v">One Full Run</span></li>
+      <li><span class="k">PROOF → DONE</span><span class="v">One Tested Product</span></li>
+    </ol>
+    <p class="three-years">Search Wrap ID → same proof in 3 years.</p>
+  </div>
+</section><section id="who" aria-labelledby="who-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Who It's For / NOT For</p>
+    <h2 id="who-title">Premium Says No Cleanly.</h2>
+    <div class="forgrid">
+      <div class="forcol yes"><h3>For</h3><ul><li>Founders who need ONE job done cleanly, with Proof they can re-run — not 10 tools to babysit.</li><li>Builders who ship and need Gate + Proof so client can check the node, not chase them on chat.</li><li>Teams who switch providers mid-task and need the WORK to survive the switch with Contract + Proof.</li><li>Clients who ask “Did this hallucinate?” and want an answer with HOLD log + Fix + Final PASS, not a promise.</li></ul></div>
+      <div class="forcol no"><h3>NOT For</h3><ul><li>Anyone who wants auto-book, auto-close, fully autonomous without human.</li><li>Anyone who wants zero hallucination claim, $10k/month claim, or deployed agents claim.</li><li>Anyone who wants cheap, fast, unproven output with no Gate, no Log, no Repro.</li></ul></div>
+    </div>
+  </div>
+</section><section class="next"><div class="wrap"><p>Human holds acceptance. Agent proposes inside Gate. Proof proves it.</p><div class="actions" style="margin:0"><a class="btn btn-primary" href="#proof">See Proof</a><a class="btn btn-quiet" href="#request">Send Request</a></div></div></section>
+</div>
+<div class="page" id="page-proof" data-title="Proof" hidden>
+<section class="page-head"><div class="wrap"><p class="eyebrow">Proof</p><h1>Re-Run It. Same Proof. Or It's Not Proof.</h1></div></section><section id="repro" aria-labelledby="repro-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Repro Test + Provenance Test</p>
+    <h2 id="repro-title">Repro + Provenance — Our Extend and Reuse Version</h2>
+    <div class="split">
+      <div class="defs">
+        <div class="def">
+          <h3>Reproducibility</h3>
+          <p>Re-run same Wrap ID → Same proof. Same Brain + Same Tool Version + Same Input = Same output. If Tool Version changes, old Contract = <span class="hold">HOLD</span>, new Contract needed. No silent tool swap.</p>
+        </div>
+        <div class="def">
+          <h3>Provenance</h3>
+          <p>Every job logs Brain + Tool + Version + Systems Touched + Source + What It Did / Did NOT Do. In 3 years, same proof.</p>
+        </div>
+        <div class="def">
+          <h3>Extend and Reuse</h3>
+          <p>Extend = New Query → New Contract → New Run → New Node. Reuse = Re-run Same Wrap ID → Same Proof. No reuse of old proof for new job.</p>
+        </div>
+      </div>
+
+      <div class="panel" aria-label="Repro Test card, demo data">
+        <div class="panel-head"><span>Repro Test</span><span>Demo data</span></div>
+        <dl class="kv">
+          <dt>Wrap ID</dt><dd>WRAP-0142</dd>
+          <dt>Job ID</dt><dd>JOB-0142</dd>
+          <dt>Brain</dt><dd>Specific Job Brain v1.2</dd>
+          <dt>Tool</dt><dd>Landing Builder v1.2</dd>
+          <dt>Run 1</dt><dd class="pass">PASS</dd>
+          <dt>Run 2</dt><dd class="pass">PASS</dd>
+        </dl>
+        <div class="verdict"><span class="pass">Repro PASS</span><span class="grey">•</span><span class="pass">Provenance PASS</span></div>
+        <div class="diff">
+          <div class="grey" style="margin-bottom:12px;letter-spacing:.12em;font-size:.6875rem;text-transform:uppercase">Diff View</div>
+          <ol>
+            <li><i></i><span class="t">Commit 1: First build</span><span></span></li>
+            <li class="h"><i></i><span class="t">Commit 2: Drift</span><span class="tag hold">Gate HOLD</span></li>
+            <li><i></i><span class="t">Commit 3: Fix</span><span></span></li>
+            <li class="ok"><i></i><span class="t">Commit 4: Re-run</span><span class="tag pass">Gate APPROVE</span></li>
+          </ol>
+          <div class="final">→ <span style="color:var(--white)">Final Tested Product</span>. Fixes logged. Principle stays true.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><section id="wall" aria-labelledby="wall-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Proof Wall · Demo data</p>
+    <h2 id="wall-title">HOLD → Fix → APPROVE.</h2>
+    <div class="wall"><article class="wcard"><span class="id">WRAP-0142</span><div class="trail"><span class="hold">HOLD</span><span class="ar">→</span><span class="fx">Fix</span><span class="ar">→</span><span class="pass">APPROVE</span></div><span class="foot">JOB-0142 · Demo data</span></article><article class="wcard"><span class="id">WRAP-0143</span><div class="trail"><span class="hold">HOLD</span><span class="ar">→</span><span class="fx">Fix</span><span class="ar">→</span><span class="pass">APPROVE</span></div><span class="foot">JOB-0143 · Demo data</span></article><article class="wcard"><span class="id">WRAP-0144</span><div class="trail"><span class="hold">HOLD</span><span class="ar">→</span><span class="fx">Fix</span><span class="ar">→</span><span class="pass">APPROVE</span></div><span class="foot">JOB-0144 · Demo data</span></article></div>
+    <p class="wall-note">Fixes Logged. Principle True.</p>
+    <blockquote class="quote">Did this hallucinate? <span class="grey">Yes, here,</span> Gate caught it, Fix is here, Final <span class="pass">PASS</span> is here — check the node.</blockquote>
+  </div>
+</section><section class="next"><div class="wrap"><p>Tools don't think. Brains do.</p><a class="btn btn-primary" href="#brains">See Brains</a></div></section>
+</div>
+<div class="page" id="page-brains" data-title="Brains" hidden>
+<section class="page-head"><div class="wrap"><p class="eyebrow">Brains</p><h1>Tools Don't Think. Brains Do.</h1></div></section><section id="brains-main" aria-label="Brains">
+  <div class="wrap reveal">
+    <div class="pitch"><div>Everyone else says: “We have Tools.”</div><div>We say: “We have Brains that call Tools.”</div></div>
+    <div class="brains"><article class="card"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M5 11h18M5 17h18"/><circle cx="14" cy="14" r="1.5"/></svg><h3>BRAIN 1 — GENERAL QUESTIONS BRAIN</h3><p>Answers general questions. No Tools. No execution. Think only. Brain 1 in Env 1. Example: ‘What is Gate? What is Proof? What is Strata Brain?’</p><span class="foot">Brain 1 · Env 1</span></article><article class="card"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M5 11h18M5 17h18"/><circle cx="14" cy="14" r="1.5"/></svg><h3>BRAIN 2 — DIRECTION BRAIN</h3><p>Presents exactly 3 Directions A/B/C. Pros / Cons / Cost / Time / Proof for each. Restates Acceptance. Brain 2 in Env 1. You pick one, then say ACCEPTANCE MADE.</p><span class="foot">Brain 2 · Env 1</span></article><article class="card"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M5 11h18M5 17h18"/><circle cx="14" cy="14" r="1.5"/></svg><h3>BRAIN 3 — SPECIFIC JOB BRAIN</h3><p>Executes ONE job, ONE contract, ONE run. Calls Specific Tool + Tool Version locked in Acceptance Contract. Logs everything. Brain in Env 2, Control Room. Gate between Brain and Tool.</p><span class="foot">Brain 3 · Env 2</span></article></div>
+    <div class="stack">
+      <div class="layers" aria-label="Human above Gate, Brain calls Tool, Gate between Brain and Tool">
+        <div class="layer"><span>HUMAN</span><small>holds acceptance</small></div><span class="ln"></span>
+        <div class="layer"><span>BRAIN</span><small>calls Tool</small></div><span class="ln"></span>
+        <div class="layer gate"><span>GATE</span><small>between Brain and Tool</small></div><span class="ln"></span>
+        <div class="layer"><span>TOOL</span><small>does NOT call Brain</small></div>
+      </div>
+      <p class="keyline"><strong>Tool is BELOW Brain. Brain calls Tool. Tool does NOT call Brain.</strong> Gate is BETWEEN Brain and Tool. Human is ABOVE Gate.</p>
+    </div>
+  </div>
+</section>
+<section id="brains-example" aria-labelledby="ex-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Brain 2 — Direction Brain</p>
+    <h2 id="ex-title">Example Query</h2>
+    <div class="qbox"><span class="caret" aria-hidden="true"></span><span>Build me a Lead Intake → Gate → Proof dashboard.</span></div>
+    <div class="dirs"><div class="dir"><div class="k">DIRECTION A</div><h4>MINIMAL</h4><dl><dt>Pros</dt><dd>Fastest, cheapest, least risk.</dd><dt>Cons</dt><dd>Fewest features.</dd><dt>Cost</dt><dd>Lowest.</dd><dt>Time</dt><dd>Shortest.</dd><dt>Proof</dt><dd>One run, one Wrap ID, one tested product.</dd></dl></div><div class="dir"><div class="k">DIRECTION B</div><h4>STANDARD</h4><dl><dt>Pros</dt><dd>Balanced, most recommended.</dd><dt>Cons</dt><dd>Medium time.</dd><dt>Cost</dt><dd>Medium.</dd><dt>Time</dt><dd>Medium.</dd><dt>Proof</dt><dd>One run, full Gate + Audit + Repro.</dd></dl></div><div class="dir"><div class="k">DIRECTION C</div><h4>FULL</h4><dl><dt>Pros</dt><dd>Most complete, full Control Room + Reporting.</dd><dt>Cons</dt><dd>Longest, highest cost.</dd><dt>Cost</dt><dd>Highest.</dd><dt>Time</dt><dd>Longest.</dd><dt>Proof</dt><dd>Full logs, full graph, full repro.</dd></dl></div></div>
+    <p class="pickline">Pick one Direction. Then say ACCEPTANCE MADE. <strong>No Acceptance, No Execution.</strong></p>
+  </div>
+</section>
+<section id="brains-compare" aria-labelledby="cmp-title">
+  <div class="wrap reveal">
+    <h2 id="cmp-title">Brains vs RAG + Harness + Agentic</h2>
+    <div class="table-scroll"><table class="cmp"><tbody>
+      <tr><td>RAG</td><td>proves retrieval</td></tr><tr><td>Harness</td><td>proves speed</td></tr><tr><td>Agentic</td><td>proves convenience</td></tr>
+      <tr class="us"><td>Brains</td><td>prove work</td></tr>
+    </tbody></table></div>
+    <p class="ade">RAG proves retrieval. Harness proves speed. Agentic proves convenience. Brains prove work.</p>
+  </div>
+</section><section class="next"><div class="wrap"><p>If one wall falls, building falls.</p><a class="btn btn-primary" href="#thesis">See Thesis</a></div></section>
+</div>
+<div class="page" id="page-thesis" data-title="Thesis" hidden>
+<section class="page-head has-bg thesis-top" style="padding-bottom:112px;border-bottom:1px solid var(--line)"><video class="bg-video vid" muted loop playsinline preload="none" poster="orb_v2_still.jpg" data-src="hero_orb_v2_background.mp4" data-webm="hero_orb_v2_background.webm" aria-hidden="true"></video><div class="wrap">
+  <p class="eyebrow">Thesis</p><h1>If One Wall Falls, Building Falls.</h1>
+  <ol class="walls"><li><span class="n">WALL 1</span><span class="t">Human Holds Acceptance</span></li><li><span class="n">WALL 2</span><span class="t">Agent Hallucinates, Job Does NOT</span></li><li><span class="n">WALL 3</span><span class="t">Think + Build = Control</span></li><li><span class="n">WALL 4</span><span class="t">Premium = First Step</span></li></ol>
+  <div class="hypo">
+    <span class="eyebrow" style="margin:0">Hypothesis</span>
+    <p>If <strong>Human holds Acceptance</strong>, Agent is controlled in <strong>Think + Build</strong>, Hallucination is caught in <strong>Control Room</strong>, and <strong>Premium</strong> makes people stay — then <strong>Proof will make them trust.</strong></p>
+    <p class="eq">Proof = Output + Brain + Gate + Log + Source + Repro + Provenance.</p>
+    <p class="ca">Challenge or Accept — Check the Node.</p>
+  </div>
+</div></section><section id="think-build" aria-labelledby="tb-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Think + Build</p>
+    <h2 id="tb-title">Think Mode + Build Mode = Control</h2>
+    <div class="tb">
+      <div class="mode">
+        <h3>THINK MODE</h3>
+        <span class="env mono">Env 1 · Claude · 2 Brains · No Tools</span>
+        <ul>
+          <li>Think first.</li>
+          <li>Propose. Restate.</li>
+          <li>3 Directions A/B/C.</li>
+          <li>No execution.</li>
+        </ul>
+        <p class="ends">Ends with Acceptance Contract.</p>
+      </div>
+      <div class="arrow" aria-label="Think, then Build"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h38M31 1l7 7-7 7"/></svg></div>
+      <div class="mode">
+        <h3>BUILD MODE</h3>
+        <span class="env mono">Env 2 · Gemini · Control Room · Tools Behind Gate</span>
+        <ul>
+          <li>Build only after Acceptance.</li>
+          <li>Agent WILL hallucinate sometimes — expected.</li>
+          <li>Caught in Control Room, fixed before client catches it.</li>
+        </ul>
+        <p class="ends">Ends with Tested Finished Product + Proof.</p>
+      </div>
+    </div>
+    <div class="equation">
+      <div>Think without Build = Talk, no product.</div>
+      <div>Build without Think = Tool without Brain + Gate = Unproven.</div>
+      <div><strong>Think + Build, in order, behind Gate = Controlled.</strong></div>
+    </div>
+  </div>
+</section><section id="env1" aria-labelledby="env1-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Env 1 — Jarvis-like Window — Preview</p>
+    <h2 id="env1-title">Talk To Jarvis. Decide Like A Founder.</h2>
+
+    <div class="window" role="group" aria-label="Env 1 preview window, demo data">
+      <div class="w-top">
+        <span class="logo"><span class="s">STRATA</span> <span class="b">BRAIN</span></span>
+        <div class="gate" aria-label="Gate state: QUERY">
+          <span class="gate-track"></span><span class="gate-fill" id="gate-fill"></span>
+          <ol>
+            <li class="now" id="g-query">QUERY</li>
+            <li id="g-accepted">ACCEPTED</li>
+            <li>BUILDING</li>
+            <li>PROOF</li>
+            <li>DONE</li>
+          </ol>
+        </div>
+      </div>
+      <div class="w-body">
+        <div class="w-main">
+          <div class="ask">What do you need?</div>
+          <div class="qbox"><span class="caret" aria-hidden="true"></span><span>Build me a Lead Intake → Gate → Proof dashboard.</span></div>
+          <div class="dirs"><div class="dir"><div class="k">DIRECTION A</div><h4>MINIMAL</h4><dl><dt>Pros</dt><dd>Fastest, cheapest, least risk.</dd><dt>Cons</dt><dd>Fewest features.</dd><dt>Cost</dt><dd>Lowest.</dd><dt>Time</dt><dd>Shortest.</dd><dt>Proof</dt><dd>One run, one Wrap ID, one tested product.</dd></dl></div><div class="dir"><div class="k">DIRECTION B</div><h4>STANDARD</h4><dl><dt>Pros</dt><dd>Balanced, most recommended.</dd><dt>Cons</dt><dd>Medium time.</dd><dt>Cost</dt><dd>Medium.</dd><dt>Time</dt><dd>Medium.</dd><dt>Proof</dt><dd>One run, full Gate + Audit + Repro.</dd></dl></div><div class="dir"><div class="k">DIRECTION C</div><h4>FULL</h4><dl><dt>Pros</dt><dd>Most complete, full Control Room + Reporting.</dd><dt>Cons</dt><dd>Longest, highest cost.</dd><dt>Cost</dt><dd>Highest.</dd><dt>Time</dt><dd>Longest.</dd><dt>Proof</dt><dd>Full logs, full graph, full repro.</dd></dl></div></div>
+          <p class="pickline">Pick one Direction. Then say ACCEPTANCE MADE. <strong>No Acceptance, No Execution.</strong></p>
+          <div class="accept">
+            <label class="review" for="review-check"><input type="checkbox" id="review-check"> Review Acceptance Contract</label>
+            <!-- Preview only. No gate logic. The button only plays the lock animation. -->
+            <button class="btn btn-accept" id="accept-btn" type="button" disabled>ACCEPTANCE MADE</button>
+          </div>
+          <p class="locked-msg" id="locked-msg" hidden>This is Preview UI only.</p>
+        </div>
+        <aside class="w-side">
+          <div class="orb" role="img" aria-label="STRATA BRAIN — Source of Truth">
+            <span class="strata" style="top:34%;opacity:.25"></span>
+            <span class="strata" style="top:66%;opacity:.25"></span>
+            <span class="core" style="width:6px;height:6px;margin:-3px 0 0 -3px"></span>
+          </div>
+          <div class="ids">
+            <div><span>Wrap ID</span><span>WRAP-0142</span></div>
+            <div><span>Job ID</span><span>JOB-0142</span></div>
+            <div><span>Event ID</span><span>EVT-0142</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <p class="w-note">This is Preview UI only. Real Env 1 is Claude, 2 Brains, No Tools. Real Env 2 (Control Room) is hidden until Acceptance Contract. Never mix.</p>
+  </div>
+</section><section class="next"><div class="wrap"><p>Don't chat. Don't call. Check the nodes.</p><a class="btn btn-primary" href="#reporting">See Reporting</a></div></section>
+</div>
+<div class="page" id="page-reporting" data-title="Reporting" hidden>
+<section id="reporting-graph" class="has-bg" aria-labelledby="rep-title">
+  <video class="bg-video vid" muted loop playsinline preload="none" poster="orb_v2_still.jpg" data-src="hero_orb_v2_background.mp4" data-webm="hero_orb_v2_background.webm" aria-hidden="true"></video>
+  <div class="wrap reveal">
+    <p class="eyebrow">Reporting</p>
+    <h1 id="rep-title" class="ph1">Don't Chat. Don't Call. Check The Nodes.</h1>
+    <h2>Obsidian-Like Reporting — Your Nodes, Your Proof</h2>
+    <div class="graph-wrap">
+      <svg class="graph pending" id="graph" viewBox="-50 0 660 460" role="img" aria-label="Strata Brain at the center, eight nodes around it: General, Direction, Specific Job, Client, Proof, Call Brief, CRM, Audit. Lines are Jobs."></svg>
+      <div class="views">
+        <div class="view"><h3>I AM STRATA</h3><p>Sees ALL nodes, every Brain, every Job, every client.</p></div>
+        <div class="view"><h3>Client — Own</h3><p>Paying client sees ONLY their nodes, Brains THEY called, Jobs THEY ran, on THEIR Strata Brain shipped to them.</p></div>
+      </div>
+    </div>
+    <div class="callout">
+      <p>If hallucination / drift suspected — No chat / call / email needed. Let's check on the nodes. Click node → full run. Click line → Job log. Search Wrap ID → same proof in 3 years.</p>
+      <p>This is Preview UI. Real dashboard grows from logs. Graph without logs = pretty picture. Graph with logs = proof.</p>
+    </div>
+  </div>
+</section><section id="funnel" aria-labelledby="funnel-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Funnel = Website + Personal CRM</p>
+    <h2 id="funnel-title">Funnel Is Website + CRM. Not A Tool You Buy.</h2>
+    <div class="flow" aria-label="Website, then Funnel, then Personal CRM, then Client Agreement + Payment, then Client System">
+      <span class="step">Website</span><span class="sep"></span>
+      <span class="step">Funnel</span><span class="sep"></span>
+      <span class="step">Personal CRM</span><span class="sep"></span>
+      <span class="step">Client Agreement + Payment</span><span class="sep"></span>
+      <span class="step">Client System</span>
+    </div>
+    <div class="facts">
+      <p><strong>Funnel is extension of website + personal CRM.</strong> Not ClickFunnels. Not HighLevel. FREE first.</p>
+      <p><strong>No agreement + no payment = no build.</strong> 100 → 10 → 3 → 1: 100 visitors → 10 leads → 3 calls → 1 client. Honest target.</p>
+    </div>
+
+    <div class="label-row"><h3>Personal CRM</h3><span class="mono grey">Demo data</span></div>
+    <div class="table-scroll" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Need</th><th>Direction</th><th>Wrap ID</th><th>Job ID</th><th>Gate</th><th>Call Date</th><th>Agreement?</th><th>Paid?</th><th>Next Step</th></tr></thead>
+        <tbody><tr><td>Demo Client</td><td class="m">demo@example.com</td><td>Website</td><td class="grey">—</td><td class="m">WRAP-0142</td><td class="m">JOB-0142</td><td class="m">QUERY</td><td class="grey">—</td><td class="grey">—</td><td class="grey">—</td><td class="grey">—</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="label-row"><h3>Morning Brief</h3><span class="mono grey">Demo data</span></div>
+    <div class="brief">
+      <div><span class="n">1</span><span class="l">Open</span></div>
+      <div><span class="n">1</span><span class="l">Waiting for Gate</span></div>
+      <div><span class="n">0</span><span class="l">Stale</span></div>
+      <div><span class="n">1</span><span class="l">Pending Acceptance Contracts</span></div>
+    </div>
+  </div>
+</section><section id="events" aria-labelledby="live-title">
+  <div class="wrap reveal">
+    <p class="eyebrow">Webinars / Builders Day</p>
+    <h2 id="live-title">Where To Find I AM STRATA — Attend, Learn, Build.</h2>
+    <p class="lede">Come With A Wrap ID. Leave With Proof.</p>
+    <div class="events">
+      <article class="ev">
+        <!-- Says "Registered" until the Dec 3 event ends. After it ends: change to "Attended" (Ron's rule). Do NOT say Attended before. -->
+        <span class="st"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 4v3l2 1.5"/></svg>Registered · Learn-Only</span>
+        <h3>Confluent Streamhouse AI Day</h3>
+        <span class="meta">Registered — Dec 3, 9:30 AM Manila, Zoom, Learn-only</span>
+        <p>Focus: How real-time data + AI agents must be proven, not just demoed.</p>
+        <span class="badge">Registered — Confluent Streamhouse AI Day — Dec 3, 2026</span>
+      </article>
+      <article class="ev up">
+        <span class="st"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 4v3l2 1.5"/></svg>Upcoming · Registered · Attendee</span>
+        <h3>Confluent Streamhouse Builders Day</h3>
+        <span class="meta">Builders Day Dec 10, 5pm Manila/SGT, Virtual, Free, 90 mins — <a class="ext" href="https://confluent.zoom.us/webinar/register/WN_jKfUyKFOSo6lT-l_jbYv5g" target="_blank" rel="noopener noreferrer">Register →<span class="sr"> (external site, opens in a new tab)</span></a></span>
+        <p>Registered — Confluent Streamhouse Builders Day — Dec 10. We will attend, learn, and build.</p>
+        <p><strong>Goal:</strong> Build Lead Intake → Gate → Proof dashboard.</p>
+        <span class="badge">Registered — Confluent Streamhouse Builders Day — Dec 10, 2026 — Virtual</span>
+      </article>
+      <article class="ev hold">
+        <span class="st"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2.5" width="2.5" height="9" rx=".5"/><rect x="8.5" y="2.5" width="2.5" height="9" rx=".5"/></svg>HOLD — No Virtual</span>
+        <h3>Supabase Builder Day Seoul</h3>
+        <span class="meta">Dec 10 · In-Person Only · No Virtual</span>
+        <p>Supabase Builder Day Seoul — HOLD — In-person only, no virtual. We do NOT travel. We focus on Confluent Dec 10 virtual.</p>
+        <span class="badge">HOLD</span>
+      </article>
+    </div>
+
+    <div class="present">
+      <!-- No speaker slot. No speaker claim anywhere. Attendee only. -->
+      <h3>Builders Day — We will attend, learn, and build.</h3>
+      <ul>
+        <li><span>Goal</span><span>Build Lead Intake → Gate → Proof dashboard.</span></li>
+        <li><span>We will ask</span><span>If your agent hallucinates in your pipeline, where is your Gate? Where is your Fix Start / Fix Stop log? Who catches it before client catches it?</span></li>
+      </ul>
+    </div>
+
+    <div class="other">
+      <span class="k">Other · Submitted</span>
+      <p><strong>Darwinbox Webinar — Solo Founder Version Submitted:</strong> Solo founder needs agents that prove work, not just do work. Gate + Proof for one person, not enterprise team.</p>
+    </div>
+  </div>
+</section><section class="next"><div class="wrap"><p>Your request creates Query + Wrap ID + Job ID. Ron holds Gate.</p><a class="btn btn-primary" href="#request">Send Request</a></div></section>
+</div>
+<div class="page" id="page-request" data-title="Request" hidden>
+<section id="sec-request" aria-labelledby="req-title">
+  <div class="wrap reveal">
+    
+    <div class="form-wrap">
+      <div>
+        <h1 id="req-title" class="ph1">Send Request. Ron Holds Gate.</h1>
+        <p class="lede">Request received → Ron will reply. Your request creates Query + Wrap ID + Job ID. Ron holds Gate.</p>
+        <p class="privacy" style="margin-top:24px">No spam. No selling your data. No secrets in public.</p>
+      </div>
+      <div>
+        <!--
+          TODO Env 2: Connect form → Personal CRM → Create Wrap ID + Job ID.
+          Do NOT auto-book. Do NOT auto-close. Agent qualifies + books + proves. Ron closes.
+          Form UI only for now. Nothing is sent anywhere. No backend, no fetch, no action URL.
+        -->
+        <form id="req-form" novalidate>
+          <div class="two">
+            <div class="f"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Demo Client" required></div>
+            <div class="f"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="demo@example.com" required></div>
+          </div>
+          <div class="f"><label for="f-need">What do you need?</label>
+            <select id="f-need" name="need" required>
+              <option>Website</option><option>Funnel</option><option>CRM</option><option>Strata Brain System</option><option>Other</option>
+            </select></div>
+          <div class="f"><label for="f-msg">Message</label><textarea id="f-msg" name="message"></textarea></div>
+          <div><button class="btn btn-primary" type="submit">Send Request</button></div>
+        </form>
+        <div class="done" id="req-done" hidden role="status">
+          <span class="big">Request received. Ron will reply.</span>
+          <p class="grey">Your request creates Query + Wrap ID + Job ID. Ron holds Gate.</p>
+          <div class="ids"><span class="chip">WRAP-0142</span><span class="chip">JOB-0142</span><span class="chip">QUERY</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><section id="position" aria-labelledby="pos-title">
+  <div class="wrap reveal">
+    <h2 id="pos-title">We May Not Be First. We Will Execute First Cleanly.</h2>
+    <div class="claims">
+      <p>Others built agents to be fast. <strong>We built agents to be provable.</strong></p>
+      <p>Others built harnesses for developers. <strong>We built Strata Brain for clients to check nodes themselves.</strong></p>
+      <p>Others say zero hallucination. <strong>We say hallucination controlled, tracked, fixed in Control Room before client catches it — check the node.</strong></p>
+    </div>
+    <div class="table-scroll">
+      <table class="cmp">
+        <tbody>
+          <tr><td>RAG</td><td>proves retrieval</td></tr>
+          <tr><td>Harness</td><td>proves developer speed</td></tr>
+          <tr><td>Hermes / Jarvis</td><td>proves convenience</td></tr>
+          <tr><td>ADE</td><td>proves engineer loop</td></tr>
+          <tr class="us"><td>STRATA <span class="b">BRAIN</span></td><td>proves client proof</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ade">ADE is closest cousin. ADE = engineer loop. Strata = client proof loop. ADE could use Strata as Gate + Proof layer.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#home" aria-label="I AM STRATA, Home"><span class="brandlogo"><img src="i_am_strata_final_transparent.png" alt="I AM STRATA"></span></a>
+    <p class="tag"><span style="color:var(--white)">Agents You Can Prove</span> — Human holds acceptance. Agent proposes inside Gate. Proof proves it.</p>
+    <div class="links"><a href="https://iamstrata.com" target="_blank" rel="noopener">iamstrata.com</a><span>Founder Ron Sumay, I Am Strata</span></div>
+    <p class="legal">© 2026 I Am Strata. All proofs logged. Challenge or Accept.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mobile=window.matchMedia&&window.matchMedia('(max-width: 640px)').matches;
+  var still=reduce||mobile;
+
+  /* Videos: desktop plays them; mobile and reduced motion keep the still frame (static). */
+  function loadVid(v){
+    if(still||v.dataset.loaded)return; v.dataset.loaded='1';
+    var a=document.createElement('source');a.src=v.dataset.src;a.type='video/mp4';
+    var b=document.createElement('source');b.src=v.dataset.webm;b.type='video/webm';
+    v.appendChild(a);v.appendChild(b);v.load();var p=v.play();if(p&&p.catch)p.catch(function(){});
+  }
+
+  /* Graph: center + 8 nodes. Lines = Jobs. Draws once (0.8s), then holds. */
+  var svg=document.getElementById('graph'),NS='http://www.w3.org/2000/svg';
+  var cx=280,cy=230,rx=200,ry=170;
+  var names=['General','Direction','Specific Job','Client','Proof','Call Brief','CRM','Audit'];
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  var edges=el('g',{}),nodes=el('g',{});
+  names.forEach(function(n,i){
+    var a=-Math.PI/2+i*Math.PI/4,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);
+    var dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy);
+    edges.appendChild(el('line',{class:'edge',x1:(cx+dx/d*58).toFixed(1),y1:(cy+dy/d*58).toFixed(1),x2:(x-dx/d*12).toFixed(1),y2:(y-dy/d*12).toFixed(1)}));
+    var g=el('g',{class:'node',tabindex:'0'});
+    g.appendChild(el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:12}));
+    g.appendChild(el('circle',{class:'pulse',cx:x.toFixed(1),cy:y.toFixed(1),r:3}));
+    var c=Math.cos(a),s=Math.sin(a);
+    var tx=x+(Math.abs(c)<0.2?0:(c>0?20:-20)),ty=y+(Math.abs(c)<0.2?(s<0?-22:32):5);
+    var t=el('text',{x:tx.toFixed(1),y:ty.toFixed(1),'text-anchor':Math.abs(c)<0.2?'middle':(c>0?'start':'end')});t.textContent=n;g.appendChild(t);
+    nodes.appendChild(g);
+  });
+  svg.appendChild(edges);svg.appendChild(nodes);
+  var center=el('g',{});
+  center.appendChild(el('circle',{class:'center-ring',cx:cx,cy:cy,r:56}));
+  var t1=el('text',{x:cx,y:cy-2,'text-anchor':'middle','font-family':'Sora, Inter, sans-serif','font-weight':'700','font-size':'15','letter-spacing':'2',fill:'#FFFFFF'});t1.textContent='STRATA';
+  var t2=el('text',{x:cx,y:cy+18,'text-anchor':'middle','font-family':'Sora, Inter, sans-serif','font-weight':'700','font-size':'15','letter-spacing':'2',fill:'#00E5FF'});t2.textContent='BRAIN';
+  center.appendChild(t1);center.appendChild(t2);svg.appendChild(center);
+  if(still)svg.classList.remove('pending');
+
+  /* Env 1 window Gate bar: static, current state QUERY */
+  function placeGate(){var fill=document.getElementById('gate-fill'),q=document.getElementById('g-query');if(!fill||!q.offsetParent)return;
+    var tr=fill.parentNode.getBoundingClientRect(),r=q.getBoundingClientRect();fill.style.width=(r.left-tr.left+r.width/2)+'px';q.classList.add('locked');}
+
+  /* Scroll reveal: 0.4s rise 12px, once */
+  var io=('IntersectionObserver' in window&&!still)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('pending');if(e.target.querySelector('#graph'))setTimeout(function(){svg.classList.remove('pending');},100);io.unobserve(e.target);}});},{threshold:0.12}):null;
+  function arm(page){
+    [].slice.call(page.querySelectorAll('.reveal')).forEach(function(r){
+      if(!io){r.classList.remove('pending');return;}
+      if(r.getBoundingClientRect().top>window.innerHeight){r.classList.add('pending');io.observe(r);} else {r.classList.remove('pending');if(r.querySelector('#graph'))setTimeout(function(){svg.classList.remove('pending');},100);}
+    });
+  }
+
+  /* Pages: Home | Proof | Brains | Thesis | Reporting | Request */
+  var order=['home','proof','brains','thesis','reporting','request'];
+  var menu=document.getElementById('mobile-menu'),mbtn=document.getElementById('menu-btn');
+  function show(){
+    var k=(location.hash||'#home').slice(1); if(order.indexOf(k)<0)k='home';
+    order.forEach(function(p){document.getElementById('page-'+p).hidden=(p!==k);});
+    [].slice.call(document.querySelectorAll('[data-page]')).forEach(function(a){if(a.dataset.page===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    menu.hidden=true;mbtn.setAttribute('aria-expanded','false');
+    var page=document.getElementById('page-'+k);
+    document.title=(k==='home'?'I AM STRATA':page.dataset.title+' · I AM STRATA');
+    window.scrollTo(0,0);
+    [].slice.call(page.querySelectorAll('video.vid')).forEach(loadVid);
+    if(k==='thesis')setTimeout(placeGate,0);
+    arm(page);
+  }
+  mbtn.addEventListener('click',function(){var o=menu.hidden;menu.hidden=!o;mbtn.setAttribute('aria-expanded',String(o));});
+  window.addEventListener('hashchange',show);
+
+  /* Preloader: Home only, 3.0s max (mobile 1.5s), then reveal Hero (0.6s fade + rise 12px). */
+  var first=(location.hash||'#home').slice(1);
+  var pre=document.getElementById('preloader');
+  if(first==='home'||order.indexOf(first)<0){
+    document.body.classList.add('pre');pre.hidden=false;
+    var pv=document.getElementById('pre-video'),total=mobile?1500:3000;
+    if(!still){var s1=document.createElement('source');s1.src='hero_orb_v1_hero.mp4';s1.type='video/mp4';var s2=document.createElement('source');s2.src='hero_orb_v1_hero.webm';s2.type='video/webm';pv.appendChild(s1);pv.appendChild(s2);
+      pv.addEventListener('loadedmetadata',function(){if(pv.duration)pv.playbackRate=Math.min(4,pv.duration/2.6);});var pp=pv.play();if(pp&&pp.catch)pp.catch(function(){});}
+    setTimeout(function(){pre.classList.add('out');document.body.classList.remove('pre');try{pv.pause();}catch(e){}},total-300);
+    setTimeout(function(){pre.hidden=true;},total);
+  }
+  show();
+
+  /* Env 1 preview: review unlocks the one button; the button only locks visually. No gate logic. */
+  var chk=document.getElementById('review-check'),btn=document.getElementById('accept-btn'),msg=document.getElementById('locked-msg');
+  chk.addEventListener('change',function(){if(btn.classList.contains('locked'))return;btn.disabled=!chk.checked;btn.classList.toggle('btn-primary',chk.checked);});
+  btn.addEventListener('click',function(){btn.classList.remove('btn-primary');btn.classList.add('locked');btn.disabled=true;chk.disabled=true;msg.hidden=false;});
+
+  /* Webform: UI only. Nothing leaves the page. TODO Env 2 (see comment above the form). */
+  var form=document.getElementById('req-form'),done=document.getElementById('req-done');
+  form.addEventListener('submit',function(e){e.preventDefault();if(!form.checkValidity()){form.reportValidity();return;}form.hidden=true;done.hidden=false;});
+})();
+</script>
+
+<!--
+================================================================================
+STRATA BRAIN — BRANDING KIT — FINALIZED — LOCKED — DO NOT CHANGE
+================================================================================
+Brand:     STRATA BRAIN
+Tagline:   Agents You Can Prove
+Subline:   The Back End That Makes Agents Effective. Not Better UI. Proven Work.
+Founder:   Ron Sumay, Founder, I Am Strata — iamstrata.com
+
+COLORS (exact)
+  Background   #050608  everywhere, same dark, no gradients
+  STRATA       #FFFFFF  always white
+  BRAIN        #00E5FF  always cyan. Never white, never blue, never random
+  Accent text  #9CA3AF  grey, subtext
+  PASS green   #10B981  Repro PASS / Provenance PASS
+  HOLD amber   #F59E0B  HOLD
+  Red          #EF4444  only Drift / HOLD alert, sparingly
+  (Hairlines are #9CA3AF at low opacity; no new hues.)
+
+FONTS
+  Title  Sora (fallback Inter)            titles only
+  Body   Inter                            body only
+  Mono   JetBrains Mono (fallback IBM Plex Mono)   ONLY Wrap ID / Job ID / Event ID / logs / diffs
+
+LOGO (Ron, Dec 2): i_am_strata_final_transparent.png (fallback: i_am_strata_final_on_dark.png) — I AM STRATA, white STRATA, blue node dot after STRATA.
+  Header top-left on all 6 pages (sticky), Footer on all 6 pages, Preloader (Home only).
+  Do NOT regenerate, change, add BRAIN, add i, or put the dot on a letter.
+  Product name in the Hero stays STRATA (white) + BRAIN (cyan).
+  Favicon: dark square #050608 with cyan "S".
+
+BUTTON RULES
+  One primary button per section: "See Proof" / "Send Request".
+  Primary = cyan outline, quiet confidence. Secondary = quiet grey outline.
+  Solid cyan fill appears only when ACCEPTANCE MADE locks.
+  Nav has ONE button: "Send Request" (cyan outline, not loud).
+  Env 1 window has ONE button: ACCEPTANCE MADE (disabled until review).
+
+PROOF BADGE RULES
+  "Repro PASS • Provenance PASS • 2 Runs • Wrap ID WRAP-0142 • Job ID JOB-0142"
+  Always visible under hero buttons. Fades in once, stays, no bounce.
+  PASS in green #10B981. IDs in mono.
+
+MOTION
+  Hero: orb video only (muted, autoplay, loop, opacity 0.6). No other Hero motion.
+  Preloader: 3.0s, then reveal Hero.
+  Orb (Env 1 window): slow breathing cyan glow, 4s cycle, not spinning, not flashing.
+  Lock: corners close in and lock, one time. Gate bar fills slow, locks on state.
+  Cards: hover lift 2px + subtle cyan border. Graph: slow pulse, lines draw in.
+  Scroll: one section at a time. Reduced-motion users get no motion.
+
+3-SECOND TEST
+  Stranger sees it 3 seconds, sound OFF, no explanation:
+  "This is real, I want to see proof"? YES = ship. NO = fix.
+
+WHAT NOT TO DO
+  No gradients. No orb copy. No secrets. No 5 buttons. No BRAIN white.
+  No popups. No clutter. No spinning. No flashing.
+  No real email, real URL, API key, OTP, banking, client name, employer name in demo data.
+  Demo data only: WRAP-0142, JOB-0142, EVT-0142, "Demo Client", "demo@example.com".
+================================================================================
+-->
+
+
+</body>
+</html>
