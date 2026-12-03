@@ -290,7 +290,7 @@
         throw new GateError('EXPIRED', 'Trial access has expired.');
       }
       // 1 concurrent session: the newer sign-in ends the older one.
-      // [TODO — Ask Ron] or refuse the second sign-in instead?
+      // Ron confirmed Dec 3: the older device is logged out, the new one works.
       for (const [t, s] of Object.entries(state.sessions)) if (s.userId === id) endSession(t, 'Ended: same account signed in elsewhere (1 login).');
       const token = randomId(24);
       state.sessions[token] = { userId: id, lastSeen: now() };
@@ -454,13 +454,16 @@
       const o = p.override;
       return !!(o && o.key && now() <= Date.parse(o.key.expiresAt));
     }
-    // Which HOLDs the Triple-Lock may lift. Red shelf ("always held every
-    // time") and missing provenance (no evidence = no proof) are never lifted.
+    // Which HOLDs the Triple-Lock may lift. The Red shelf ("always held every
+    // time") is never lifted. Missing evidence is filled by the Triple-Lock's
+    // own logged record (Ron, Dec 3: the written requests are the content change).
     const LIFTABLE = ['NOT_IN_LIBRARY', 'WRONG_AGE', 'NO_AGE'];
 
     function requiredAcceptors(p, chk) {
-      if (chk.entry && chk.entry.shelf === SHELF.GREEN && !overrideActive(p)) return ['teacher'];
-      return ['teacher', 'parent']; // Yellow shelf, or anything unlocked by Triple-Lock
+      // Ron, Dec 3: after a Triple-Lock, only the I Am Strata ACCEPTANCE MADE counts.
+      if (p.override && p.override.key) return ['admin'];
+      if (chk.entry && chk.entry.shelf === SHELF.GREEN) return ['teacher'];
+      return ['teacher', 'parent']; // Yellow shelf: Teacher + Parent each time
     }
 
     function gateFor(p) {
@@ -496,6 +499,7 @@
         createdAt: p.createdAt,
         held: p.held,
         acceptances: p.acceptances,
+        draftSource: p.draftSource || null,
         override: p.override ? { ...p.override, active: overrideActive(p) } : null,
         built: p.built,
         buildable: !!p.artifactSpec,
@@ -658,12 +662,33 @@
         throw new GateError('TRIPLE_LOCK', `Triple-Lock incomplete — missing ${missing.join(', ')}.`);
       }
       if (p.override.key) throw new GateError('ALREADY', 'Final key already given.');
+      if (p.held) throw new GateError('HOLD', 'Release the human HOLD first.');
       // Time-boxed: the teacher's written duration, never past trial end.
       const until = Math.min(now() + reqs.teacher.durationHours * 3600000, Date.parse(state.trial.expiresAt));
-      p.override.key = { by: a.name, at: iso(), expiresAt: new Date(until).toISOString() };
-      p.acceptances = {};
+      const seq = state.audit.length + 1;
+      p.override.key = { by: a.name, at: iso(), expiresAt: new Date(until).toISOString(), auditSeq: seq };
+      // The written content change becomes the answer when the Library had none,
+      // and its logged record is the evidence (topic / partition / offset / timestamp).
+      if (missingProvenance(p.provenance).length) p.provenance = { topic: 'triple-lock', partition: 0, offset: seq, timestamp: iso() };
+      if (!p.draft) {
+        p.draft = reqs.teacher.text;
+        p.draftSource = 'Content change — Teacher written request, approved by I Am Strata';
+        p.title = 'Content change: ' + p.query.slice(0, 60);
+      }
+      p.acceptances = { admin: { by: a.id, byName: a.name, at: iso() } };
       const g = gateFor(p);
-      log({ what: 'GATE_UNLOCK', who: a.name, role: 'admin', env: 'GATE', proposalId, provenance: p.provenance, gate: g.gate, expiry: p.override.key.expiresAt, detail: `Triple-Lock complete (Teacher + Parent + School written) + I Am Strata time-boxed key until ${localStamp(p.override.key.expiresAt)}. ${g.gate === GATE.HOLD ? 'Still HOLD: ' + g.reasons.map((r) => r.text).join(' ') : 'Library HOLD lifted; Teacher + Parent ACCEPTANCE MADE still required.'}` });
+      log({
+        what: 'ACCEPTANCE MADE',
+        who: a.name,
+        role: 'admin',
+        env: 'GATE',
+        proposalId,
+        provenance: p.provenance,
+        gate: g.gate,
+        expiry: p.override.key.expiresAt,
+        detail: `Triple-Lock complete (Teacher scope + duration, Parent age approval, School branch sign-off, all written) + I Am Strata ACCEPTANCE MADE, time-boxed until ${localStamp(p.override.key.expiresAt)}.`,
+      });
+      if (g.gate === GATE.ACCEPTED) log({ what: 'GATE_UNLOCK', who: a.name, role: 'admin', env: 'GATE', proposalId, provenance: p.provenance, gate: g.gate, expiry: p.override.key.expiresAt, detail: 'Unlock by Triple-Lock + I Am Strata ACCEPTANCE MADE.' });
       commit();
       return view(p, a);
     }
@@ -703,7 +728,7 @@
         mockDataOnly: true,
         builtBy: u.name,
         at: iso(),
-        unlockedBy: p.override && p.override.key ? 'TRIPLE-LOCK + ACCEPTANCE MADE' : 'ACCEPTANCE MADE',
+        unlockedBy: p.override && p.override.key ? 'TRIPLE-LOCK + I Am Strata ACCEPTANCE MADE' : 'ACCEPTANCE MADE',
       };
       state.artifacts[id] = art;
       p.built = { artifactId: id, at: art.at, by: u.name };
@@ -738,7 +763,7 @@
     }
     function library(token) {
       auth(token);
-      return LIB.map((e) => ({ id: e.id, title: e.title, shelf: e.shelf, ageMin: e.ageMin, ageMax: e.ageMax, record: e.record, keywords: e.keywords }));
+      return LIB.map((e) => ({ id: e.id, title: e.title, shelf: e.shelf, sources: e.sources || [], ageMin: e.ageMin, ageMax: e.ageMax, record: e.record, keywords: e.keywords }));
     }
     function me(token) {
       const u = auth(token, { allowMustChange: true });

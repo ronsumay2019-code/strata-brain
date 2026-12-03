@@ -368,13 +368,14 @@
     let h = '';
     if (p.gate === 'HOLD') h += `<ul class="reasons">${p.reasons.map((r) => `<li>${esc(r.text)}</li>`).join('')}</ul>`;
     if (p.draftHiddenForStudent) h += `<div class="draft"><div class="k">Output</div><div class="waiting">${p.gate === 'HOLD' ? 'Held. Nothing is shown.' : 'Your answer appears after ACCEPTANCE MADE.'}</div></div>`;
-    else if (p.draft) h += `<div class="draft"><div class="k">${p.gate === 'ACCEPTANCE MADE' || p.gate === 'BUILT' ? 'Output — what the student sees' : 'Draft (not shown to the student yet)'}</div>${esc(p.draft)}</div>`;
+    else if (p.draft) h += `<div class="draft"><div class="k">${p.gate === 'ACCEPTANCE MADE' || p.gate === 'BUILT' ? 'Output — what the student sees' : 'Draft (not shown to the student yet)'}${p.draftSource ? ' · ' + esc(p.draftSource) : ''}</div>${esc(p.draft)}</div>`;
     else if (p.shelf === 'RED') h += `<div class="draft"><div class="k">Red shelf</div><div class="waiting">Never answered. Always held.</div></div>`;
-    if (p.gate !== 'HOLD' && p.need.length) h += `<div class="acc-need">${p.need.map((r) => `<span class="${p.have.includes(r) ? 'done' : ''}">${p.have.includes(r) ? '✓ ' : ''}${ROLE[r]} acceptance</span>`).join('')}</div>`;
+    if (p.gate !== 'HOLD' && p.need.length) h += `<div class="acc-need">${p.need.map((r) => `<span class="${p.have.includes(r) ? 'done' : ''}">${p.have.includes(r) ? '✓ ' : ''}${ROLE[r]} ACCEPTANCE MADE</span>`).join('')}</div>`;
+    if (p.override && p.override.key) h += tripleLock(p, u);
     h += `<div class="repro mono">repro ${esc(p.reproHash.slice(0, 16))}…</div>`;
     // Show the Triple-Lock only where it can lift something (Library / age HOLD).
     const liftable = p.gate === 'HOLD' && p.shelf !== 'RED' && p.reasons.some((r) => ['NOT_IN_LIBRARY', 'WRONG_AGE', 'NO_AGE'].includes(r.code));
-    if (liftable || (p.override && !p.built)) h += tripleLock(p, u);
+    if (liftable || (p.override && !p.override.key && !p.built)) h += tripleLock(p, u);
     return h;
   }
   function tripleLock(p, u) {
@@ -382,18 +383,18 @@
     const locks = Core.TRIPLE_LOCK.map((l) => {
       const r = o.requests[l.role];
       return `<div class="lock ${r ? 'done' : ''}"><div class="t">${esc(l.label)}</div><div class="s">${r ? '✓ ' + esc(r.byName) + (r.durationHours ? ' · ' + esc(r.durationHours) + 'h' : '') : esc(l.asks)}</div></div>`;
-    }).join('') + `<div class="lock key ${o.key ? 'done' : ''}"><div class="t">+ I Am Strata Key</div><div class="s">${o.key ? '✓ until ' + esc(stamp(o.key.expiresAt)) + (p.override.active ? '' : ' (expired)') : 'Final time-boxed approval'}</div></div>`;
+    }).join('') + `<div class="lock key ${o.key ? 'done' : ''}"><div class="t">+ I Am Strata Key</div><div class="s">${o.key ? '✓ ACCEPTANCE MADE · until ' + esc(stamp(o.key.expiresAt)) + (p.override.active ? '' : ' (expired)') : 'ACCEPTANCE MADE, time-boxed'}</div></div>`;
     let form = '';
     if (!o.key && ['teacher', 'parent', 'school'].includes(u.role) && !o.requests[u.role]) {
       const l = Core.TRIPLE_LOCK.find((x) => x.role === u.role);
-      form = `<form id="f-lock" class="form" style="margin-top:10px"><label>${esc(l.label)}: ${esc(l.asks)}<textarea id="lk-text" rows="2" required placeholder="Write it in your own words…"></textarea></label>
+      form = `<form id="f-lock" class="form" style="margin-top:10px"><label>${esc(l.label)}: ${esc(l.asks)}<textarea id="lk-text" rows="2" required placeholder="${u.role === 'teacher' ? 'Write the content change and its scope…' : 'Write it in your own words…'}"></textarea></label>
         ${u.role === 'teacher' ? '<label>Duration (hours)<input id="lk-h" type="number" min="1" max="168" value="2" required></label>' : ''}
         <button class="btn gold sm" type="submit">File written request</button></form>`;
     }
-    if (!o.key && u.role === 'admin') form = `<div class="row" style="margin-top:10px"><button class="btn cyan sm" id="b-key">Give I Am Strata key</button><span class="small">Works only after all 3 written requests.</span></div>`;
+    if (!o.key && u.role === 'admin') form = `<div class="row" style="margin-top:10px"><button class="btn gold sm" id="b-key">ACCEPTANCE MADE — I Am Strata key</button><span class="small">Only if the reason is valid. Works only after all 3 written requests.</span></div>`;
     return `<div class="tlock"><div class="row" style="justify-content:space-between"><div class="eyebrow gold" style="margin:0">Triple-Lock override</div><span class="warn">No single click, admin, or prompt overrides the Gate.</span></div>
       <div class="tlock-grid">${locks}</div>${form}
-      <div class="small" style="margin-top:8px">Lifts a Library or age HOLD only. Missing evidence and the Red shelf stay held. Teacher + Parent ACCEPTANCE MADE still needed.</div></div>`;
+      <div class="small" style="margin-top:8px">The written requests are the content change. The I Am Strata key is the only ACCEPTANCE MADE needed after them. The Red shelf is never unlocked.</div></div>`;
   }
   function bindTripleLock(p) {
     const f = $('#f-lock');
@@ -403,7 +404,7 @@
       if (await run(() => api('overrideRequest', args), 'Written request filed and logged.')) refresh();
     };
     const k = $('#b-key');
-    if (k) k.onclick = async () => { if (await run(() => api('overrideKey', { proposalId: p.id }), 'I Am Strata key logged.')) refresh(); };
+    if (k) k.onclick = async () => { if (await run(() => api('overrideKey', { proposalId: p.id }), 'I Am Strata ACCEPTANCE MADE logged.')) refresh(); };
   }
 
   // ------------------------------------------------------------ ENV-02 BUILD
@@ -445,10 +446,10 @@
   // ------------------------------------------------------------ LIBRARY
   function viewLibrary(v) {
     const shelves = [['GREEN', 'Teacher Approved', 'Single teacher acceptance unlocks.'], ['YELLOW', 'Teacher + Parent Each Time', 'Sensitive topics require both.'], ['RED', 'Never Answered', 'Always held every time.']];
-    v.innerHTML = `<div class="page-head"><div><h1>Guided Library — read-only</h1><p class="lede">Library sets truth. In Library + age-fit → PASS. Not in Library or wrong age → HOLD.</p></div><span class="stamp">SAMPLE · MOCK</span></div>
+    v.innerHTML = `<div class="page-head"><div><h1>Guided Library — read-only</h1><p class="lede">Teacher content library + Parent content library. Library sets truth. In Library + age-fit → PASS. Not in Library or wrong age → HOLD.</p></div><span class="stamp">SAMPLE · MOCK</span></div>
       <div class="banner amber">This is a small sample Library so the trial can run. The real shelves come from ITSTEP teachers and parents. [TODO — Ask Ron]</div>
       <div class="cards">${shelves.map(([k, t, d]) => `<div class="glass pad shelf ${k}"><span class="tag ${k}">${k} SHELF</span><h3 style="margin-top:8px">${t}</h3><p class="small">${d}</p>
-        ${S.library.filter((e) => e.shelf === k).map((e) => `<div class="entry"><b>${esc(e.title)}</b> <span class="small">ages ${e.ageMin}-${e.ageMax}</span><div class="small">matches: ${esc(e.keywords.join(', '))}</div><div class="chips" style="padding-top:6px">${chips(e.record)}</div></div>`).join('')}</div>`).join('')}</div>`;
+        ${S.library.filter((e) => e.shelf === k).map((e) => `<div class="entry"><b>${esc(e.title)}</b> <span class="small">ages ${e.ageMin}-${e.ageMax}</span><div class="small">${esc(e.sources.join(' + '))}</div><div class="small">matches: ${esc(e.keywords.join(', '))}</div><div class="chips" style="padding-top:6px">${chips(e.record)}</div></div>`).join('')}</div>`).join('')}</div>`;
   }
 
   // ------------------------------------------------------------ TEST CASES

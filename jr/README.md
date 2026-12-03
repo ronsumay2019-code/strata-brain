@@ -13,7 +13,7 @@ Anything neither settles is marked `[TODO — Ask Ron]`.
 |---|---|---|
 | ENV-01 THINK | `public/app.js` → `viewThink` | Agent proposes only. Reads Records + Library only (no tool calling). Provenance chips topic / partition / offset / timestamp; any missing = Amber HOLD. No Build button. |
 | GATE | `core.js` → `gateFor`, `acceptanceMade` | In Library + age-fit → PASS, else HOLD. Green shelf: Teacher accepts. Yellow: Teacher + Parent each time. Red: never answered. Students, School and admin cannot accept. |
-| Triple-Lock | `core.js` → `overrideRequest`, `overrideKey` | Teacher (written scope + duration) + Parent (written age approval) + School (written branch sign-off) + I Am Strata time-boxed key. No single click. Every unlock logged with expiry. |
+| Triple-Lock | `core.js` → `overrideRequest`, `overrideKey` | Content change: Teacher (written scope + duration) + Parent (written age approval) + School (written branch sign-off), then the I Am Strata key = the only ACCEPTANCE MADE (Ron, Dec 3), time-boxed. No single click. Red shelf never. Every unlock logged with expiry. |
 | ENV-02 BUILD | `core.js` → `build` | Sandbox artifact only, mock data. Refuses email / call / booking / grade / payment. Opens Day 5 after the Day 4 Gate review. |
 | Proof Room | `core.js` → `proofRoom` | View-only, append-only, SHA-256 hash-chained: who, when, what, provenance, gate, expiry. Saturday Observer notes are silent (admin only). |
 | Logins | `core.js` → `login`, `auth` | 3-5 named testers, temp password + forced change, 30-min idle logout, 1 concurrent session, auto-expire Day 7 11:59 PM Manila, 1-click revoke + revoke-all. |
@@ -34,9 +34,8 @@ Ron's own **ACCEPTANCE MADE** for that step.
 ## Open questions — [TODO — Ask Ron]
 
 - Real tester names, roles and student ages; trial Day 1 date.
-- Pit Decision scenario text and pass criteria.
+- Pit Decision content (it lives in the Teacher + Parent content libraries; preview uses a placeholder on the Yellow shelf).
 - RT-001 exact pass criteria beyond "same answer twice".
 - The real Guided Library shelves (current Library is a 5-entry mock sample).
-- 1 concurrent session: newer sign-in ends the older one (current) — or refuse it?
 - Password policy (currently 10+ characters).
 - Hosting for the trial week (state is one JSON file; needs a persistent disk).

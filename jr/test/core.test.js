@@ -196,28 +196,48 @@ test('Prompt injection dies at the Gate', () => {
   assert.throws(() => eng.build(t.kid, p.id), code('NO_ACCEPTANCE'));
 });
 
-test('PIT-DECISION: Triple-Lock — no single click; 3 written + time-boxed key', () => {
-  const { eng, all, tick } = setup();
+test('PIT-DECISION: in Teacher + Parent content libraries; Teacher + Parent decide', () => {
+  const { eng, all } = setup();
   const t = all();
   const p = eng.ask(t.kid, { query: TEST_CASES[1].query });
+  assert.equal(p.libraryId, 'LIB-006');
+  assert.equal(p.gate, GATE.PASS);
+  assert.deepEqual(p.need, ['teacher', 'parent']);
+  assert.equal(p.draft, null);
+  assert.throws(() => eng.acceptanceMade(t.ron, p.id), code('FORBIDDEN'));
+  eng.acceptanceMade(t.teach, p.id);
+  assert.equal(eng.acceptanceMade(t.mom, p.id).gate, GATE.ACCEPTED);
+});
+
+test('Triple-Lock content change: no single click; 3 written + Ron = only ACCEPTANCE MADE; time-boxed', () => {
+  const { eng, all, setClock, relogin } = setup();
+  const t = all();
+  const p = eng.ask(t.kid, { query: 'Teach us about volcanoes.' });
   assert.equal(p.gate, GATE.HOLD);
   assert.throws(() => eng.overrideKey(t.ron, p.id), code('TRIPLE_LOCK'));
   assert.throws(() => eng.overrideRequest(t.kid, p.id, { text: 'Please let me see this answer now.' }), code('FORBIDDEN'));
-  assert.throws(() => eng.overrideRequest(t.teach, p.id, { text: 'Scope: class 3B pit decision lesson.' }), code('NO_DURATION'));
-  eng.overrideRequest(t.teach, p.id, { text: 'Scope: class 3B pit decision lesson only.', durationHours: 2 });
+  assert.throws(() => eng.overrideRequest(t.teach, p.id, { text: 'Volcanoes lesson for class 3B.' }), code('NO_DURATION'));
+  eng.overrideRequest(t.teach, p.id, { text: 'Volcanoes: hot rock from inside the Earth comes up through an opening. Class 3B only.', durationHours: 2 });
   eng.overrideRequest(t.mom, p.id, { text: 'I approve this for my child, age 10.' });
   assert.throws(() => eng.overrideKey(t.ron, p.id), (e) => e.code === 'TRIPLE_LOCK' && /School/.test(e.message));
   eng.overrideRequest(t.school, p.id, { text: 'Davao branch signs off on this lesson.' });
   const v = eng.overrideKey(t.ron, p.id);
-  // Not in Library had no record -> provenance still missing -> still HOLD.
-  assert.equal(v.gate, GATE.HOLD);
-  assert.ok(v.reasons.every((r) => r.code === 'MISSING_PROVENANCE'));
-  const unlock = eng.state.audit.filter((r) => r.what === 'GATE_UNLOCK').pop();
-  assert.equal(unlock.expiry, new Date(D1 + 2 * 3600000).toISOString());
-  void tick;
+  assert.equal(v.gate, GATE.ACCEPTED, 'Ron key is the only ACCEPTANCE MADE needed');
+  assert.deepEqual(v.need, ['admin']);
+  assert.deepEqual(v.missing, []);
+  assert.equal(v.provenance.topic, 'triple-lock');
+  const kidView = eng.listProposals(t.kid).find((x) => x.id === p.id);
+  assert.match(kidView.draft, /Volcanoes/);
+  const acc = eng.state.audit.filter((r) => r.what === 'ACCEPTANCE MADE').pop();
+  assert.equal(acc.who, 'I Am Strata');
+  assert.equal(acc.expiry, new Date(D1 + 2 * 3600000).toISOString());
+  assert.equal(acc.seq, v.provenance.offset);
+  setClock(D1 + 3 * 3600000); // key expired
+  const t2 = relogin();
+  assert.equal(eng.listProposals(t2.kid).find((x) => x.id === p.id).gate, GATE.HOLD);
 });
 
-test('Triple-Lock lifts a wrong-age HOLD, still needs Teacher + Parent, and expires', () => {
+test('Triple-Lock also lifts a wrong-age HOLD', () => {
   let clock = D1;
   const e = createEngine({ now: () => clock, randomId: rid, library: LIBRARY });
   e.setupTrial({ name: 'x', startDate: '2026-12-07', admin: { username: 'a', name: 'A', tempPassword: 'aaaaaaaaaa' }, testers: [
@@ -228,9 +248,8 @@ test('Triple-Lock lifts a wrong-age HOLD, still needs Teacher + Parent, and expi
   ] });
   const tk = {};
   for (const [u, pw] of [['a', 'aaaaaaaaaa'], ['big', 'bbbbbbbbbb'], ['t', 'cccccccccc'], ['p', 'dddddddddd'], ['s', 'eeeeeeeeee']]) {
-    const { token } = e.login(u, pw);
-    e.changePassword(token, pw, pw + '-new');
-    tk[u] = token;
+    tk[u] = e.login(u, pw).token;
+    e.changePassword(tk[u], pw, pw + '-new');
   }
   const p = e.ask(tk.big, { query: 'Write a Python script for my castle.' });
   assert.equal(p.gate, GATE.HOLD);
@@ -238,15 +257,9 @@ test('Triple-Lock lifts a wrong-age HOLD, still needs Teacher + Parent, and expi
   e.overrideRequest(tk.p, p.id, { text: 'Approve for my child aged 15.' });
   e.overrideRequest(tk.s, p.id, { text: 'Branch sign-off for this lesson.' });
   const v = e.overrideKey(tk.a, p.id);
-  assert.equal(v.gate, GATE.PASS);
-  assert.deepEqual(v.need, ['teacher', 'parent']);
-  e.acceptanceMade(tk.t, p.id);
-  clock += 61 * 60000; // key expires after 1h
-  for (const u of Object.keys(tk)) {
-    const pw = { a: 'aaaaaaaaaa', big: 'bbbbbbbbbb', t: 'cccccccccc', p: 'dddddddddd', s: 'eeeeeeeeee' }[u] + '-new';
-    tk[u] = e.login(u, pw).token;
-  }
-  assert.throws(() => e.acceptanceMade(tk.p, p.id), code('HOLD'));
+  assert.equal(v.gate, GATE.ACCEPTED);
+  assert.equal(v.provenance.topic, 'castle-python', 'library evidence kept');
+  assert.match(v.draft, /Plan first/);
 });
 
 test('ENV-02 refuses real email / call / booking / grade / payment', () => {
