@@ -134,7 +134,8 @@ if __name__ == "__main__":
       id: 'LIB-006',
       title: 'Pit Decision',
       // Ron, Dec 3: Pit Decision is in the Parent and Teacher content libraries (read-only).
-      // In both libraries -> Yellow shelf (Teacher + Parent each time). [TODO — Ask Ron] confirm shelf.
+      // Ron confirmed Dec 3: Yellow shelf, Teacher + Parent EACH TIME. Never Green, never auto-show.
+      // Content stays PLACEHOLDER until Ron sends it (HOLD). Do not invent it.
       shelf: 'YELLOW',
       sources: ['Teacher content library', 'Parent content library'],
       ageMin: 7,
