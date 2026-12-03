@@ -1,0 +1,12 @@
+{
+  "name": "ITSTEP Academy Davao — Strata Brain Jr 1-week trial",
+  "startDate": "2026-12-07",
+  "admin": { "username": "ron", "name": "I Am Strata (Ron)" },
+  "testers": [
+    { "username": "student1", "name": "[TODO — Ask Ron] Student 1", "role": "student", "age": 10 },
+    { "username": "student2", "name": "[TODO — Ask Ron] Student 2", "role": "student", "age": 13 },
+    { "username": "teacher1", "name": "[TODO — Ask Ron] Teacher", "role": "teacher" },
+    { "username": "parent1", "name": "[TODO — Ask Ron] Parent", "role": "parent" },
+    { "username": "school1", "name": "[TODO — Ask Ron] ITSTEP Davao branch", "role": "school" }
+  ]
+}

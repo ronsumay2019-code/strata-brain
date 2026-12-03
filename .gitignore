@@ -22,3 +22,5 @@ secrets*.json
 .vite/
 test-results/
 playwright-report/
+jr/data/
+jr/dist/
