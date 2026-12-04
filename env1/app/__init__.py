@@ -1,0 +1,1 @@
+"""Strata Brain Build 2 — Lean Deterministic Core."""

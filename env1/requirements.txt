@@ -1,0 +1,10 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+firebase-admin==6.6.0
+google-cloud-secret-manager==2.22.0
+google-cloud-firestore==2.19.0
+google-cloud-bigquery==3.27.0
+google-cloud-storage==2.19.0
+google-cloud-kms==3.2.0
+google-genai>=1.50.0

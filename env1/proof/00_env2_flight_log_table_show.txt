@@ -1,0 +1,112 @@
+﻿{
+  "creationTime": "1796129184728",
+  "etag": "H1eTMaZKtkiEKyykQHASLA==",
+  "id": "curious-ivy-454117-i6:strata_brain.flight_log",
+  "kind": "bigquery#table",
+  "lastModifiedTime": "1796377595873",
+  "location": "asia-southeast1",
+  "numActiveLogicalBytes": "2684",
+  "numActivePhysicalBytes": "5664",
+  "numBytes": "2684",
+  "numCurrentPhysicalBytes": "5664",
+  "numLongTermBytes": "0",
+  "numLongTermLogicalBytes": "0",
+  "numLongTermPhysicalBytes": "0",
+  "numPartitions": "1",
+  "numRows": "8",
+  "numTimeTravelPhysicalBytes": "0",
+  "numTotalLogicalBytes": "2684",
+  "numTotalPhysicalBytes": "5664",
+  "partitionDefinition": {
+    "partitionedColumn": [
+      {
+        "field": "event_date"
+      }
+    ]
+  },
+  "schema": {
+    "fields": [
+      {
+        "mode": "REQUIRED",
+        "name": "event_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "event_date",
+        "type": "DATE"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "event_ts",
+        "type": "TIMESTAMP"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "run_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "actor_uid",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "unit_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "unit_type",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "action_lane",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "gate_status",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "payload_sha256",
+        "type": "STRING"
+      },
+      {
+        "mode": "NULLABLE",
+        "name": "attestation_sig",
+        "type": "STRING"
+      },
+      {
+        "mode": "NULLABLE",
+        "name": "auditor_verdict",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "latency_ms",
+        "type": "INTEGER"
+      }
+    ]
+  },
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/curious-ivy-454117-i6/datasets/strata_brain/tables/flight_log",
+  "streamingBuffer": {
+    "estimatedBytes": "3011",
+    "estimatedRows": "4",
+    "oldestEntryTime": "1796383392665"
+  },
+  "tableReference": {
+    "datasetId": "strata_brain",
+    "projectId": "curious-ivy-454117-i6",
+    "tableId": "flight_log"
+  },
+  "timePartitioning": {
+    "field": "event_date",
+    "type": "DAY"
+  },
+  "type": "TABLE"
+}

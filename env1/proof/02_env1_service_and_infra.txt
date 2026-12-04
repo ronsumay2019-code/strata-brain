@@ -1,0 +1,182 @@
+﻿## ENV 1 Cloud Run service
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '2'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 594.0.1
+        run.googleapis.com/startup-cpu-boost: 'true'
+    spec:
+      containers:
+      - env:
+        - name: ENV
+          value: ENV1
+        - name: GCP_PROJECT_ID
+          value: curious-ivy-454117-i6
+        - name: GCP_REGION
+          value: asia-southeast1
+        - name: GCS_BUCKET
+          value: strata-brain-artifacts-curious-ivy-454117-i6
+        - name: GCS_PREFIX
+          value: env1/
+        - name: BQ_DATASET
+          value: strata_brain_env1
+        - name: BQ_TABLE
+          value: flight_log
+        - name: FS_COLLECTION
+          value: strata_runs_env1
+        - name: KMS_KEY_RING
+          value: strata-brain-ring
+        - name: KMS_CRYPTO_KEY
+          value: strata-gate-hmac
+        - name: GEMINI_MODEL
+          value: gemini-3-flash-preview
+        - name: ALLOWED_ORIGINS
+          value: https://strata-brain-env1-806063630635.asia-southeast1.run.app
+        image: asia-southeast1-docker.pkg.dev/curious-ivy-454117-i6/strata-brain/strata-brain-env1:v1
+      serviceAccountName: strata-brain-env1@curious-ivy-454117-i6.iam.gserviceaccount.com
+status:
+  latestReadyRevisionName: strata-brain-env1-00001-64x
+  traffic:
+  - latestRevision: true
+    percent: 100
+    revisionName: strata-brain-env1-00001-64x
+  url: https://strata-brain-env1-qyxzgv4tiq-as.a.run.app
+
+## /health
+{"status":"ok","service":"strata-brain-env1","env":"ENV1","project":"curious-ivy-454117-i6","region":"asia-southeast1"}
+
+## strata_brain_env1.flight_log
+{
+  "creationTime": "1796385291805",
+  "etag": "S+055omvau9wUD5UOaTZdw==",
+  "id": "curious-ivy-454117-i6:strata_brain_env1.flight_log",
+  "kind": "bigquery#table",
+  "lastModifiedTime": "1796385291935",
+  "location": "asia-southeast1",
+  "numActiveLogicalBytes": "0",
+  "numBytes": "0",
+  "numLongTermBytes": "0",
+  "numLongTermLogicalBytes": "0",
+  "numRows": "0",
+  "numTotalLogicalBytes": "0",
+  "partitionDefinition": {
+    "partitionedColumn": [
+      {
+        "field": "event_date"
+      }
+    ]
+  },
+  "schema": {
+    "fields": [
+      {
+        "mode": "REQUIRED",
+        "name": "event_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "event_date",
+        "type": "DATE"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "event_ts",
+        "type": "TIMESTAMP"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "run_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "actor_uid",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "unit_id",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "unit_type",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "action_lane",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "gate_status",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "payload_sha256",
+        "type": "STRING"
+      },
+      {
+        "mode": "NULLABLE",
+        "name": "attestation_sig",
+        "type": "STRING"
+      },
+      {
+        "mode": "NULLABLE",
+        "name": "auditor_verdict",
+        "type": "STRING"
+      },
+      {
+        "mode": "REQUIRED",
+        "name": "latency_ms",
+        "type": "INTEGER"
+      }
+    ]
+  },
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/curious-ivy-454117-i6/datasets/strata_brain_env1/tables/flight_log",
+  "tableReference": {
+    "datasetId": "strata_brain_env1",
+    "projectId": "curious-ivy-454117-i6",
+    "tableId": "flight_log"
+  },
+  "timePartitioning": {
+    "field": "event_date",
+    "type": "DAY"
+  },
+  "type": "TABLE"
+}
+
+## KMS key IAM (strata-gate-hmac)
+bindings:
+- members:
+  - serviceAccount:strata-brain-env1@curious-ivy-454117-i6.iam.gserviceaccount.com
+  role: roles/cloudkms.signer
+etag: BwZhzY2dn-o=
+version: 1
+
+## Bucket IAM binding for ENV 1 SA (conditional, env1/ only)
+
+          "projectViewer:curious-ivy-454117-i6"
+        ],
+        "role": "roles/storage.legacyObjectReader"
+      },
+      {
+        "condition": {
+>         "expression": 
+"resource.name.startsWith('projects/_/buckets/strata-brain-artifacts-curious-ivy-454117-i6/objects/env1/')",
+>         "title": "env1-prefix-only"
+        },
+        "members": [
+>         "serviceAccount:strata-brain-env1@curious-ivy-454117-i6.iam.gserviceaccount.com"
+        ],
+        "role": "roles/storage.objectUser"
+      }
+    ],
+    "etag": "CAI="
+  }
+
+

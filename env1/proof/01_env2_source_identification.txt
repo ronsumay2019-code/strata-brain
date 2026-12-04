@@ -1,0 +1,8 @@
+﻿## ENV 2 source identification (read-only)
+gcloud run revisions describe strata-brain-core-00015-2n8 -> image:
+asia-southeast1-docker.pkg.dev/curious-ivy-454117-i6/strata-brain/strata-brain-core@sha256:1d55655f4e3ff5c7523e24d042927b6c40891a8ee839290850108a596a3dae72
+
+gcloud builds describe ce99460b-2889-4442-959e-51ee29bb4c8d:
+ce99460b-2889-4442-959e-51ee29bb4c8d	2026-12-04T10:31:04.701349864Z	sha256:1d55655f4e3ff5c7523e24d042927b6c40891a8ee839290850108a596a3dae72	source/1796380261.974356-b807f4182f8a4329a8b7c133272177f6.tgz
+
+UI copy vs live app.iamstrata.com: index.html, app.js, styles.css sha256 identical (checked with curl | sha256sum)
