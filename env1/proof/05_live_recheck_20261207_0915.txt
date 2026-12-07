@@ -1,0 +1,63 @@
+﻿## ENV 1 live re-check 2026-12-07T09:15:30.6756487Z
+
+## 1. Firebase authorized domains (GET)
+localhost
+curious-ivy-454117-i6.firebaseapp.com
+curious-ivy-454117-i6.web.app
+app.iamstrata.com
+strata-brain-env1-806063630635.asia-southeast1.run.app
+
+## 2. BigQuery curious-ivy-454117-i6.strata_brain_env1.flight_log
+rows_total,runs_distinct
+5,1
++-------------------------------+------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |            run_id            |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-07 04:31:18.572891+00 | run_20261207_043118_306da31a | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 7757a6b6-41bc-42af-9d98-6c8707780795 | 475cd36502f94b9c17151ff0d64bb57297dbcd26028639d7ca3ad6c6f8aa9789 | NULL                                                                                                                                       |
+| 2026-12-07 04:31:19.090737+00 | run_20261207_043118_306da31a | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        522 | 9b2c14e1-b633-4942-a71c-f868c231ba5e | e61392ce997fc60094a27352120da8bb58b67aa5161cdb699be15bd3ae7ba132 | NULL                                                                                                                                       |
+| 2026-12-07 04:31:35.811363+00 | run_20261207_043118_306da31a | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      17243 | d653b20e-2bd4-4775-ad60-aa8b97fd123c | 671f00970dc44600bd1db2b200edcba6819b280c3a59dba86ee924d0efc9ba51 | NULL                                                                                                                                       |
+| 2026-12-07 04:32:01.377513+00 | run_20261207_043118_306da31a | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | APPROVED_SIGNED  | NULL                |        140 | 5deb8aa8-c543-49e3-8f88-73bdece9648f | 671f00970dc44600bd1db2b200edcba6819b280c3a59dba86ee924d0efc9ba51 | kms:249230f6ee533bd10877cd41c140b39391476108d52cb380221ffc7b78fdb50a|hmac:5ef4ed3250b8f53581118a5fe093be411e53c1e27e6b3029356f6eeefd222fe3 |
+| 2026-12-07 04:32:08.094933+00 | run_20261207_043118_306da31a | U11_AUDITOR_BRAIN       | GEMINI_AUDITOR     | APPROVED_SIGNED  | FAIL                |       6858 | 1d003b9c-5715-45a8-b79e-33b076e1dbc8 | 671f00970dc44600bd1db2b200edcba6819b280c3a59dba86ee924d0efc9ba51 | kms:249230f6ee533bd10877cd41c140b39391476108d52cb380221ffc7b78fdb50a|hmac:5ef4ed3250b8f53581118a5fe093be411e53c1e27e6b3029356f6eeefd222fe3 |
++-------------------------------+------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+
+## 3. GCS gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/proposal.json
+runs/ objects: 1   manifests/ objects: 0
+
+## 4. Firestore strata_runs_env1
+documents: 1
+
+run_id          : run_20261207_043118_306da31a
+wrap_id         : wrap_306da31a
+job_id          : job_0490a842
+event_id        : 7757a6b6-41bc-42af-9d98-6c8707780795
+status          : HALTED_BY_AUDITOR
+gate_stage      : HOLD
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : 
+auditor_verdict : FAIL
+created_at      : 2026-12-07T04:31:18.572739+00:00
+payload_sha256  : 671f00970dc44600bd1db2b200edcba6819b280c3a59dba86ee924d0efc9ba51
+auditor_note    : FAIL: The deliverable is an incomplete and truncated HTML/CSS document that fails to provide a 
+                  functional landing page.
+hold_reason     :
+
+## 5. Per-run artifact checks
+
+### run_20261207_043118_306da31a  [HALTED_BY_AUDITOR]
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/proposal.json
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261207_043118_306da31a_manifest.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261207_043118_306da31a_manifest.json
+
+## 5b. latest_committed.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/latest_committed.json
+
+## 7. ENV 2 isolation: rows in strata_brain.flight_log for ENV 1 run IDs
+env2_rows_for_env1_runs
+0
+
+## ENV 2 revision check
+strata-brain-core-00015-2n8	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-core-00015-2n8'}
+## ENV 1 revision
+strata-brain-env1-00001-64x	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-env1-00001-64x'}
