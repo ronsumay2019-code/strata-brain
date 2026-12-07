@@ -1,0 +1,17 @@
+﻿## ENV 1 status check 2026-12-07T03:55:41.6687408Z
+Firebase authorized domains (read-only GET):
+localhost
+curious-ivy-454117-i6.firebaseapp.com
+curious-ivy-454117-i6.web.app
+app.iamstrata.com
+
+Firestore strata_runs_env1: 0 documents
+gsutil ls -r gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/ -> CommandException: One or more URLs matched no objects.
+bq SELECT COUNT(*) FROM strata_brain_env1.flight_log:
+n
+0
+
+ENV 2: gcloud run services describe strata-brain-core --region asia-southeast1 --format='value(status.latestReadyRevisionName,status.traffic)'
+strata-brain-core-00015-2n8	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-core-00015-2n8'}
+ENV 1:
+strata-brain-env1-00001-64x	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-env1-00001-64x'}
