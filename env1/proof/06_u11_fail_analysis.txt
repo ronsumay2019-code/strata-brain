@@ -1,0 +1,99 @@
+﻿## U11 FAIL analysis 2026-12-08T08:45:43.4552088Z
+
+==================== run_20261208_084103_7f35bd08
+status: HALTED_BY_AUDITOR   brain: WEBSITE_DEVELOPMENT   auditor_verdict: FAIL
+payload_sha256: 151fa7226ab3d2fb97fa0090738118b376c6ae313de3e3ac6dd867dd1127f4ee
+objective: Build a one-section hero for the I Am Strata landing page
+auditor_note (full): FAIL: The deliverable is an incomplete HTML document that truncates mid-tag, failing to provide a functional hero section as requested.
+U06 length (chars): 822
+U06 contains </html>: False   ends with: [fy-center px-6 py-20]
+---- U06 first 300 chars ----
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY
+---- U06 last 400 chars ----
+mation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-100 { animation-delay: 0.2s; }
+        .delay-200 { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="bg-neutral-950 antialiased overflow-x-hidden">
+
+    <!-- Step 1 & 2: Semantic Structure & Tailwind Visual Identity -->
+    <section class="relative min-h-screen flex items-center justify-center px-6 py-20
+---- U07_VERIFIER_BRAIN (full) ----
+FLAGGED: The draft is incomplete and cuts off mid-tag, failing to provide a functional hero section.
+---- U05 length: 556
+---- gsutil ls env1/runs/run_20261208_084103_7f35bd08/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_084103_7f35bd08/proposal.json
+---- gsutil cat env1/manifests/run_20261208_084103_7f35bd08_manifest.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_084103_7f35bd08_manifest.json
+
+==================== run_20261207_043118_306da31a
+status: HALTED_BY_AUDITOR   brain: WEBSITE_DEVELOPMENT   auditor_verdict: FAIL
+payload_sha256: 671f00970dc44600bd1db2b200edcba6819b280c3a59dba86ee924d0efc9ba51
+objective: Build a landing page for I Am Strata
+auditor_note (full): FAIL: The deliverable is an incomplete and truncated HTML/CSS document that fails to provide a functional landing page.
+U06 length (chars): 4716
+U06 contains </html>: False   ends with: [solid rgba(255, 255,]
+---- U06 first 300 chars ----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Am Strata | The Foundation of Digital Excellence</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #38
+---- U06 last 400 chars ----
+width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        input, textarea {
+            padding: 1rem;
+            background: var(--primary);
+            border: 1px solid rgba(255, 255,
+---- U07_VERIFIER_BRAIN (full) ----
+FLAGGED: The provided HTML and CSS code is truncated and incomplete, failing to deliver a functional landing page as requested.
+---- U05 length: 490
+---- gsutil ls env1/runs/run_20261207_043118_306da31a/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/proposal.json
+---- gsutil cat env1/manifests/run_20261207_043118_306da31a_manifest.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261207_043118_306da31a_manifest.json
+
+---- gsutil ls env1/manifests/
+CommandException: One or more URLs matched no objects.
+
+## ENV 2 revision check
+strata-brain-core-00015-2n8	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-core-00015-2n8'}
+
+## ENV 2 vs ENV 1 code comparison (read-only, from env2_source_copy and env1)
+maxOutputTokens: ENV2=2048 ENV1=2048 -> identical
+model list: ENV2=ENV1=(global gemini-3-flash-preview, global gemini-3.1-flash-lite-preview, global gemini-3-pro-preview) -> identical
+U11 system instruction sha256: ENV2=ENV1=718b2874e502e3e19d885515b8da06612ba77b8d9937c769fec861072b584e2f -> identical
+U11 parse line: verd = "PASS" if aud.upper().startswith("PASS:") else "FAIL" -> identical
+U11 user prompt: ENV1 adds one line 'Brain: <brain>'; otherwise identical
+finishReason (MAX_TOKENS) is not checked in either ENV2 or ENV1 _gemini_generate
+
+Window 02 label line, identical in ENV2 app.js and ENV1 app.js:
+setFeedback($("gateFeedback"),decision==="APPROVE"?`COMMITTED // Auditor Verdict: ${updated.auditor_verdict}`:"REJECTED // Run halted and logged to BigQuery.",decision==="APPROVE"?"ok":"err");
