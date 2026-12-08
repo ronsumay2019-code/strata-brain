@@ -1,0 +1,62 @@
+﻿## Step 3 supplement 2026-12-08T09:09:54.0720018Z
+## Source vs RE-RUN identity
+source: run=run_20261208_085134_82c47795 wrap=wrap_82c47795 job=job_269f6411 event=2e6da5d4-94c7-40b2-9f47-c9caed98d74e payload=7ae8211b...2f5c7a sig=kms:fb8af9dd...|hmac:10d420e2...
+rerun : run=run_20261208_090516_5bd2597a wrap=wrap_82c47795 job=job_18a9615e event=613b926f-35e6-46db-ac07-21b2941f970f payload=9b6d29f0...9fcc17 sig=kms:6536a008...|hmac:f414c563...
+run differs: True  job differs: True  event differs: True  wrap same: True  payload differs: True  signature differs: True
+U08 PENDING_APPROVAL 09:05:37.386 -> U09 APPROVED_SIGNED 09:07:37.901 = ~120.5 s human signature gap
+
+## Object metadata (generation / md5 / created)
+--- env1/runs/run_20261208_085134_82c47795/proof.json
+Creation time:          Tue, 08 Dec 2026 08:53:22 GMT
+Update time:            Tue, 08 Dec 2026 08:53:22 GMT
+Hash (md5):             zjSPLjauy1TqizdduTIcwQ==
+Generation:             1796720002791699
+Metageneration:         1
+--- env1/runs/run_20261208_090516_5bd2597a/proof.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             y+khYenqebUt8aTYfPsETQ==
+Generation:             1796720863251280
+Metageneration:         1
+--- env1/manifests/run_20261208_085134_82c47795_manifest.json
+Creation time:          Tue, 08 Dec 2026 08:53:22 GMT
+Update time:            Tue, 08 Dec 2026 08:53:22 GMT
+Hash (md5):             088cxM5W9MCXeo/2YewZrA==
+Generation:             1796720002916039
+Metageneration:         1
+--- env1/manifests/run_20261208_090516_5bd2597a_manifest.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             kNDRP2hOK85vPQjw2x5a4Q==
+Generation:             1796720863405449
+Metageneration:         1
+--- env1/manifests/latest_committed.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             kNDRP2hOK85vPQjw2x5a4Q==
+Generation:             1796720863487409
+Metageneration:         1
+
+## Source manifest unchanged since 08:55 capture?
+source manifest bytes identical to 08:55 copy: True
+source proof.json bytes identical to 08:55 copy: True
+rerun proof.json differs from source proof.json: True
+rerun proof.json rerun_of: run_20261208_085134_82c47795 | attestation_sig equal to source: False | payload equal to source: False
+
+## Final ENV 1 counts
+flight_log_rows,runs
+28,5
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/latest_committed.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_085134_82c47795_manifest.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_090516_5bd2597a_manifest.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_084103_7f35bd08/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proposal.json
+env1/runs objects: 7  env1/manifests objects: 3
+
+## ENV 1 revision
+strata-brain-env1-00001-64x	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-env1-00001-64x'}

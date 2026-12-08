@@ -1,0 +1,353 @@
+######## STEP 3 RE-RUN formal proof (combined)
+
+######## A. Snapshot while paused/signing (09:0x UTC)
+﻿## ENV 1 formal proofs 2026-12-08T09:06:15.3368312Z
+
+################ STEP 1: REJECTED run_20261208_083825_0fbe23fb
+
+
+run_id          : run_20261208_083825_0fbe23fb
+wrap_id         : wrap_0fbe23fb
+job_id          : job_da888773
+event_id        : 8ff93ca3-f95b-4308-9e97-48a0c5d394e0
+status          : REJECTED
+gate_stage      : HOLD
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : 
+objective       : Build a one-section hero for the I Am Strata landing page
+payload_sha256  : 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8
+attestation_sig : kms:d791cfd2605cc6e9cae88f79a35a7b055c30bdc2d9571cac3503ad8a9073b99f|hmac:d3019056e1f599108868c0036f6
+                  513af2994efb9063acd44283bcbfd1dd41baa
+auditor_verdict : SKIPPED_REJECTED
+created_at      : 2026-12-08T08:38:25.033974+00:00
+resolved_at     : 2026-12-08T08:39:09.325929+00:00
+
+
+
+
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-08 08:38:25.034050+00 | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 8ff93ca3-f95b-4308-9e97-48a0c5d394e0 | 2504becd1f9d3264bd938592ee1b3418cd3051b9b76e4bf3e1e96f97a17b9796 | NULL                                                                                                                                       |
+| 2026-12-08 08:38:25.553115+00 | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        523 | 4b74b669-67de-489c-a06e-a0ea5a246a86 | 5b2502326c0892df422456f4d4b252cf7de9ef4362ec838ca06677e952f9102d | NULL                                                                                                                                       |
+| 2026-12-08 08:38:50.005201+00 | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      24975 | 2f114cc1-71a8-425b-941e-976948eebb21 | 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8 | NULL                                                                                                                                       |
+| 2026-12-08 08:39:09.377410+00 | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | REJECTED         | SKIPPED_REJECTED    |        200 | 36a07d28-aa3f-4f8d-a058-70e8f8fc7bc9 | 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8 | kms:d791cfd2605cc6e9cae88f79a35a7b055c30bdc2d9571cac3503ad8a9073b99f|hmac:d3019056e1f599108868c0036f6513af2994efb9063acd44283bcbfd1dd41baa |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/proposal.json
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_083825_0fbe23fb_manifest.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_083825_0fbe23fb_manifest.json
+
+################ STEP 2: APPROVED run_20261208_085134_82c47795
+
+
+run_id          : run_20261208_085134_82c47795
+wrap_id         : wrap_82c47795
+job_id          : job_269f6411
+event_id        : 2e6da5d4-94c7-40b2-9f47-c9caed98d74e
+status          : COMMITTED
+gate_stage      : DONE
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : 
+objective       : Write the headline, subheadline and 3 benefit bullets for the I Am Strata landing page hero.
+payload_sha256  : 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a
+attestation_sig : kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237
+                  a5591fe365c68ca505aa3db7a1bee4088c7fd
+auditor_verdict : PASS
+created_at      : 2026-12-08T08:51:34.302351+00:00
+resolved_at     : 2026-12-08T08:53:22.606042+00:00
+
+
+
+
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-08 08:51:34.302402+00 | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 2e6da5d4-94c7-40b2-9f47-c9caed98d74e | b68158059a62e6a2d3946fde767d5f781724fcb87383a21ebe681f6bd1cfeabe | NULL                                                                                                                                       |
+| 2026-12-08 08:51:34.644776+00 | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        346 | 1685775c-552a-4c4a-a4f3-9524bf145daf | 93765625eee8f2ed22e53229f062eb55b85ca802b22f1772265e65eb4c51a99b | NULL                                                                                                                                       |
+| 2026-12-08 08:51:52.082625+00 | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      17784 | 9f559deb-bdbb-432c-b5e2-34a8bfc8c679 | 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a | NULL                                                                                                                                       |
+| 2026-12-08 08:53:18.186026+00 | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | APPROVED_SIGNED  | NULL                |        171 | 1fb643be-7392-4819-ad60-20897ada711e | 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a | kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd |
+| 2026-12-08 08:53:22.606069+00 | U11_AUDITOR_BRAIN       | GEMINI_AUDITOR     | APPROVED_SIGNED  | PASS                |       4591 | 3de43b24-e059-4a8a-a3d3-7fcf727f5cd9 | 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a | kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd |
+| 2026-12-08 08:53:23.045545+00 | U10_STATE_COMMIT        | DETERMINISTIC_CODE | APPROVED_SIGNED  | PASS                |       5031 | b3eac5dc-2088-4072-bec7-ac7f10138475 | 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a | kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd |
+| 2026-12-08 08:53:23.116780+00 | U12_FLIGHT_LOG          | DETERMINISTIC_CODE | COMMITTED        | PASS                |       5102 | 62ccf97c-4cbb-4f4b-bb70-433236951cd8 | 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a | kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proposal.json
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_085134_82c47795_manifest.json
+{
+  "run_id": "run_20261208_085134_82c47795",
+  "wrap_id": "wrap_82c47795",
+  "job_id": "job_269f6411",
+  "payload_sha256": "7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a",
+  "attestation_sig": "kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd",
+  "auditor_verdict": "PASS",
+  "proof_uri": "gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proof.json",
+  "committed_at": "2026-12-08T08:53:22.606042+00:00"
+}
+
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/latest_committed.json
+{
+  "run_id": "run_20261208_085134_82c47795",
+  "wrap_id": "wrap_82c47795",
+  "job_id": "job_269f6411",
+  "payload_sha256": "7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a",
+  "attestation_sig": "kms:fb8af9dd6f169701280c54d440f6d714c1db35a2fe3018c7a17d5bf08d4492da|hmac:10d420e29c603e7a02100d0a237a5591fe365c68ca505aa3db7a1bee4088c7fd",
+  "auditor_verdict": "PASS",
+  "proof_uri": "gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proof.json",
+  "committed_at": "2026-12-08T08:53:22.606042+00:00"
+}
+
+---- field checks
+manifest keys: ['run_id', 'wrap_id', 'job_id', 'payload_sha256', 'attestation_sig', 'auditor_verdict', 'proof_uri', 'committed_at']
+exactly the 8 fields, in order: True
+immutable manifest bytes == latest_committed.json bytes: True (sha256 956c96fee7d91a18a6ee398d4c170e6544d18004509e86b5f36b65bc26b0490c vs 956c96fee7d91a18a6ee398d4c170e6544d18004509e86b5f36b65bc26b0490c)
+manifest.run_id == run: True
+manifest.payload_sha256 == proof.json payload_sha256: True
+recomputed canonical sha256 from proposal.json: 7ae8211bd34a8b1f6a9be0979eca180ec9b3da30744316072f2c48afc72f5c7a
+recomputed == manifest.payload_sha256: True
+proof_uri points to this run's proof.json: True
+attestation_sig has kms: and |hmac: : True
+manifest.attestation_sig == proof.json attestation_sig: True
+auditor_verdict PASS: True | proof.json brain: WEBSITE_DEVELOPMENT
+sha256 of proof.json file bytes: a365b9499d87c75dd9c6eb8fb13ada545f2b832c09a7ba8eda784671cf0ffbc8 (file hash; payload_sha256 is the canonical proposal hash, by design)
+
+################ STEP 3: RE-RUN of run_20261208_085134_82c47795
+
+
+run_id          : run_20261208_090516_5bd2597a
+wrap_id         : wrap_82c47795
+job_id          : job_18a9615e
+event_id        : 613b926f-35e6-46db-ac07-21b2941f970f
+status          : PENDING_APPROVAL
+gate_stage      : BUILDING
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : run_20261208_085134_82c47795
+objective       : Write the headline, subheadline and 3 benefit bullets for the I Am Strata landing page hero.
+payload_sha256  : 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17
+attestation_sig : 
+auditor_verdict : 
+created_at      : 2026-12-08T09:05:16.320703+00:00
+resolved_at     : 
+
+
+
+
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-08 09:05:16.320752+00 | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 613b926f-35e6-46db-ac07-21b2941f970f | b68158059a62e6a2d3946fde767d5f781724fcb87383a21ebe681f6bd1cfeabe | NULL                                                                                                                                       |
+| 2026-12-08 09:05:16.671995+00 | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        355 | 5a0c813c-c60c-4fba-9fb1-b0063b2e891f | 6ff185646602bc322bf30360595a2d619c84837819fa3b2c6347c573df475473 | NULL                                                                                                                                       |
+| 2026-12-08 09:05:37.385931+00 | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      21069 | ed11fcf3-98f3-473d-bd39-d96b545ff31c | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | NULL                                                                                                                                       |
+| 2026-12-08 09:07:37.901073+00 | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | APPROVED_SIGNED  | NULL                |        194 | a375612e-c268-4355-a2fc-f6ea7045a6c9 | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283 |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proposal.json
+
+################ ALL ENV 1 runs (Firestore)
+run_20261207_043118_306da31a  HALTED_BY_AUDITOR  wrap=wrap_306da31a job=job_0490a842 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_083825_0fbe23fb  REJECTED           wrap=wrap_0fbe23fb job=job_da888773 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_084103_7f35bd08  HALTED_BY_AUDITOR  wrap=wrap_7f35bd08 job=job_cf57cf7a brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_085134_82c47795  COMMITTED          wrap=wrap_82c47795 job=job_269f6411 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_090516_5bd2597a  PENDING_APPROVAL   wrap=wrap_82c47795 job=job_18a9615e brain=WEBSITE_DEVELOPMENT rerun_of=run_20261208_085134_82c47795
+
+## strata_brain.flight_log (ENV 2) rows for all ENV 1 run IDs
+env2_rows_for_env1_runs
+0
+
+## ENV 2 revision check
+strata-brain-core-00015-2n8	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-core-00015-2n8'}
+
+######## B. Committed RE-RUN with manifest checks
+﻿## ENV 1 formal proofs 2026-12-08T09:08:10.8108037Z
+
+################ STEP 1: REJECTED run_20261208_083825_0fbe23fb
+
+
+run_id          : run_20261208_083825_0fbe23fb
+wrap_id         : wrap_0fbe23fb
+job_id          : job_da888773
+event_id        : 8ff93ca3-f95b-4308-9e97-48a0c5d394e0
+status          : REJECTED
+gate_stage      : HOLD
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : 
+objective       : Build a one-section hero for the I Am Strata landing page
+payload_sha256  : 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8
+attestation_sig : kms:d791cfd2605cc6e9cae88f79a35a7b055c30bdc2d9571cac3503ad8a9073b99f|hmac:d3019056e1f599108868c0036f6
+                  513af2994efb9063acd44283bcbfd1dd41baa
+auditor_verdict : SKIPPED_REJECTED
+created_at      : 2026-12-08T08:38:25.033974+00:00
+resolved_at     : 2026-12-08T08:39:09.325929+00:00
+
+
+
+
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-08 08:38:25.034050+00 | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 8ff93ca3-f95b-4308-9e97-48a0c5d394e0 | 2504becd1f9d3264bd938592ee1b3418cd3051b9b76e4bf3e1e96f97a17b9796 | NULL                                                                                                                                       |
+| 2026-12-08 08:38:25.553115+00 | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        523 | 4b74b669-67de-489c-a06e-a0ea5a246a86 | 5b2502326c0892df422456f4d4b252cf7de9ef4362ec838ca06677e952f9102d | NULL                                                                                                                                       |
+| 2026-12-08 08:38:50.005201+00 | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      24975 | 2f114cc1-71a8-425b-941e-976948eebb21 | 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8 | NULL                                                                                                                                       |
+| 2026-12-08 08:39:09.377410+00 | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | REJECTED         | SKIPPED_REJECTED    |        200 | 36a07d28-aa3f-4f8d-a058-70e8f8fc7bc9 | 3d72dc95a3f8d2eaff320d0e82c5ca6325f6d8e17226cf12e313dcfa8b9bf8f8 | kms:d791cfd2605cc6e9cae88f79a35a7b055c30bdc2d9571cac3503ad8a9073b99f|hmac:d3019056e1f599108868c0036f6513af2994efb9063acd44283bcbfd1dd41baa |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/proposal.json
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_083825_0fbe23fb_manifest.json
+CommandException: No URLs matched: gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_083825_0fbe23fb_manifest.json
+
+################ STEP 2: APPROVED run_20261208_090516_5bd2597a
+
+
+run_id          : run_20261208_090516_5bd2597a
+wrap_id         : wrap_82c47795
+job_id          : job_18a9615e
+event_id        : 613b926f-35e6-46db-ac07-21b2941f970f
+status          : COMMITTED
+gate_stage      : DONE
+brain           : WEBSITE_DEVELOPMENT
+rerun_of        : run_20261208_085134_82c47795
+objective       : Write the headline, subheadline and 3 benefit bullets for the I Am Strata landing page hero.
+payload_sha256  : 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17
+attestation_sig : kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba
+                  9a830a4c0896900a9accaa480d5d87e27d283
+auditor_verdict : PASS
+created_at      : 2026-12-08T09:05:16.320703+00:00
+resolved_at     : 2026-12-08T09:07:43.025416+00:00
+
+
+
+
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+|              ts               |         unit_id         |     unit_type      |   gate_status    |   auditor_verdict   | latency_ms |               event_id               |                          payload_sha256                          |                                                              attestation_sig                                                               |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+| 2026-12-08 09:05:16.320752+00 | U01_AUTH_GUARD          | DETERMINISTIC_CODE | ACCEPTED         | NULL                |          4 | 613b926f-35e6-46db-ac07-21b2941f970f | b68158059a62e6a2d3946fde767d5f781724fcb87383a21ebe681f6bd1cfeabe | NULL                                                                                                                                       |
+| 2026-12-08 09:05:16.671995+00 | U04_DOMAIN_BRAIN_ROUTER | DETERMINISTIC_CODE | BRAIN_ROUTED     | WEBSITE_DEVELOPMENT |        355 | 5a0c813c-c60c-4fba-9fb1-b0063b2e891f | 6ff185646602bc322bf30360595a2d619c84837819fa3b2c6347c573df475473 | NULL                                                                                                                                       |
+| 2026-12-08 09:05:37.385931+00 | U08_GATE_CHALLENGE      | DETERMINISTIC_CODE | PENDING_APPROVAL | NULL                |      21069 | ed11fcf3-98f3-473d-bd39-d96b545ff31c | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | NULL                                                                                                                                       |
+| 2026-12-08 09:07:37.901073+00 | U09_CRYPTO_ATTESTOR     | DETERMINISTIC_CODE | APPROVED_SIGNED  | NULL                |        194 | a375612e-c268-4355-a2fc-f6ea7045a6c9 | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283 |
+| 2026-12-08 09:07:43.025445+00 | U11_AUDITOR_BRAIN       | GEMINI_AUDITOR     | APPROVED_SIGNED  | PASS                |       5319 | f4a55bf1-056c-4d96-9641-08a00ce273fe | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283 |
+| 2026-12-08 09:07:43.579159+00 | U10_STATE_COMMIT        | DETERMINISTIC_CODE | APPROVED_SIGNED  | PASS                |       5872 | 2d4bd43b-45cf-4f5f-ac79-c00dfa98724d | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283 |
+| 2026-12-08 09:07:43.660430+00 | U12_FLIGHT_LOG          | DETERMINISTIC_CODE | COMMITTED        | PASS                |       5954 | 06e0f65e-7339-46ea-8fcd-527f9fef7916 | 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17 | kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283 |
++-------------------------------+-------------------------+--------------------+------------------+---------------------+------------+--------------------------------------+------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
+gsutil ls gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proposal.json
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_090516_5bd2597a_manifest.json
+{
+  "run_id": "run_20261208_090516_5bd2597a",
+  "wrap_id": "wrap_82c47795",
+  "job_id": "job_18a9615e",
+  "payload_sha256": "9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17",
+  "attestation_sig": "kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283",
+  "auditor_verdict": "PASS",
+  "proof_uri": "gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json",
+  "committed_at": "2026-12-08T09:07:43.025416+00:00"
+}
+
+gsutil cat gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/latest_committed.json
+{
+  "run_id": "run_20261208_090516_5bd2597a",
+  "wrap_id": "wrap_82c47795",
+  "job_id": "job_18a9615e",
+  "payload_sha256": "9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17",
+  "attestation_sig": "kms:6536a0089e8b85296ac30d29eaddf4f1303bd51ca5f6198b726681f7faea1cd6|hmac:f414c5638d470df96ed6b4c16ba9a830a4c0896900a9accaa480d5d87e27d283",
+  "auditor_verdict": "PASS",
+  "proof_uri": "gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json",
+  "committed_at": "2026-12-08T09:07:43.025416+00:00"
+}
+
+---- field checks
+manifest keys: ['run_id', 'wrap_id', 'job_id', 'payload_sha256', 'attestation_sig', 'auditor_verdict', 'proof_uri', 'committed_at']
+exactly the 8 fields, in order: True
+immutable manifest bytes == latest_committed.json bytes: True (sha256 3ab3a09b2fbea2996afb0610ad7cd7f5fadfc8abf65e288aef879a772344070d vs 3ab3a09b2fbea2996afb0610ad7cd7f5fadfc8abf65e288aef879a772344070d)
+manifest.run_id == run: True
+manifest.payload_sha256 == proof.json payload_sha256: True
+recomputed canonical sha256 from proposal.json: 9b6d29f05ca4a9576263c1129de4b1f96218d578d8697ccd0d5fe067649fcc17
+recomputed == manifest.payload_sha256: True
+proof_uri points to this run's proof.json: True
+attestation_sig has kms: and |hmac: : True
+manifest.attestation_sig == proof.json attestation_sig: True
+auditor_verdict PASS: True | proof.json brain: WEBSITE_DEVELOPMENT
+sha256 of proof.json file bytes: 64c29e389e378f1ee25e4ea11b01c7d347b7bcca1436a8d1ced6c001100f466b (file hash; payload_sha256 is the canonical proposal hash, by design)
+
+################ STEP 3: RE-RUN of run_20261208_090516_5bd2597a
+No run with rerun_of=run_20261208_090516_5bd2597a yet.
+
+################ ALL ENV 1 runs (Firestore)
+run_20261207_043118_306da31a  HALTED_BY_AUDITOR  wrap=wrap_306da31a job=job_0490a842 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_083825_0fbe23fb  REJECTED           wrap=wrap_0fbe23fb job=job_da888773 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_084103_7f35bd08  HALTED_BY_AUDITOR  wrap=wrap_7f35bd08 job=job_cf57cf7a brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_085134_82c47795  COMMITTED          wrap=wrap_82c47795 job=job_269f6411 brain=WEBSITE_DEVELOPMENT rerun_of=
+run_20261208_090516_5bd2597a  COMMITTED          wrap=wrap_82c47795 job=job_18a9615e brain=WEBSITE_DEVELOPMENT rerun_of=run_20261208_085134_82c47795
+
+## strata_brain.flight_log (ENV 2) rows for all ENV 1 run IDs
+env2_rows_for_env1_runs
+0
+
+## ENV 2 revision check
+strata-brain-core-00015-2n8	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-core-00015-2n8'}
+
+######## C. Identity, immutability, final counts
+﻿## Step 3 supplement 2026-12-08T09:09:54.0720018Z
+## Source vs RE-RUN identity
+source: run=run_20261208_085134_82c47795 wrap=wrap_82c47795 job=job_269f6411 event=2e6da5d4-94c7-40b2-9f47-c9caed98d74e payload=7ae8211b...2f5c7a sig=kms:fb8af9dd...|hmac:10d420e2...
+rerun : run=run_20261208_090516_5bd2597a wrap=wrap_82c47795 job=job_18a9615e event=613b926f-35e6-46db-ac07-21b2941f970f payload=9b6d29f0...9fcc17 sig=kms:6536a008...|hmac:f414c563...
+run differs: True  job differs: True  event differs: True  wrap same: True  payload differs: True  signature differs: True
+U08 PENDING_APPROVAL 09:05:37.386 -> U09 APPROVED_SIGNED 09:07:37.901 = ~120.5 s human signature gap
+
+## Object metadata (generation / md5 / created)
+--- env1/runs/run_20261208_085134_82c47795/proof.json
+Creation time:          Tue, 08 Dec 2026 08:53:22 GMT
+Update time:            Tue, 08 Dec 2026 08:53:22 GMT
+Hash (md5):             zjSPLjauy1TqizdduTIcwQ==
+Generation:             1796720002791699
+Metageneration:         1
+--- env1/runs/run_20261208_090516_5bd2597a/proof.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             y+khYenqebUt8aTYfPsETQ==
+Generation:             1796720863251280
+Metageneration:         1
+--- env1/manifests/run_20261208_085134_82c47795_manifest.json
+Creation time:          Tue, 08 Dec 2026 08:53:22 GMT
+Update time:            Tue, 08 Dec 2026 08:53:22 GMT
+Hash (md5):             088cxM5W9MCXeo/2YewZrA==
+Generation:             1796720002916039
+Metageneration:         1
+--- env1/manifests/run_20261208_090516_5bd2597a_manifest.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             kNDRP2hOK85vPQjw2x5a4Q==
+Generation:             1796720863405449
+Metageneration:         1
+--- env1/manifests/latest_committed.json
+Creation time:          Tue, 08 Dec 2026 09:07:43 GMT
+Update time:            Tue, 08 Dec 2026 09:07:43 GMT
+Hash (md5):             kNDRP2hOK85vPQjw2x5a4Q==
+Generation:             1796720863487409
+Metageneration:         1
+
+## Source manifest unchanged since 08:55 capture?
+source manifest bytes identical to 08:55 copy: True
+source proof.json bytes identical to 08:55 copy: True
+rerun proof.json differs from source proof.json: True
+rerun proof.json rerun_of: run_20261208_085134_82c47795 | attestation_sig equal to source: False | payload equal to source: False
+
+## Final ENV 1 counts
+flight_log_rows,runs
+28,5
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/latest_committed.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_085134_82c47795_manifest.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/manifests/run_20261208_090516_5bd2597a_manifest.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261207_043118_306da31a/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_083825_0fbe23fb/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_084103_7f35bd08/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_085134_82c47795/proposal.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proof.json
+gs://strata-brain-artifacts-curious-ivy-454117-i6/env1/runs/run_20261208_090516_5bd2597a/proposal.json
+env1/runs objects: 7  env1/manifests objects: 3
+
+## ENV 1 revision
+strata-brain-env1-00001-64x	{'latestRevision': True, 'percent': 100, 'revisionName': 'strata-brain-env1-00001-64x'}
