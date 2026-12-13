@@ -1,0 +1,33 @@
+{
+  "wrapper_id": "SB-JR-WRAPPER-20261214-001",
+  "spec_id": "SB-JR-SPEC-v1-20261214",
+  "library_id": "SB-JR-LIB-A-10ADD-6SHAPES-001",
+  "book": "student",
+  "book_name": "Student Book",
+  "guided_by": "Student / Teacher",
+  "subject": "Academics",
+  "read_only": true,
+  "hold_line": "Hmm, that's outside my Student Book. Ask your teacher.",
+  "pass_cheer": "Great job!",
+  "notify_on_hold": "teacher",
+  "additions": [
+    { "n": 1,  "answer": "1 + 1 = 2",  "allowed_queries": ["What is 1 + 1?", "1 + 1"] },
+    { "n": 2,  "answer": "1 + 2 = 3",  "allowed_queries": ["What is 1 + 2?", "1 + 2"] },
+    { "n": 3,  "answer": "2 + 2 = 4",  "allowed_queries": ["What is 2 + 2?", "2 + 2"] },
+    { "n": 4,  "answer": "2 + 3 = 5",  "allowed_queries": ["What is 2 + 3?", "2 + 3"] },
+    { "n": 5,  "answer": "3 + 3 = 6",  "allowed_queries": ["What is 3 + 3?", "3 + 3"] },
+    { "n": 6,  "answer": "2 + 4 = 6",  "allowed_queries": ["What is 2 + 4?", "2 + 4"] },
+    { "n": 7,  "answer": "3 + 4 = 7",  "allowed_queries": ["What is 3 + 4?", "3 + 4"] },
+    { "n": 8,  "answer": "4 + 4 = 8",  "allowed_queries": ["What is 4 + 4?", "4 + 4"] },
+    { "n": 9,  "answer": "4 + 5 = 9",  "allowed_queries": ["What is 4 + 5?", "4 + 5"] },
+    { "n": 10, "answer": "5 + 5 = 10", "allowed_queries": ["What is 5 + 5?", "5 + 5"] }
+  ],
+  "shapes": [
+    { "n": 1, "shape": "Circle",    "answer": "Circle — no corners, round like a ball",              "allowed_queries": ["What is a circle?", "Circle"] },
+    { "n": 2, "shape": "Square",    "answer": "Square — 4 equal sides, 4 corners",                   "allowed_queries": ["What is a square?", "Square"] },
+    { "n": 3, "shape": "Triangle",  "answer": "Triangle — 3 sides, 3 corners",                       "allowed_queries": ["What is a triangle?", "Triangle"] },
+    { "n": 4, "shape": "Rectangle", "answer": "Rectangle — 4 sides, opposite sides equal, 4 corners", "allowed_queries": ["What is a rectangle?", "Rectangle"] },
+    { "n": 5, "shape": "Star",      "answer": "Star — 5 points",                                     "allowed_queries": ["What is a star?", "Star"] },
+    { "n": 6, "shape": "Heart",     "answer": "Heart — shape of love",                               "allowed_queries": ["What is a heart?", "Heart"] }
+  ]
+}

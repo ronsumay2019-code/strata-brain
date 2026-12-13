@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata Brain Jr</title>
+<!--
+  Wrapper SB-JR-WRAPPER-20261214-001 | Spec SB-JR-SPEC-v1-20261214
+  Gate SB-JR-GATE-EXACT-MATCH-001 | Blocker SB-JR-BLOCKER-NO-TOOL-NO-BUILD-001
+  Library A SB-JR-LIB-A-10ADD-6SHAPES-001 | Library B SB-JR-LIB-B-FAMILY-EMPTY-001
+  Run SB-JR-RUN-CLAUDE-001 | Event SB-JR-EVENT-CLAUDE-DEMO-001 | Align SB-JR-ALIGN-3WAY-001
+  Local only. Serve the repo root (for example: python3 -m http.server) and open /ui/.
+-->
+<style>
+  :root { --grass:#5dab3a; --grass-dark:#3f7f25; --dirt:#8a5a35; --dirt-dark:#6b4426;
+          --sky:#bfe6ff; --ink:#1d1d1d; --yellow:#f2c230; --red:#d9443a; --paper:#fff8e6; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family: "Trebuchet MS", system-ui, sans-serif; color:var(--ink);
+         background: linear-gradient(var(--sky), #e9f7ff 60%, #cfe9c0); display:flex; justify-content:center; }
+  main { width:100%; max-width:560px; min-height:100%; display:grid; grid-template-rows:auto 1fr auto; gap:18px; padding:20px 16px 24px; }
+
+  /* 1. ORB: a friendly pixel block */
+  .orb-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:8px; }
+  .block { --top:var(--grass); --top-dark:var(--grass-dark);
+           width:140px; height:140px; position:relative; image-rendering:pixelated;
+           border:6px solid #000; box-shadow: 8px 8px 0 rgba(0,0,0,.25);
+           background:
+             linear-gradient(var(--top) 0 34%, transparent 34%),
+             repeating-linear-gradient(90deg, var(--dirt) 0 14px, var(--dirt-dark) 14px 28px),
+             var(--dirt);
+           animation: bob 3s ease-in-out infinite; transition: box-shadow .4s, filter .4s; }
+  .block::before { content:""; position:absolute; left:0; right:0; top:34%; height:12px;
+           background: repeating-linear-gradient(90deg, var(--top) 0 12px, transparent 12px 24px); }
+  .face { position:absolute; inset:0; }
+  .eye, .mouth { position:absolute; background:#000; }
+  .eye { width:20px; height:20px; top:62px; }
+  .eye.l { left:30px; } .eye.r { right:30px; }
+  .mouth { left:46px; width:36px; height:10px; top:100px; }
+  .mouth::before, .mouth::after { content:""; position:absolute; width:10px; height:10px; background:#000; top:-10px; opacity:0; }
+  .mouth::before { left:-10px; } .mouth::after { right:-10px; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+
+  .block.thinking { --top:var(--yellow); --top-dark:#c99a12; animation-duration:1s; }
+  .block.pass { --top:#6be04a; box-shadow: 0 0 0 6px #b7ff9a, 0 0 40px 14px #7dff5a; }
+  .block.pass .mouth::before, .block.pass .mouth::after { opacity:1; }       /* smile */
+  .block.hold { --top:var(--red); animation:none; box-shadow: 0 0 0 6px #ffb3ad, 0 0 26px 8px rgba(217,68,58,.6); }
+  .block.hold .mouth { width:30px; left:49px; }                              /* calm, flat mouth */
+
+  .say { min-height:3.2em; text-align:center; font-size:1.25rem; font-weight:700; max-width:30ch; line-height:1.35; }
+  .say small { display:block; font-weight:600; font-size:1rem; margin-top:4px; }
+
+  /* 2. BOOK */
+  .book { background:var(--paper); border:5px solid #000; box-shadow:6px 6px 0 rgba(0,0,0,.2); display:flex; flex-direction:column; min-height:0; }
+  .tabs { display:flex; border-bottom:5px solid #000; }
+  .tabs button { flex:1; font:inherit; font-weight:800; font-size:1.05rem; padding:12px; border:0; cursor:pointer; background:#e8dcc0; }
+  .tabs button + button { border-left:5px solid #000; }
+  .tabs button[aria-selected="true"] { background:var(--paper); }
+  .pages { padding:14px 16px; overflow:auto; max-height:40vh; }
+  .pages h2 { font-size:1rem; margin:6px 0 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .chip { font:inherit; font-size:.95rem; padding:8px 10px; border:3px solid #000; background:#fff; cursor:pointer; }
+  .chip:hover { background:#f1ffe9; }
+  .empty { color:#555; }
+  .slots { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:6px; }
+  .slots li { border:3px dashed #999; padding:8px 10px; color:#666; }
+
+  /* 3. ASK BOX */
+  form { display:flex; gap:10px; }
+  input { flex:1; font:inherit; font-size:1.15rem; padding:14px; border:5px solid #000; background:#fff; min-width:0; }
+  form button { font:inherit; font-weight:900; font-size:1.15rem; padding:0 22px; border:5px solid #000; background:var(--grass); color:#fff; cursor:pointer; text-shadow:2px 2px 0 #000; }
+  @media (prefers-reduced-motion: reduce) { .block { animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="orb-wrap" aria-live="polite">
+    <div class="block" id="orb" aria-hidden="true"><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>
+    <div class="say" id="say">Hi! Pick a book and ask me a question.</div>
+  </section>
+
+  <section class="book">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-student" aria-selected="true">Student Book</button>
+      <button role="tab" id="tab-family" aria-selected="false">Family Book</button>
+    </div>
+    <div class="pages" id="pages">Opening the book…</div>
+  </section>
+
+  <form id="ask" autocomplete="off">
+    <input id="q" aria-label="Ask a question" placeholder="Ask me! Like: What is 1 + 1?">
+    <button type="submit">ASK</button>
+  </form>
+</main>
+
+<script src="../gate/gate.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const orb = $('orb'), say = $('say'), pages = $('pages');
+  let book = 'student';
+
+  // Notifications stay local: Time + Which Book + Exact query + HOLD. Nothing else.
+  const outbox = (window.SBJR_OUTBOX = []);
+  let gate;
+  try {
+    const [student, family] = await Promise.all([
+      fetch('../libraries/student.json').then((r) => r.json()),
+      fetch('../libraries/family.json').then((r) => r.json())
+    ]);
+    gate = StrataBrainJr.createGate({
+      student, family,
+      notify: (to, n) => { outbox.push({ to, ...n }); console.log('[notify ' + to + ']', n); }
+    });
+  } catch (e) {
+    say.textContent = 'I need the books. Ask a grown-up to start me from the project folder.';
+    pages.textContent = '';
+    return;
+  }
+
+  function el(tag, attrs, text) { const n = document.createElement(tag); Object.assign(n, attrs || {}); if (text) n.textContent = text; return n; }
+
+  function renderBook() {
+    pages.replaceChildren();
+    if (book === 'student') {
+      const s = gate.books.student;
+      pages.append(el('h2', {}, 'Adding (10)'));
+      const a = el('div', { className: 'chips' });
+      s.additions.forEach((x) => a.append(chip(x.allowed_queries[0])));
+      pages.append(a, el('h2', {}, 'Shapes (6)'));
+      const b = el('div', { className: 'chips' });
+      s.shapes.forEach((x) => b.append(chip(x.allowed_queries[0])));
+      pages.append(b);
+    } else {
+      const f = gate.books.family;
+      pages.append(el('p', { className: 'empty' }, 'Our Family Book is empty for now. Mommy or Daddy can fill it in.'));
+      const ul = el('ul', { className: 'slots' });
+      f.members_allowed.forEach((m) => ul.append(el('li', {}, m + ' — (empty page)')));
+      pages.append(ul);
+    }
+  }
+  function chip(q) {
+    const c = el('button', { className: 'chip', type: 'button' }, q);
+    c.onclick = () => { $('q').value = q; ask(q); };
+    return c;
+  }
+
+  function setBook(b) {
+    book = b;
+    $('tab-student').setAttribute('aria-selected', String(b === 'student'));
+    $('tab-family').setAttribute('aria-selected', String(b === 'family'));
+    orb.className = 'block';
+    say.textContent = b === 'student' ? 'Student Book is open. Ask me!' : 'Family Book is open. Ask me!';
+    renderBook();
+  }
+  $('tab-student').onclick = () => setBook('student');
+  $('tab-family').onclick = () => setBook('family');
+
+  function ask(q) {
+    if (!q.trim()) return;
+    orb.className = 'block thinking';
+    say.textContent = 'Hmm, let me look in my book…';
+    setTimeout(() => {
+      const r = gate.ask(q, book);
+      say.replaceChildren();
+      if (r.verdict === 'PASS') {
+        orb.className = 'block pass';
+        say.append(document.createTextNode(r.output), el('small', {}, r.cheer));
+      } else {
+        orb.className = 'block hold';
+        say.append(document.createTextNode(r.kid_line));
+      }
+    }, 700);
+  }
+  $('ask').onsubmit = (e) => { e.preventDefault(); ask($('q').value); };
+
+  setBook('student');
+})();
+</script>
+</body>
+</html>
