@@ -1,0 +1,18 @@
+{
+  "wrapper_id": "SB-JR-WRAPPER-20261214-001",
+  "spec_id": "SB-JR-SPEC-v1-20261214",
+  "library_id": "SB-JR-LIB-B-FAMILY-EMPTY-001",
+  "book": "family",
+  "book_name": "Family Book",
+  "guided_by": "Parent",
+  "subject": "Family",
+  "read_only": true,
+  "status": "EMPTY",
+  "hold_line": "Hmm, that's outside our Family Book. Ask Mommy / Daddy.",
+  "pass_cheer": "Great job!",
+  "notify_on_hold": "parent",
+  "members_allowed": ["Mommy", "Daddy", "Brothers", "Tito / Tita", "Lolo / Lola"],
+  "fact_format": "[Role] — [Name] — [1 Fact]",
+  "rule": "Do NOT invent names or facts. Only use facts provided by the parent in the fact_format. No facts provided: every family query is HOLD.",
+  "entries": []
+}

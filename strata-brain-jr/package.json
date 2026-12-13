@@ -1,0 +1,13 @@
+{
+  "name": "strata-brain-jr",
+  "version": "1.0.0",
+  "description": "Strata Brain Jr V2: closed read-only library, exact-match Gate and Tool Blocker in plain code. SB-JR-RUN-CLAUDE-001",
+  "license": "MIT",
+  "private": true,
+  "main": "gate/gate.js",
+  "scripts": {
+    "test": "node --test tests/gate.test.js",
+    "spec": "node scripts/run-spec.js"
+  },
+  "engines": { "node": ">=18" }
+}
