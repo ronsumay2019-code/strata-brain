@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I AM STRATA — Env One · Planning</title>
+<style>
+:root{
+  --bg:#050608; --panel:#0B0D11; --raised:#10131A; --line:#1A1E25;
+  --text:#E8EAED; --dim:#8A919C; --hold:#C9A227; --err:#D0675B; --cyan:#00E5FF;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+.label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.hidden{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.card + .card{margin-top:16px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);white-space:nowrap}
+.chip.hold{color:var(--hold);border-color:rgba(201,162,39,.35)}
+.chip.pass{color:var(--cyan);border-color:rgba(0,229,255,.35)}
+.chip.fail{color:var(--err);border-color:rgba(208,103,91,.35)}
+.chip.off{color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.dot.hold{background:var(--hold)} .dot.pass{background:var(--cyan)} .dot.fail{background:var(--err)}
+.btn{height:42px;padding:0 18px;border-radius:12px;font-weight:600;border:1px solid var(--line);background:var(--raised);transition:border-color .2s ease-out,opacity .2s ease-out}
+.btn:hover{border-color:rgba(255,255,255,.28)}
+.btn.solid{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.empty{color:var(--dim);font-size:13px;padding:6px 0}
+.holdnote{color:var(--hold);font-size:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.input,textarea,select{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
+.input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.4)}
+textarea{resize:vertical;min-height:76px;line-height:1.5}
+
+/* frame */
+#app{min-height:100%;display:flex;flex-direction:column;padding:16px 24px 24px;gap:16px}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.14em}
+.brand .s{color:var(--text)} .brand .d{color:var(--dim);font-weight:500;letter-spacing:.08em;font-size:12px}
+.envtag{font-size:12px;color:var(--dim)} .envtag b{color:var(--text);font-weight:600}
+.wrapdisp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+.wrapdisp .mono{color:var(--text);font-size:13px}
+
+/* status indicator */
+.status{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.status .phase{font-weight:700;letter-spacing:.08em;color:var(--hold);font-size:13px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--raised);border:1px solid var(--line);font-size:12px}
+.step .st{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--hold)}
+
+/* grid */
+.grid{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:20px;align-items:start}
+.col{min-width:0}
+
+/* left */
+.list{list-style:none;display:flex;flex-direction:column;gap:4px}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--raised);border:1px solid transparent;font-size:13px}
+.list li .n{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
+.tabs button{flex:1;height:30px;border-radius:8px;font-size:12px;font-weight:600;color:var(--dim)}
+.tabs button[aria-selected="true"]{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+
+/* center */
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.agent{padding:10px 8px;border-radius:12px;background:var(--raised);border:1px solid var(--line);text-align:center;font-weight:600;font-size:13px}
+.agent[aria-pressed="true"]{border-color:rgba(255,255,255,.55);background:#151922}
+.agentrole{font-size:12px;color:var(--dim);min-height:18px;margin-bottom:14px}
+.qrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.qnote{font-size:12px;color:var(--dim);margin-left:auto}
+.out{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-size:13px}
+.out .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.plangrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan{padding:14px;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin-top:10px}
+.plan .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.plan .ph .mono{font-size:13px}
+.plan .meta{font-size:12px;color:var(--dim)}
+.carry{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;font-size:12px;margin-top:8px;align-items:center}
+.carry .mono{color:var(--text)}
+.log{list-style:none;max-height:220px;overflow:auto;font-size:12px}
+.log li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log .t{font-family:var(--mono);color:var(--dim)}
+
+/* right */
+.tool{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin-top:6px;opacity:.45;transition:opacity .3s ease-out,border-color .3s ease-out}
+.tool.lit{opacity:1;border-color:rgba(201,162,39,.45)}
+.tool .tn{font-weight:600;font-size:13px}
+.tool .ts{font-size:11px;color:var(--dim)}
+.gate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.gate:last-child{border-bottom:0}
+.gate .why{font-size:11px;color:var(--dim)}
+.rules{font-size:12px;color:var(--dim);line-height:1.6}
+.rules b{color:var(--text);font-weight:600}
+.core{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.02em;margin-top:10px;line-height:1.7}
+
+@media (max-width:1180px){.grid{grid-template-columns:1fr 1fr}.col.center{grid-column:1 / -1;order:-1}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.plangrid{grid-template-columns:1fr}.agents{grid-template-columns:repeat(2,1fr)}.steps{margin-left:0}#app{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="s">I AM STRATA</span><span class="d">STRATA BRAIN</span></div>
+    <div class="envtag"><b>Env One</b> · Planning only · Env Two <span class="holdnote">HOLD</span></div>
+    <div class="wrapdisp" id="wrapDisp">Wrapper ID <span class="mono" id="wrapDispVal">— Keeper supplies</span></div>
+  </header>
+
+  <section class="status" id="status" aria-label="Status indicator">
+    <span class="dot hold"></span>
+    <span class="phase" id="phase">PLANNING — No Acceptance Yet</span>
+    <div class="steps">
+      <div class="step" data-step="query"><span>One Query</span><span class="st" id="stQuery">HOLD</span></div>
+      <div class="step" data-step="acceptance"><span>One Acceptance</span><span class="st">HOLD</span></div>
+      <div class="step" data-step="run"><span>One Full Run</span><span class="st">HOLD</span></div>
+      <div class="step" data-step="product"><span>One Finish and Tested Product</span><span class="st">HOLD</span></div>
+    </div>
+  </section>
+
+  <main class="grid">
+    <!-- LEFT -->
+    <aside class="col left" id="left">
+      <div class="card" id="folders">
+        <div class="cardhead"><span class="label">Folders</span></div>
+        <ul class="list">
+          <li><span>Plans</span><span class="n" id="fPlans">0</span></li>
+          <li><span>Query drafts</span><span class="n" id="fQueries">0</span></li>
+          <li><span>Acceptance</span><span class="chip hold">HOLD · Env Two</span></li>
+          <li><span>Proof</span><span class="chip hold">HOLD · Env Two</span></li>
+          <li><span>Evidence</span><span class="chip hold">HOLD · Env Two</span></li>
+        </ul>
+        <div class="cardhead" style="margin:16px 0 8px"><span class="label">Features</span></div>
+        <ul class="list">
+          <li><span>Planner</span><span class="chip off">On</span></li>
+          <li><span>Strength routing</span><span class="chip off">On</span></li>
+          <li><span>Tool Blocker</span><span class="chip off">On</span></li>
+          <li><span>Coded Gate</span><span class="chip off">On</span></li>
+          <li><span>Jira</span><span class="chip hold">HOLD</span></li>
+        </ul>
+      </div>
+
+      <div class="card" id="calendar">
+        <div class="cardhead"><span class="label">Calendar</span><span class="chip hold">HOLD · not connected</span></div>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-cal="upcoming">Upcoming</button>
+          <button role="tab" aria-selected="false" data-cal="done">Done</button>
+          <button role="tab" aria-selected="false" data-cal="next">Next</button>
+        </div>
+        <div id="calList"></div>
+        <div id="calDetail" class="out hidden"></div>
+        <p class="dim" style="font-size:11px;margin-top:8px">Visibility only. No sync. No events or meeting links are created here.</p>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <section class="col center" id="center">
+      <div class="card" id="planner">
+        <div class="cardhead">
+          <div><div class="label">Planner</div><div style="font-size:20px;font-weight:600;margin-top:2px">Build scope</div></div>
+          <span class="chip hold">Env One never builds</span>
+        </div>
+
+        <div class="label" style="margin-bottom:8px">Agent</div>
+        <div class="agents" role="group" aria-label="Agent selector" id="agents"></div>
+        <div class="agentrole" id="agentRole"></div>
+
+        <div class="field">
+          <label class="label" for="query">Query · managed by Meta AI</label>
+          <textarea id="query" placeholder="Initial draft, general question or direction. This does not start a build."></textarea>
+        </div>
+        <div class="qrow">
+          <button class="btn" id="queryBtn">Save query draft</button>
+          <button class="btn solid" id="planBtn">Plan</button>
+          <span class="qnote">Meta AI connection <span class="holdnote">HOLD</span></span>
+        </div>
+        <div class="out hidden" id="queryOut"></div>
+
+        <form class="hidden" id="planForm" autocomplete="off" style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px">
+          <div class="plangrid">
+            <div class="field">
+              <label class="label" for="wrapperId">Wrapper ID · Keeper supplies</label>
+              <input class="input mono" id="wrapperId" value="" spellcheck="false" autocapitalize="off" autocorrect="off">
+            </div>
+            <div class="field">
+              <label class="label" for="buildType">What is being built</label>
+              <select id="buildType"><option value="website">Website</option><option value="portal">Portal</option><option value="system">System</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="jobType">Job</label>
+            <select id="jobType">
+              <option value="build">Build</option>
+              <option value="pr">PR</option>
+              <option value="docs">Documentation</option>
+              <option value="social">Social / outreach / positioning / campaign</option>
+              <option value="draft">Draft query</option>
+              <option value="audit">Gatekeeper / audit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="spec">Spec</label>
+            <textarea id="spec" placeholder="What the website, portal or system must do."></textarea>
+          </div>
+          <div class="qrow">
+            <button class="btn solid" type="submit" id="savePlan">Save plan (no build)</button>
+            <button class="btn" type="button" id="cancelPlan">Close</button>
+          </div>
+          <div class="out hidden" id="planOut"></div>
+        </form>
+      </div>
+
+      <div class="card" id="plans">
+        <div class="cardhead"><span class="label">Plans</span><span class="dim" style="font-size:12px">Saved in this browser only</span></div>
+        <div id="planList"></div>
+      </div>
+
+      <div class="card" id="logCard">
+        <div class="cardhead"><span class="label">Planning log</span><span class="dim" style="font-size:12px">Append-only, this browser</span></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <aside class="col right" id="right">
+      <div class="card" id="outreach">
+        <div class="cardhead"><span class="label">Outreach · ChatGPT</span><span class="chip hold">HOLD · not connected</span></div>
+        <div class="empty" id="outreachList">No social tasks or projects connected.</div>
+      </div>
+
+      <div class="card" id="tools">
+        <div class="cardhead"><span class="label">Tools</span><span class="dim" style="font-size:11px">Light only when the spec needs them</span></div>
+        <div id="toolList"></div>
+      </div>
+
+      <div class="card" id="gateCard">
+        <div class="cardhead"><span class="label">Tool Blocker + Coded Gate</span></div>
+        <div id="gateList"></div>
+        <div class="core">Brain calling, not tool calling.<br>Don't Chat. Don't Call. Check The Nodes.</div>
+      </div>
+
+      <div class="card" id="roles">
+        <div class="cardhead"><span class="label">Strengths · routing guard</span></div>
+        <div class="rules" id="rulesList"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= Core rules (pure, testable) ================= */
+var ENV = 'ONE';
+
+var AGENTS = ['Meta AI','Claude','ChatGPT','Gemini'];
+var ROLE = {
+  'Meta AI':'Draft queries · policy-driven Gatekeeper / auditor · documentation. No build.',
+  'Claude':'One builder only · PR manager.',
+  'ChatGPT':'Social / outreach / positioning / campaigns only. No code build.',
+  'Gemini':'Every build that touches the Google environment only.'
+};
+var JOB_LABEL = {
+  draft:'Draft query', audit:'Gatekeeper / audit', docs:'Documentation',
+  build:'Build', pr:'PR', social:'Social / outreach', build_google:'Build in Google environment'
+};
+var OWNER = {
+  draft:'Meta AI', audit:'Meta AI', docs:'Meta AI',
+  build:'Claude', pr:'Claude', social:'ChatGPT', build_google:'Gemini'
+};
+var GOOGLE_RX = /\b(google|gcp|firebase|cloud run|bigquery|gcs|vertex|gemini|app engine|google workspace|google drive|google sheets)\b/i;
+
+function touchesGoogle(spec){ return GOOGLE_RX.test(String(spec||'')); }
+
+function classifyJob(job, spec){
+  if (!OWNER.hasOwnProperty(job)) return null;
+  if (job === 'build' && touchesGoogle(spec)) return 'build_google';
+  return job;
+}
+
+/* Routing guard: the job goes to the agent's strength side, or the Gate HOLDs and reroutes. */
+function route(agent, job, spec){
+  var k = classifyJob(job, spec);
+  if (!k || AGENTS.indexOf(agent) < 0) return {verdict:'HOLD', requested:agent, job:job, reroute:null, reason:'Unknown agent or job'};
+  var owner = OWNER[k];
+  if (agent === owner) return {verdict:'PASS', requested:agent, job:k, assigned:owner, reroute:null, reason:JOB_LABEL[k]+' is '+owner+"'s strength."};
+  return {verdict:'HOLD', requested:agent, job:k, assigned:owner, reroute:owner,
+          reason:agent+' outside strength. '+JOB_LABEL[k]+' reroutes to '+owner+'.'};
+}
+
+/* Wrapper ID: Keeper's exact string. Never generated, trimmed, renamed or reformatted. */
+function hasWrapper(v){ return typeof v === 'string' && v.replace(/\s/g,'').length > 0; }
+function carry(v){
+  return {
+    envOne:{ wrapperId:v, planningId:v },
+    envTwo:{ runId:v, jobId:v, acceptanceContract:v, status:'HOLD' },
+    receiptId:'HOLD · Env Two'
+  };
+}
+
+/* Tools: light only when the spec needs them. None is connected. */
+var TOOLS = [
+  {id:'github',  name:'GitHub · repos',      connected:false},
+  {id:'netlify', name:'Netlify accounts',    connected:false},
+  {id:'backend', name:'Backend servers',     connected:false}
+];
+function toolsNeeded(plan){
+  var need = {github:false, netlify:false, backend:false};
+  if (!plan) return need;
+  var s = String(plan.spec||'');
+  var codeJob = plan.job === 'build' || plan.job === 'pr';
+  if (codeJob) need.github = true;
+  if (codeJob && (plan.buildType === 'website' || /\b(netlify|website|landing page)\b/i.test(s))) need.netlify = true;
+  if (codeJob && (plan.buildType === 'system' || /\b(server|backend|api|database|auth)\b/i.test(s))) need.backend = true;
+  if (/\b(github|repo|repos)\b/i.test(s)) need.github = true;
+  return need;
+}
+
+/* Tool Blocker: no tool call outside Brain. Nothing is executed in Env One. */
+function callTool(toolId, caller){
+  if (caller !== 'Brain') return {verdict:'BLOCKED', tool:toolId, caller:caller, reason:'No tool call outside Brain'};
+  var t = TOOLS.filter(function(x){return x.id===toolId;})[0];
+  if (!t) return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Unknown tool'};
+  if (ENV === 'ONE') return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Env One is planning only. No tool runs.'};
+  if (!t.connected) return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Not connected'};
+  return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Env Two HOLD'};
+}
+
+/* Coded Gate: no build without Acceptance. No Wrapper, No Output. Missing proof = HOLD, not PASS. */
+function gate(ctx){
+  ctx = ctx || {};
+  var checks = [
+    hasWrapper(ctx.wrapperId)
+      ? {id:'wrapper', name:'Wrapper ID', verdict:'PASS', why:'Supplied by Keeper'}
+      : {id:'wrapper', name:'Wrapper ID', verdict:'HOLD', why:'No Wrapper, No Output'},
+    ctx.acceptance === true && ENV !== 'ONE'
+      ? {id:'acceptance', name:'Acceptance', verdict:'PASS', why:''}
+      : {id:'acceptance', name:'Acceptance', verdict:'HOLD', why:'No build without Acceptance'},
+    ctx.proof === true && ENV !== 'ONE'
+      ? {id:'proof', name:'Proof', verdict:'PASS', why:''}
+      : {id:'proof', name:'Proof', verdict:'HOLD', why:'Missing proof = HOLD, not PASS'},
+    {id:'tool', name:'Tool Blocker', verdict:'ON', why:'No tool call outside Brain'},
+    {id:'env', name:'Build in Env One', verdict:'BLOCKED', why:'Env One is planning only'}
+  ];
+  var canBuild = ENV !== 'ONE' && checks[0].verdict==='PASS' && checks[1].verdict==='PASS' && checks[2].verdict==='PASS';
+  return {canBuild:canBuild, checks:checks};
+}
+function requestBuild(ctx){
+  var g = gate(ctx);
+  return {verdict: g.canBuild ? 'PASS' : 'HOLD', built:false, gate:g};
+}
+
+/* Meta AI drafts a query from the Plan. Deterministic template; no model is connected. */
+function draftFromPlan(p){
+  var r = route(p.agent, p.job, p.spec);
+  return 'Plan ' + p.wrapperId + ': ' + JOB_LABEL[r.job||p.job] + ' for a ' + p.buildType + '. Scope: ' +
+         (String(p.spec||'').trim() || '(no spec yet)') + ' Route: ' + (r.assigned||'HOLD') +
+         '. Env One planning only. No build until Acceptance.';
+}
+
+/* ================= State (this browser only) ================= */
+var KEY = 'strata.envone.v1';
+var mem = {plans:[], queries:[], log:[]};
+var store = {
+  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[]; } }catch(e){} },
+  save:function(){ try{ window.localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+};
+var selectedAgent = 'Meta AI';
+var calTab = 'upcoming';
+var CALENDAR_EVENTS = []; /* Not connected. Nothing is invented. */
+
+function now(){
+  var d = new Date();
+  return {local:d.toLocaleString(), utc:d.toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')};
+}
+function addLog(kind, text){
+  var t = now();
+  mem.log.push({seq:mem.log.length+1, kind:kind, text:text, local:t.local, tz:t.tz, utc:t.utc});
+  store.save();
+}
+
+/* ================= Rendering ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function chip(v){
+  var cls = v==='PASS' ? 'pass' : (v==='BLOCKED' ? 'fail' : (v==='ON' ? 'off' : 'hold'));
+  return '<span class="chip '+cls+'">'+esc(v)+'</span>';
+}
+
+function renderAgents(){
+  $('agents').innerHTML = AGENTS.map(function(a){
+    return '<button class="agent" type="button" data-agent="'+esc(a)+'" aria-pressed="'+(a===selectedAgent)+'">'+esc(a)+'</button>';
+  }).join('');
+  $('agentRole').textContent = ROLE[selectedAgent];
+}
+
+function renderCalendar(){
+  var tabs = document.querySelectorAll('[data-cal]');
+  for (var i=0;i<tabs.length;i++) tabs[i].setAttribute('aria-selected', String(tabs[i].getAttribute('data-cal')===calTab));
+  var evs = CALENDAR_EVENTS.filter(function(e){ return e.bucket===calTab; });
+  if (!evs.length){
+    $('calList').innerHTML = '<div class="empty">No '+calTab+' events. Calendar not connected · <span class="holdnote">HOLD</span></div>';
+    $('calDetail').classList.add('hidden');
+    return;
+  }
+  $('calList').innerHTML = '<ul class="list">'+evs.map(function(e,i){
+    return '<li><button type="button" data-ev="'+i+'" style="text-align:left;flex:1">'+esc(e.title)+'</button><span class="n">'+esc(e.when)+'</span></li>';
+  }).join('')+'</ul>';
+}
+function showEvent(e){
+  var link = e.link ? '<a href="'+esc(e.link)+'" target="_blank" rel="noopener" style="color:var(--text)">Meeting link</a>' : '<span class="dim">Meeting link not available. Visibility only.</span>';
+  $('calDetail').innerHTML = '<b>'+esc(e.title)+'</b><div class="dim">'+esc(e.when)+'</div><div style="margin-top:6px">'+esc(e.details||'')+'</div><div style="margin-top:6px">'+link+'</div>';
+  $('calDetail').classList.remove('hidden');
+}
+
+function currentPlan(){ return mem.plans.length ? mem.plans[mem.plans.length-1] : null; }
+
+function renderTools(){
+  var need = toolsNeeded(currentPlan());
+  $('toolList').innerHTML = TOOLS.map(function(t){
+    var lit = need[t.id];
+    return '<div class="tool'+(lit?' lit':'')+'" data-tool="'+t.id+'" data-lit="'+lit+'">'+
+      '<div><div class="tn">'+esc(t.name)+'</div><div class="ts">'+(lit?'Needed by spec':'Not needed')+' · not connected</div></div>'+
+      '<span class="chip '+(lit?'hold':'off')+'">'+(lit?'HOLD':'DARK')+'</span></div>';
+  }).join('');
+}
+
+function renderGate(){
+  var p = currentPlan();
+  var g = gate({wrapperId: p ? p.wrapperId : ''});
+  $('gateList').innerHTML = g.checks.map(function(c){
+    return '<div class="gate" data-check="'+c.id+'"><div><div>'+esc(c.name)+'</div><div class="why">'+esc(c.why)+'</div></div>'+chip(c.verdict)+'</div>';
+  }).join('');
+}
+
+function renderRules(){
+  $('rulesList').innerHTML = AGENTS.map(function(a){ return '<div style="margin-bottom:8px"><b>'+esc(a)+'</b> · '+esc(ROLE[a])+'</div>'; }).join('') +
+    '<div style="margin-top:10px"><b>PR</b> · Claude. <b>Documentation</b> · Meta AI as Gatekeeper, so the builder never documents its own build. <b>Jira</b> · <span class="holdnote">HOLD</span></div>' +
+    '<div style="margin-top:8px">A job sent to an agent\'s weak side is HOLD and rerouted.</div>';
+}
+
+function renderPlans(){
+  $('fPlans').textContent = String(mem.plans.length);
+  $('fQueries').textContent = String(mem.queries.length);
+  $('stQuery').textContent = mem.queries.length ? 'DRAFTING' : 'HOLD';
+  var p = currentPlan();
+  $('wrapDispVal').textContent = p ? p.wrapperId : '— Keeper supplies';
+  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan.</div>'; return; }
+  $('planList').innerHTML = mem.plans.slice().reverse().map(function(p){
+    var r = p.route, c = carry(p.wrapperId);
+    return '<div class="plan" data-plan="'+p.seq+'">'+
+      '<div class="ph"><span class="mono" data-wrapper>'+esc(p.wrapperId)+'</span>'+
+        '<span class="chip off">'+esc(p.buildType)+'</span>'+
+        '<span class="chip off">'+esc(JOB_LABEL[r.job]||p.job)+'</span>'+
+        '<span class="chip '+(r.verdict==='PASS'?'pass':'hold')+'">Route '+esc(r.verdict)+'</span>'+
+        '<span class="chip hold">Build HOLD</span></div>'+
+      '<div class="meta">'+esc(r.reason)+(r.reroute?' Requested: '+esc(r.requested)+'.':'')+' Monitored for the acceptance contract carrier: '+esc(r.assigned||'HOLD')+'.</div>'+
+      (p.spec ? '<div style="font-size:13px;margin-top:6px">'+esc(p.spec)+'</div>' : '')+
+      '<div class="carry">'+
+        '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+esc(c.envOne.wrapperId)+'</span>'+
+        '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+esc(c.envTwo.runId)+' <span class="holdnote">HOLD</span></span>'+
+        '<span class="dim">Env Two</span><span>Receipt ID</span><span class="holdnote">HOLD · not built</span>'+
+      '</div>'+
+      '<div class="dim" style="font-size:11px;margin-top:8px">'+esc(p.local)+' '+esc(p.tz)+'</div></div>';
+  }).join('');
+}
+
+function renderLog(){
+  if (!mem.log.length){ $('log').innerHTML = '<li><span></span><span></span><span class="dim">No entries yet.</span></li>'; return; }
+  $('log').innerHTML = mem.log.slice().reverse().map(function(e){
+    return '<li><span class="t">#'+e.seq+'</span><span class="t">'+esc(e.local)+'</span><span>'+esc(e.text)+'</span></li>';
+  }).join('');
+}
+
+function renderAll(){ renderAgents(); renderCalendar(); renderTools(); renderGate(); renderRules(); renderPlans(); renderLog(); }
+
+/* ================= Actions ================= */
+function out(el, html){ el.innerHTML = html; el.classList.remove('hidden'); }
+
+function saveQuery(){
+  var text = $('query').value;
+  if (!text.trim()){ out($('queryOut'), '<span class="holdnote">HOLD</span> Empty query. Nothing saved.'); return {saved:false}; }
+  var t = now();
+  var q = {seq:mem.queries.length+1, text:text, managedBy:'Meta AI', agentSelected:selectedAgent, build:false, local:t.local, tz:t.tz, utc:t.utc};
+  mem.queries.push(q);
+  addLog('query', 'Query draft #'+q.seq+' saved (Meta AI manages). No build.');
+  var b = requestBuild({wrapperId: currentPlan() ? currentPlan().wrapperId : ''});
+  out($('queryOut'), '<div class="row">'+chip('HOLD')+'<span>Saved as planning draft #'+q.seq+'. Meta AI is not connected, so no answer is shown. Build: '+esc(b.verdict)+'.</span></div>');
+  renderPlans(); renderLog();
+  return {saved:true, query:q, build:b};
+}
+
+function openPlan(){
+  $('planForm').classList.remove('hidden');
+  $('wrapperId').value = '';           /* Always empty when Plan is triggered. Keeper supplies it. */
+  $('spec').value = '';
+  $('planOut').classList.add('hidden');
+  $('wrapperId').focus();
+  addLog('plan', 'Plan opened. Wrapper ID empty, waiting for Keeper.');
+  renderLog();
+}
+
+function savePlan(ev){
+  if (ev) ev.preventDefault();
+  var wrapperId = $('wrapperId').value; /* exact string, no trim, no reformat */
+  if (!hasWrapper(wrapperId)){
+    addLog('gate', 'Plan not saved: No Wrapper, No Output.');
+    out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>No Wrapper, No Output. Keeper types the Wrapper ID.</span></div>');
+    renderLog();
+    return {saved:false, verdict:'HOLD'};
+  }
+  var t = now();
+  var p = {seq:mem.plans.length+1, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
+           spec:$('spec').value, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc};
+  p.route = route(p.agent, p.job, p.spec);
+  p.tools = toolsNeeded(p);
+  mem.plans.push(p);
+  addLog('plan', 'Plan #'+p.seq+' saved under '+wrapperId+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
+  var draft = draftFromPlan(p);
+  $('query').value = draft;
+  out($('planOut'), '<div class="row">'+chip(p.route.verdict==='PASS'?'PASS':'HOLD')+'<span>Route: '+esc(p.route.reason)+'</span></div>'+
+    '<div class="row" style="margin-top:6px">'+chip('HOLD')+'<span>Build: Env One never builds. Query box now holds a draft from this Plan.</span></div>');
+  store.save();
+  renderAll();
+  return {saved:true, plan:p, draft:draft};
+}
+
+/* ================= Wire up ================= */
+store.load();
+renderAll();
+
+$('agents').addEventListener('click', function(e){
+  var b = e.target.closest('[data-agent]'); if (!b) return;
+  selectedAgent = b.getAttribute('data-agent'); renderAgents();
+});
+document.querySelector('#calendar .tabs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-cal]'); if (!b) return;
+  calTab = b.getAttribute('data-cal'); renderCalendar();
+});
+$('calList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-ev]'); if (!b) return;
+  var evs = CALENDAR_EVENTS.filter(function(x){ return x.bucket===calTab; });
+  showEvent(evs[+b.getAttribute('data-ev')]);
+});
+$('queryBtn').addEventListener('click', saveQuery);
+$('planBtn').addEventListener('click', openPlan);
+$('planForm').addEventListener('submit', savePlan);
+$('cancelPlan').addEventListener('click', function(){ $('planForm').classList.add('hidden'); });
+
+/* Read-only handle for coded tests. */
+window.StrataEnvOne = Object.freeze({
+  ENV:ENV, AGENTS:AGENTS.slice(), OWNER:Object.freeze(Object.assign({},OWNER)),
+  route:route, classifyJob:classifyJob, carry:carry, hasWrapper:hasWrapper,
+  toolsNeeded:toolsNeeded, callTool:callTool, gate:gate, requestBuild:requestBuild,
+  draftFromPlan:draftFromPlan, state:function(){ return JSON.parse(JSON.stringify(mem)); }
+});
+})();
+</script>
+</body>
+</html>
