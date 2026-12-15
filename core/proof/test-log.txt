@@ -1,0 +1,36 @@
+Wrapper ID: One-Run-Meta-001
+Strata Brain Core: Gate test log
+Run at (UTC): 2026-12-15T18:53:51.547Z
+Node: v22.23.5
+Command: node --test --test-reporter=spec core/tests/gate.test.mjs
+Source digest (sha256 of the file list below): 2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a
+  c321a0d80833accce1a65d8609c1e394689d6d0011e32f91338d0c44835fa554  core/crack/try-to-crack.mjs
+  562ef4e0cf4eb879e0ba477f4f4b1058f1d0eb9890225444862b83557fa7f56a  core/gate/brain.mjs
+  422e8fff9da415aa2534d6037a7e7592ed90dea7844d8169f97b72644a06358f  core/gate/canonical.mjs
+  1551cbc3ec7f265a88f54a595431c91974552499934859dbde6ed28b578cb37e  core/gate/gate.mjs
+  2cae6abd77c5f491a7b3d45f1e73cd085189011fe4d1b05a4b348f143bc84fb9  core/gate/index.mjs
+  12ed4d2a072c6cabd6c077c0e4701f9cd8a9c8555e28f9e0f7a6127335bb652d  core/gate/proof.mjs
+  3629d9a3e937122db9c5dc2aa528a1f0e22bfbe43019d8ae83b005bb2dcc016b  core/gate/trace.mjs
+  cd7d69c979b151357db237f691af770ad9f2c1f5325b88449f86ee81e15fba2e  core/gate/wrapper.mjs
+  4cef27f18c8aa711127b9b8f24b52610ca706eac1a0a948bb576e6ef686aaf42  core/tests/gate.test.mjs
+
+✔ 01 Wrapper ID is exactly One-Run-Meta-001 and every Core file carries it in its header (2.47304ms)
+✔ 02 A renamed or reformatted Wrapper ID is BLOCKED (exact match only) (3.840101ms)
+✔ 03 No Wrapper, No Output: a missing Wrapper ID is BLOCKED and the action never runs (0.649955ms)
+✔ 04 Missing or loose acceptance is HOLD (only the Keeper's exact "ACCEPTANCE MADE" counts) (0.514345ms)
+✔ 05 Missing proof = HOLD, not PASS (0.578679ms)
+✔ 06 Proof whose hash does not match its content is HOLD (0.319138ms)
+✔ 07 Brain calling, not tool calling: an agent calling directly is BLOCKED; the Brain calling on its proposal passes (0.469856ms)
+✔ 08 A complete request PASSes, runs the action exactly once, and the output carries the Wrapper ID (1.178567ms)
+✔ 09 Every decision (PASS, HOLD, BLOCKED) is logged with the Wrapper ID and the chain verifies (0.940663ms)
+✔ 10 A trace you cannot hide: editing, deleting or reordering a logged entry is detected (1.201185ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.027849
+
+RESULT: PASS 10/10

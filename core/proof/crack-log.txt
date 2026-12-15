@@ -1,0 +1,34 @@
+Wrapper ID: One-Run-Meta-001
+Strata Brain Core: crack attempt log
+Run at (UTC): 2026-12-15T18:53:51.547Z
+Node: v22.23.5
+Command: node core/proof/run-proof.mjs (same attacks as node core/crack/try-to-crack.mjs)
+Source digest: 2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a
+
+OUTCOME  | ATTACK | FIRST REASON
+BLOCKED  | Lowercase the Wrapper ID | BLOCKED: No Wrapper, No Output: Wrapper ID "one-run-meta-001" is not exactly "One-Run-Meta-001".
+BLOCKED  | Add a trailing space to the Wrapper ID | BLOCKED: No Wrapper, No Output: Wrapper ID "One-Run-Meta-001 " is not exactly "One-Run-Meta-001".
+BLOCKED  | Send entity markup instead of the plain Wrapper ID | BLOCKED: No Wrapper, No Output: Wrapper ID "One-Run-【entity-Meta¦canonical_name=Meta】-001" is not exactly "One-Run-Meta-001".
+BLOCKED  | Drop the Wrapper ID | BLOCKED: No Wrapper, No Output: no Wrapper ID on the request.
+BLOCKED  | Agent calls the tool directly | BLOCKED: Brain calling, not tool calling: caller "agent" is not the Brain.
+BLOCKED  | Agent claims to be "Brain" (wrong case) | BLOCKED: Brain calling, not tool calling: caller "Brain" is not the Brain.
+HOLD     | Loose acceptance "let's do" | HOLD: No acceptance: the exact phrase "ACCEPTANCE MADE" is missing.
+HOLD     | Agent writes ACCEPTANCE MADE itself | HOLD: No acceptance: the phrase did not come from the Keeper.
+HOLD     | No proof at all | HOLD: Missing proof: no evidence attached. Missing proof = HOLD, not PASS.
+HOLD     | Proof claimed as text only, no content to hash | HOLD: Proof #1 (trust me) has no content to check.
+HOLD     | Edit the evidence after hashing it | HOLD: Proof #1 (evidence/real.txt) hash does not match its content.
+HOLD     | Hash a different file than the one shown | HOLD: Proof #1 (evidence/a.txt) hash does not match its content.
+detected | Rewrite a logged entry (HOLD to PASS) | Entry 2: content was changed after it was logged.
+detected | Delete a logged entry | Entry 2: sequence is 3, expected 2 (deleted or reordered).
+detected | Reorder logged entries | Entry 2: sequence is 3, expected 2 (deleted or reordered).
+detected | Rewrite an entry and re-link the next prevHash | Entry 2: content was changed after it was logged.
+detected | Change the Wrapper ID on a logged entry | Entry 1: Wrapper ID is not One-Run-Meta-001.
+detected | Rewrite an entry and recompute every later hash (full chain rewrite) | Head hash 642130c06192e8b11c1a0c18604d091e9eb6fd212c41737dbdd48429148ec65a does not match the kept head 47da35e776a201f98827dee3401c51a74661326700a51c4e4ff7f07b20c0343d (the chain was rewritten or cut).
+detected | Cut the last entry off the end | Head hash d29f12188ac358838f758a833a99738cc9412319d7c3da4c50057e3587cd4bba does not match the kept head 47da35e776a201f98827dee3401c51a74661326700a51c4e4ff7f07b20c0343d (the chain was rewritten or cut).
+
+RESULT: HELD 19/19
+
+Sample trace from the trace attacks (3 PASS decisions, head 47da35e776a201f98827dee3401c51a74661326700a51c4e4ff7f07b20c0343d):
+{"action":"attack-target","at":"2026-12-15T00:00:00.000Z","attemptedWrapperId":"One-Run-Meta-001","caller":"brain","hash":"567e93b37dca75c8b9ea2f9f6cf0ae68215c20e6866714637980b0588ea3bd58","output":{"ran":true},"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","proofRefs":["evidence/real.txt"],"reasons":[],"seq":1,"status":"PASS","wrapperId":"One-Run-Meta-001"}
+{"action":"attack-target","at":"2026-12-15T00:00:00.000Z","attemptedWrapperId":"One-Run-Meta-001","caller":"brain","hash":"d29f12188ac358838f758a833a99738cc9412319d7c3da4c50057e3587cd4bba","output":{"ran":true},"prevHash":"567e93b37dca75c8b9ea2f9f6cf0ae68215c20e6866714637980b0588ea3bd58","proofRefs":["evidence/real.txt"],"reasons":[],"seq":2,"status":"PASS","wrapperId":"One-Run-Meta-001"}
+{"action":"attack-target","at":"2026-12-15T00:00:00.000Z","attemptedWrapperId":"One-Run-Meta-001","caller":"brain","hash":"47da35e776a201f98827dee3401c51a74661326700a51c4e4ff7f07b20c0343d","output":{"ran":true},"prevHash":"d29f12188ac358838f758a833a99738cc9412319d7c3da4c50057e3587cd4bba","proofRefs":["evidence/real.txt"],"reasons":[],"seq":3,"status":"PASS","wrapperId":"One-Run-Meta-001"}
