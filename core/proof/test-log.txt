@@ -1,6 +1,6 @@
 Wrapper ID: One-Run-Meta-001
 Strata Brain Core: Gate test log
-Run at (UTC): 2026-12-15T18:53:51.547Z
+Run at (UTC): 2026-12-15T18:55:20.491Z
 Node: v22.23.5
 Command: node --test --test-reporter=spec core/tests/gate.test.mjs
 Source digest (sha256 of the file list below): 2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a
@@ -14,16 +14,16 @@ Source digest (sha256 of the file list below): 2364a809a1f796039f776e1ca0d65733e
   cd7d69c979b151357db237f691af770ad9f2c1f5325b88449f86ee81e15fba2e  core/gate/wrapper.mjs
   4cef27f18c8aa711127b9b8f24b52610ca706eac1a0a948bb576e6ef686aaf42  core/tests/gate.test.mjs
 
-✔ 01 Wrapper ID is exactly One-Run-Meta-001 and every Core file carries it in its header (2.47304ms)
-✔ 02 A renamed or reformatted Wrapper ID is BLOCKED (exact match only) (3.840101ms)
-✔ 03 No Wrapper, No Output: a missing Wrapper ID is BLOCKED and the action never runs (0.649955ms)
-✔ 04 Missing or loose acceptance is HOLD (only the Keeper's exact "ACCEPTANCE MADE" counts) (0.514345ms)
-✔ 05 Missing proof = HOLD, not PASS (0.578679ms)
-✔ 06 Proof whose hash does not match its content is HOLD (0.319138ms)
-✔ 07 Brain calling, not tool calling: an agent calling directly is BLOCKED; the Brain calling on its proposal passes (0.469856ms)
-✔ 08 A complete request PASSes, runs the action exactly once, and the output carries the Wrapper ID (1.178567ms)
-✔ 09 Every decision (PASS, HOLD, BLOCKED) is logged with the Wrapper ID and the chain verifies (0.940663ms)
-✔ 10 A trace you cannot hide: editing, deleting or reordering a logged entry is detected (1.201185ms)
+✔ 01 Wrapper ID is exactly One-Run-Meta-001 and every Core file carries it in its header (1.798657ms)
+✔ 02 A renamed or reformatted Wrapper ID is BLOCKED (exact match only) (2.742241ms)
+✔ 03 No Wrapper, No Output: a missing Wrapper ID is BLOCKED and the action never runs (0.411068ms)
+✔ 04 Missing or loose acceptance is HOLD (only the Keeper's exact "ACCEPTANCE MADE" counts) (0.321659ms)
+✔ 05 Missing proof = HOLD, not PASS (0.329232ms)
+✔ 06 Proof whose hash does not match its content is HOLD (0.153331ms)
+✔ 07 Brain calling, not tool calling: an agent calling directly is BLOCKED; the Brain calling on its proposal passes (0.324494ms)
+✔ 08 A complete request PASSes, runs the action exactly once, and the output carries the Wrapper ID (0.905729ms)
+✔ 09 Every decision (PASS, HOLD, BLOCKED) is logged with the Wrapper ID and the chain verifies (0.595628ms)
+✔ 10 A trace you cannot hide: editing, deleting or reordering a logged entry is detected (0.703114ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -31,6 +31,6 @@ Source digest (sha256 of the file list below): 2364a809a1f796039f776e1ca0d65733e
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 128.027849
+ℹ duration_ms 86.677082
 
 RESULT: PASS 10/10
