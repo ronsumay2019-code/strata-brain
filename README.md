@@ -101,14 +101,16 @@ Gate checklist for this run, Wrapper ID One-Run-Meta-001. Each line is PASS only
 | Gate line | Status | Evidence or what is missing |
 | --- | --- | --- |
 | Coded | PASS | [`core/gate/`](core/gate/) |
-| Tested 10/10 | PASS on this branch | [`core/proof/test-log.txt`](core/proof/test-log.txt) |
-| Crack attempts | PASS on this branch, all held | [`core/proof/crack-log.txt`](core/proof/crack-log.txt) |
+| Repo | PASS: PUBLIC | https://github.com/ronsumay2019-code/strata-brain opens without signing in |
+| Branch | PASS: `main`, PR #9 merged | [PR #9](https://github.com/ronsumay2019-code/strata-brain/pull/9), merge commit [63f693c](https://github.com/ronsumay2019-code/strata-brain/commit/63f693caa4133eaa8ba4d6b0ec666ab5c2d61cd7) |
+| License | PASS: MIT | [`LICENSE`](LICENSE), commit [9588f63](https://github.com/ronsumay2019-code/strata-brain/commit/9588f63a54bc6d21a4349d70806fb83f9142818f) |
+| Tested 10/10 | PASS: 10/10 from a fresh clone of `main` (9588f63) | [`core/proof/test-log.txt`](core/proof/test-log.txt) |
+| Crack attempts | PASS: 19/19 held, 0 cracked | [`core/proof/crack-log.txt`](core/proof/crack-log.txt) |
+| Source digest | Unchanged: `2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a` | Same before and after the merge |
 | Documented | PASS | This README, [`core/proof/RUN-LOG.md`](core/proof/RUN-LOG.md) |
-| Latest PR + release | HOLD | [PR #9](https://github.com/ronsumay2019-code/strata-brain/pull/9) is open. No release exists yet, and the code is not on `main` until the Keeper merges it |
-| Public link | HOLD | The repository is private. Someone outside it cannot open the link until the Keeper makes it public |
-| Open-source license | HOLD | No license file. The Keeper chooses the license |
-| Signed identities | HOLD | See [Known limits](#what-core-is-not) |
-| Independent review | HOLD | The builder of this change has not had it reviewed by someone else |
+| Release | HOLD | Not published. HOLD until the Keeper publishes release tag `core-one-run-meta-001` |
+| Signed identities | HOLD | Identities are not signed. See [Known limits](#what-core-is-not) |
+| Independent review | HOLD | No independent review yet |
 
 ## Other parts of this repository
 
