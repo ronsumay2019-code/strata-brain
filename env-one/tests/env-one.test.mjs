@@ -63,7 +63,7 @@ test('03 Wrapper ID input is empty by default, and no generator code exists', as
 
 test('04 Plan with empty Wrapper ID = HOLD (No Wrapper, No Output), nothing saved', async () => {
   await page.click('#savePlan');
-  assert.match(await page.textContent('#planOut'), /HOLD\s*No Wrapper, No Output/);
+  assert.match(await page.textContent('#planOut'), /HOLD\s*Not saved\. No Wrapper, No Output/);
   assert.equal((await page.evaluate(() => StrataEnvOne.state())).plans.length, 0);
   // whitespace is not a Wrapper ID either
   await page.fill('#wrapperId', '   ');
@@ -71,23 +71,39 @@ test('04 Plan with empty Wrapper ID = HOLD (No Wrapper, No Output), nothing save
   assert.equal((await page.evaluate(() => StrataEnvOne.state())).plans.length, 0);
 });
 
-test('05 Keeper types "Strata Gate - 01": kept byte-exact; same value carries to Env Two as Run ID (HOLD)', async () => {
+test('05 Save plan works: Keeper types "Strata Gate - 01", plan saves under its project folder, byte-exact, survives reload; Env Two carry = same value (HOLD)', async () => {
+  // project folder (planning structure only)
+  await page.fill('#newFolder', 'Strata OS');
+  await page.click('#addFolder');
+  assert.equal(await page.textContent('[data-folder="Strata OS"] span'), 'Strata OS');
+  await page.click('#planBtn');
+  assert.equal(await page.inputValue('#wrapperId'), '');
   await page.fill('#wrapperId', WRAPPER);
+  await page.selectOption('#planFolder', 'Strata OS');
   await page.selectOption('#buildType', 'website');
   await page.selectOption('#jobType', 'build');
   await page.selectOption('#agentSelect', 'Claude');
   await page.fill('#spec', 'Landing page website for I Am Strata.');
   await page.click('#savePlan');
+  assert.match(await page.textContent('#planOut'), /SAVED\s*Plan #1 saved in Strata OS\./);
   const st = await page.evaluate(() => StrataEnvOne.state());
   assert.equal(st.plans.length, 1);
   assert.equal(st.plans[0].wrapperId, WRAPPER);
+  assert.equal(st.plans[0].folder, 'Strata OS');
   assert.equal(await page.textContent('#wrapDispVal'), WRAPPER);
+  // shows under its project folder: in the plan list group and in the sidebar folder tree
+  assert.equal(await page.textContent('[data-folder-group="Strata OS"] b'), 'Strata OS');
+  assert.equal(await page.locator('[data-folder-group="Strata OS"] + [data-plan="1"] [data-wrapper]').textContent(), WRAPPER);
+  assert.equal(await page.textContent('[data-folder-plan="1"] .mono'), WRAPPER);
+  // survives a reload (this browser)
+  await page.reload();
   assert.equal(await page.textContent('[data-plan="1"] [data-wrapper]'), WRAPPER);
+  assert.equal(await page.textContent('[data-folder-plan="1"] .mono'), WRAPPER);
+  // same value in Env One and Env Two; never normalized
   const c = await page.evaluate(v => StrataEnvOne.carry(v), WRAPPER);
   for (const v of [c.envOne.wrapperId, c.envOne.planningId, c.envTwo.runId, c.envTwo.jobId, c.envTwo.acceptanceContract]) assert.equal(v, WRAPPER);
   assert.equal(c.envTwo.status, 'HOLD');
   assert.match(c.receiptId, /HOLD/);
-  // odd spacing / case is never normalized
   const odd = '  strata gate -01 ';
   assert.equal((await page.evaluate(v => StrataEnvOne.carry(v), odd)).envTwo.runId, odd);
   // Plan reopens with an EMPTY Wrapper ID field again

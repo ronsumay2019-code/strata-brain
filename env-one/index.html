@@ -51,6 +51,16 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
 .list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;font-size:13px;color:#C9CDD3}
 .list li:hover{background:var(--raised)}
 .list li .n{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.list li.folder{cursor:pointer}
+.list li.folder[aria-current="true"]{background:var(--raised);color:var(--text)}
+.list li.sub{padding:3px 10px 3px 22px;font-size:12px;color:var(--dim)}
+.list li.sub .mono{font-size:11.5px;color:var(--text)}
+.newfolder{display:flex;gap:6px;padding:6px 6px 0}
+.newfolder .input{padding:6px 10px;font-size:12.5px}
+.newfolder .btn{height:32px;padding:0 10px}
+.plan.flash{border-color:rgba(255,255,255,.45)}
+.foldhead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--dim)}
+.foldhead b{color:var(--text);font-weight:500}
 .tabs{display:flex;gap:2px;padding:0 6px 6px}
 .tabs button{flex:1;height:26px;border-radius:7px;font-size:12px;color:var(--faint)}
 .tabs button[aria-selected="true"]{background:var(--raised);color:var(--text)}
@@ -124,9 +134,14 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
     <div class="brand"><span class="mark">S</span>I AM STRATA</div>
 
     <div class="sec" id="folders">
-      <div class="sechead"><span class="label">Folders</span></div>
-      <ul class="list">
-        <li><span>Plans</span><span class="n" id="fPlans">0</span></li>
+      <div class="sechead"><span class="label">Project folders</span><span class="label">this browser</span></div>
+      <ul class="list" id="folderList"></ul>
+      <form class="newfolder" id="newFolderForm" autocomplete="off">
+        <input class="input" id="newFolder" aria-label="New project folder name" placeholder="New project folder">
+        <button class="btn" type="submit" id="addFolder">Add</button>
+      </form>
+      <div class="note hidden" id="folderOut"></div>
+      <ul class="list" style="margin-top:6px">
         <li><span>Query drafts</span><span class="n" id="fQueries">0</span></li>
         <li><span>Acceptance</span><span class="chip hold">HOLD · Env Two</span></li>
         <li><span>Proof</span><span class="chip hold">HOLD · Env Two</span></li>
@@ -206,6 +221,16 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
             <select id="buildType"><option value="website">Website</option><option value="portal">Portal</option><option value="system">System</option></select>
           </div>
         </div>
+        <div class="plangrid">
+          <div class="field">
+            <label class="label" for="planFolder">Project folder</label>
+            <select id="planFolder"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="planNewFolder">Or new project folder</label>
+            <input class="input" id="planNewFolder" spellcheck="false">
+          </div>
+        </div>
         <div class="field">
           <label class="label" for="jobType">Job</label>
           <select id="jobType">
@@ -222,7 +247,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
           <textarea id="spec" placeholder="What the website, portal or system must do."></textarea>
         </div>
         <div class="bar">
-          <button class="btn solid" type="submit" id="savePlan">Save plan (no build)</button>
+          <button class="btn solid" type="button" id="savePlan">Save plan (no build)</button>
           <button class="btn" type="button" id="cancelPlan">Close</button>
         </div>
         <div class="out hidden" id="planOut"></div>
@@ -231,7 +256,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
       <div class="ver">Env One · Planning only · Meta AI connection <span class="holdnote">HOLD</span></div>
 
       <div class="block" id="plans">
-        <div class="label"><span>Plans</span><span>Saved in this browser only</span></div>
+        <div class="label"><span id="plansTitle">Plans</span><span>Saved in this browser only</span></div>
         <div id="planList"></div>
       </div>
 
@@ -382,10 +407,14 @@ function draftFromPlan(p){
 
 /* ================= State (this browser only) ================= */
 var KEY = 'strata.envone.v1';
-var mem = {plans:[], queries:[], log:[]};
+var UNFILED = 'Unfiled';
+var mem = {folders:[], plans:[], queries:[], log:[]};
+var memoryOnly = false;
+var activeFolder = null; /* null = all project folders */
 var store = {
-  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[]; } }catch(e){} },
-  save:function(){ try{ window.localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.folders=o.folders||[]; mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[];
+    mem.plans.forEach(function(p){ if (!p.folder) p.folder = UNFILED; }); } }catch(e){ memoryOnly = true; } },
+  save:function(){ try{ window.localStorage.setItem(KEY, JSON.stringify(mem)); memoryOnly = false; return true; }catch(e){ memoryOnly = true; return false; } }
 };
 var selectedAgent = 'Meta AI';
 var calTab = 'upcoming';
@@ -461,32 +490,6 @@ function renderRules(){
     '<div style="margin-top:8px">A job sent to an agent\'s weak side is HOLD and rerouted.</div>';
 }
 
-function renderPlans(){
-  $('fPlans').textContent = String(mem.plans.length);
-  $('fQueries').textContent = String(mem.queries.length);
-  $('stQuery').textContent = mem.queries.length ? 'DRAFTING' : 'HOLD';
-  var p = currentPlan();
-  $('wrapDispVal').textContent = p ? p.wrapperId : '— Keeper supplies';
-  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan.</div>'; return; }
-  $('planList').innerHTML = mem.plans.slice().reverse().map(function(p){
-    var r = p.route, c = carry(p.wrapperId);
-    return '<div class="plan" data-plan="'+p.seq+'">'+
-      '<div class="ph"><span class="mono" data-wrapper>'+esc(p.wrapperId)+'</span>'+
-        '<span class="chip off">'+esc(p.buildType)+'</span>'+
-        '<span class="chip off">'+esc(JOB_LABEL[r.job]||p.job)+'</span>'+
-        '<span class="chip '+(r.verdict==='PASS'?'pass':'hold')+'">Route '+esc(r.verdict)+'</span>'+
-        '<span class="chip hold">Build HOLD</span></div>'+
-      '<div class="meta">'+esc(r.reason)+(r.reroute?' Requested: '+esc(r.requested)+'.':'')+' Monitored for the acceptance contract carrier: '+esc(r.assigned||'HOLD')+'.</div>'+
-      (p.spec ? '<div style="font-size:13px;margin-top:6px">'+esc(p.spec)+'</div>' : '')+
-      '<div class="carry">'+
-        '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+esc(c.envOne.wrapperId)+'</span>'+
-        '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+esc(c.envTwo.runId)+' <span class="holdnote">HOLD</span></span>'+
-        '<span class="dim">Env Two</span><span>Receipt ID</span><span class="holdnote">HOLD · not built</span>'+
-      '</div>'+
-      '<div class="dim" style="font-size:11px;margin-top:8px">'+esc(p.local)+' '+esc(p.tz)+'</div></div>';
-  }).join('');
-}
-
 function renderLog(){
   if (!mem.log.length){ $('log').innerHTML = '<li><span></span><span></span><span class="dim">No entries yet.</span></li>'; return; }
   $('log').innerHTML = mem.log.slice().reverse().map(function(e){
@@ -515,6 +518,7 @@ function saveQuery(){
 function openPlan(){
   $('planForm').classList.remove('hidden');
   $('wrapperId').value = '';           /* Always empty when Plan is triggered. Keeper supplies it. */
+  if (activeFolder && activeFolder !== UNFILED) $('planFolder').value = activeFolder;
   $('spec').value = '';
   $('planOut').classList.add('hidden');
   $('wrapperId').focus();
@@ -522,29 +526,116 @@ function openPlan(){
   renderLog();
 }
 
-function savePlan(ev){
-  if (ev) ev.preventDefault();
-  var wrapperId = $('wrapperId').value; /* exact string, no trim, no reformat */
-  if (!hasWrapper(wrapperId)){
-    addLog('gate', 'Plan not saved: No Wrapper, No Output.');
-    out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>No Wrapper, No Output. Keeper types the Wrapper ID.</span></div>');
-    renderLog();
-    return {saved:false, verdict:'HOLD'};
-  }
+function folderNames(){
+  var names = mem.folders.map(function(f){ return f.name; });
+  if (names.indexOf(UNFILED) < 0 && mem.plans.some(function(p){ return p.folder === UNFILED; })) names.push(UNFILED);
+  return names;
+}
+function plansIn(name){ return mem.plans.filter(function(p){ return p.folder === name; }); }
+
+/* Project folders: planning structure only, this browser only. Name kept exactly as typed. */
+function addFolder(name){
+  if (typeof name !== 'string' || !name.replace(/\s/g,'').length) return {added:false, reason:'Empty folder name'};
+  if (name === UNFILED) return {added:false, reason:'Reserved name'};
+  for (var i=0;i<mem.folders.length;i++) if (mem.folders[i].name === name) return {added:false, exists:true, name:name};
   var t = now();
-  var p = {seq:mem.plans.length+1, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
-           spec:$('spec').value, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc};
-  p.route = route(p.agent, p.job, p.spec);
-  p.tools = toolsNeeded(p);
-  mem.plans.push(p);
-  addLog('plan', 'Plan #'+p.seq+' saved under '+wrapperId+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
-  var draft = draftFromPlan(p);
-  $('query').value = draft;
-  out($('planOut'), '<div class="row">'+chip(p.route.verdict==='PASS'?'PASS':'HOLD')+'<span>Route: '+esc(p.route.reason)+'</span></div>'+
-    '<div class="row" style="margin-top:6px">'+chip('HOLD')+'<span>Build: Env One never builds. Query box now holds a draft from this Plan.</span></div>');
-  store.save();
-  renderAll();
-  return {saved:true, plan:p, draft:draft};
+  mem.folders.push({name:name, local:t.local, tz:t.tz, utc:t.utc});
+  addLog('folder', 'Project folder added: '+name+'.');
+  return {added:true, name:name};
+}
+
+function renderFolders(){
+  var names = folderNames();
+  var html = '<li class="folder" data-folder="" aria-current="'+(activeFolder===null)+'"><span>All plans</span><span class="n" id="fPlans">'+mem.plans.length+'</span></li>';
+  names.forEach(function(n){
+    var ps = plansIn(n);
+    html += '<li class="folder" data-folder="'+esc(n)+'" aria-current="'+(activeFolder===n)+'"><span>'+esc(n)+'</span><span class="n">'+ps.length+'</span></li>';
+    ps.forEach(function(p){ html += '<li class="sub" data-folder-plan="'+p.seq+'"><span class="mono">'+esc(p.wrapperId)+'</span><span class="n">#'+p.seq+'</span></li>'; });
+  });
+  if (!names.length) html += '<li class="sub"><span>No project folders yet.</span></li>';
+  $('folderList').innerHTML = html;
+  var sel = $('planFolder'), keep = sel.value;
+  var opts = mem.folders.map(function(f){ return f.name; });
+  sel.innerHTML = '<option value="'+UNFILED+'">'+UNFILED+'</option>' + opts.map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('');
+  if (keep && (keep === UNFILED || opts.indexOf(keep) >= 0)) sel.value = keep;
+  else if (activeFolder && opts.indexOf(activeFolder) >= 0) sel.value = activeFolder;
+}
+
+function planCard(p){
+  var r = p.route, c = carry(p.wrapperId);
+  return '<div class="plan" data-plan="'+p.seq+'">'+
+    '<div class="ph"><span class="mono" data-wrapper>'+esc(p.wrapperId)+'</span>'+
+      '<span class="chip off">'+esc(p.buildType)+'</span>'+
+      '<span class="chip off">'+esc(JOB_LABEL[r.job]||p.job)+'</span>'+
+      '<span class="chip '+(r.verdict==='PASS'?'pass':'hold')+'">Route '+esc(r.verdict)+'</span>'+
+      '<span class="chip hold">Build HOLD</span></div>'+
+    '<div class="meta">'+esc(r.reason)+(r.reroute?' Requested: '+esc(r.requested)+'.':'')+' Monitored for the acceptance contract carrier: '+esc(r.assigned||'HOLD')+'.</div>'+
+    (p.spec ? '<div style="font-size:13px;margin-top:6px">'+esc(p.spec)+'</div>' : '')+
+    '<div class="carry">'+
+      '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+esc(c.envOne.wrapperId)+'</span>'+
+      '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+esc(c.envTwo.runId)+' <span class="holdnote">HOLD</span></span>'+
+      '<span class="dim">Env Two</span><span>Receipt ID</span><span class="holdnote">HOLD · not built</span>'+
+    '</div>'+
+    '<div class="dim" style="font-size:11px;margin-top:8px">#'+p.seq+' · '+esc(p.local)+' '+esc(p.tz)+'</div></div>';
+}
+
+function renderPlans(){
+  $('fQueries').textContent = String(mem.queries.length);
+  $('stQuery').textContent = mem.queries.length ? 'DRAFTING' : 'HOLD';
+  var cur = currentPlan();
+  $('wrapDispVal').textContent = cur ? cur.wrapperId : '— Keeper supplies';
+  renderFolders();
+  $('plansTitle').textContent = activeFolder === null ? 'Plans · all project folders' : 'Plans · ' + activeFolder;
+  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan, type the Wrapper ID, then Save plan.</div>'; return; }
+  var names = activeFolder === null ? folderNames() : [activeFolder];
+  var html = '';
+  names.forEach(function(n){
+    var ps = plansIn(n);
+    if (activeFolder === null && !ps.length) return;
+    html += '<div class="foldhead" data-folder-group="'+esc(n)+'"><b>'+esc(n)+'</b><span>'+ps.length+' plan'+(ps.length===1?'':'s')+'</span></div>';
+    html += ps.length ? ps.slice().reverse().map(planCard).join('') : '<div class="empty">No plans in this folder yet.</div>';
+  });
+  $('planList').innerHTML = html;
+}
+
+function savePlan(ev){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try {
+    var wrapperId = $('wrapperId').value; /* exact string, no trim, no reformat */
+    if (!hasWrapper(wrapperId)){
+      addLog('gate', 'Plan not saved: No Wrapper, No Output.');
+      out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>Not saved. No Wrapper, No Output. Keeper types the Wrapper ID.</span></div>');
+      renderLog();
+      return {saved:false, verdict:'HOLD'};
+    }
+    var folder = $('planFolder').value || UNFILED;
+    var nf = $('planNewFolder').value;
+    if (nf.replace(/\s/g,'').length){ addFolder(nf); folder = nf; }
+    var t = now();
+    var p = {seq:mem.plans.length+1, folder:folder, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
+             spec:$('spec').value, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc};
+    p.route = route(p.agent, p.job, p.spec);
+    p.tools = toolsNeeded(p);
+    mem.plans.push(p);
+    addLog('plan', 'Plan #'+p.seq+' saved in '+folder+' under '+wrapperId+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
+    var persisted = store.save();
+    var draft = draftFromPlan(p);
+    $('query').value = draft;
+    $('planNewFolder').value = '';
+    activeFolder = null;
+    renderAll();
+    $('planFolder').value = folder;
+    out($('planOut'),
+      '<div class="row"><span class="chip off">SAVED</span><span>Plan #'+p.seq+' saved in <b>'+esc(folder)+'</b>'+(persisted?'.':' for this visit only (browser storage blocked).')+'</span></div>'+
+      '<div class="row" style="margin-top:6px">'+chip(p.route.verdict==='PASS'?'PASS':'HOLD')+'<span>Route: '+esc(p.route.reason)+'</span></div>'+
+      '<div class="row" style="margin-top:6px">'+chip('HOLD')+'<span>Build: Env One never builds. Query box now holds a draft from this Plan.</span></div>');
+    var card = document.querySelector('[data-plan="'+p.seq+'"]');
+    if (card){ card.classList.add('flash'); if (card.scrollIntoView) card.scrollIntoView({block:'nearest', behavior:'smooth'}); setTimeout(function(){ card.classList.remove('flash'); }, 1600); }
+    return {saved:true, persisted:persisted, plan:p, draft:draft};
+  } catch(e) {
+    out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>Save failed: '+esc(e && e.message || e)+'. Not saved.</span></div>');
+    return {saved:false, verdict:'HOLD', error:String(e)};
+  }
 }
 
 /* ================= Wire up ================= */
@@ -566,6 +657,19 @@ $('calList').addEventListener('click', function(e){
 $('queryBtn').addEventListener('click', saveQuery);
 $('planBtn').addEventListener('click', openPlan);
 $('planForm').addEventListener('submit', savePlan);
+$('savePlan').addEventListener('click', savePlan);
+$('newFolderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = addFolder($('newFolder').value);
+  var msg = r.added ? 'Folder added.' : (r.exists ? 'That folder already exists.' : 'HOLD · '+r.reason+'.');
+  $('folderOut').textContent = msg; $('folderOut').classList.remove('hidden');
+  if (r.added){ $('newFolder').value = ''; activeFolder = r.name; store.save(); }
+  renderPlans(); renderLog();
+});
+$('folderList').addEventListener('click', function(e){
+  var li = e.target.closest('[data-folder]'); if (!li) return;
+  var n = li.getAttribute('data-folder'); activeFolder = n === '' ? null : n; renderPlans();
+});
 $('cancelPlan').addEventListener('click', function(){ $('planForm').classList.add('hidden'); });
 
 /* Read-only handle for coded tests. */
@@ -573,7 +677,7 @@ window.StrataEnvOne = Object.freeze({
   ENV:ENV, AGENTS:AGENTS.slice(), OWNER:Object.freeze(Object.assign({},OWNER)),
   route:route, classifyJob:classifyJob, carry:carry, hasWrapper:hasWrapper,
   toolsNeeded:toolsNeeded, callTool:callTool, gate:gate, requestBuild:requestBuild,
-  draftFromPlan:draftFromPlan, state:function(){ return JSON.parse(JSON.stringify(mem)); }
+  draftFromPlan:draftFromPlan, addFolder:addFolder, state:function(){ return JSON.parse(JSON.stringify(mem)); }
 });
 })();
 </script>
