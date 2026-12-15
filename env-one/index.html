@@ -58,6 +58,21 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
 .newfolder{display:flex;gap:6px;padding:6px 6px 0}
 .newfolder .input{padding:6px 10px;font-size:12.5px}
 .newfolder .btn{height:32px;padding:0 10px}
+.lockform{display:flex;flex-direction:column;gap:6px;padding:6px 6px 0}
+.lockform .input{padding:6px 10px;font-size:12.5px}
+.lockform .btn{height:32px}
+.idea{display:block!important;padding:8px 10px!important;border:1px solid var(--line);margin-top:4px}
+.idea .it{display:flex;justify-content:space-between;gap:6px;color:var(--text);font-weight:500}
+.idea .id{font-size:12px;color:var(--dim);margin-top:2px}
+.idea .iw{font-size:11px;color:var(--faint);margin-top:4px}
+.idea .iw .mono{color:var(--text)}
+.idea .ic{display:flex;gap:6px;margin-top:6px}
+.idea .ic select{padding:4px 8px;font-size:12px}
+.idea .ic .btn{height:28px;padding:0 10px;font-size:12px;white-space:nowrap}
+.copyfrom{font-size:12px;color:var(--dim);margin-top:6px;padding:6px 8px;border-left:2px solid var(--line)}
+.copyfrom .mono{color:var(--text)}
+.plan .acts{display:flex;gap:6px;margin-top:8px}
+.plan .acts .btn{height:28px;padding:0 10px;font-size:12px}
 .plan.flash{border-color:rgba(255,255,255,.45)}
 .foldhead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--dim)}
 .foldhead b{color:var(--text);font-weight:500}
@@ -160,6 +175,19 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
       </ul>
     </div>
 
+    <div class="sec" id="locked">
+      <div class="sechead"><span class="label">LOCKED Project Ideas</span><span class="chip off">read-only</span></div>
+      <ul class="list" id="lockedList"></ul>
+      <form class="lockform" id="lockForm" autocomplete="off">
+        <input class="input" id="lockTitle" aria-label="LOCKED idea title" placeholder="Idea title">
+        <input class="input" id="lockDirection" aria-label="One-line direction" placeholder="One-line direction">
+        <input class="input mono" id="lockWrapper" aria-label="Source Wrapper ID (optional)" placeholder="Source Wrapper ID (optional)" spellcheck="false">
+        <button class="btn" type="submit" id="lockAdd">Lock idea</button>
+      </form>
+      <div class="note hidden" id="lockOut"></div>
+      <p class="note">Locked ideas cannot be edited or overwritten. Make a Copy creates a new draft in the project folder you pick.</p>
+    </div>
+
     <div class="sec" id="calendar">
       <div class="sechead"><span class="label">Calendar</span><span class="chip hold">HOLD · not connected</span></div>
       <div class="tabs" role="tablist">
@@ -211,9 +239,13 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
       <div class="out hidden" id="queryOut"></div>
 
       <form class="hidden" id="planForm" autocomplete="off">
+        <div class="field">
+          <label class="label" for="planTitle">Title (optional)</label>
+          <input class="input" id="planTitle">
+        </div>
         <div class="plangrid">
           <div class="field">
-            <label class="label" for="wrapperId">Wrapper ID · Keeper supplies</label>
+            <label class="label" for="wrapperId">Wrapper ID · Keeper supplies · optional for a draft</label>
             <input class="input mono" id="wrapperId" value="" spellcheck="false" autocapitalize="off" autocorrect="off">
           </div>
           <div class="field">
@@ -256,7 +288,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
       <div class="ver">Env One · Planning only · Meta AI connection <span class="holdnote">HOLD</span></div>
 
       <div class="block" id="plans">
-        <div class="label"><span id="plansTitle">Plans</span><span>Saved in this browser only</span></div>
+        <div class="label"><span id="plansTitle">Plans</span><span><button class="btn" type="button" id="exportAll" style="height:26px;font-size:11.5px">Export all (file)</button></span></div>
         <div id="planList"></div>
       </div>
 
@@ -271,7 +303,11 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
   <aside class="side right" id="right">
     <div class="sec" id="outreach">
       <div class="sechead"><span class="label">Outreach · ChatGPT</span><span class="chip hold">HOLD · not connected</span></div>
-      <div class="empty" id="outreachList">No social tasks or projects connected.</div>
+      <div id="outreachList"></div>
+      <form class="newfolder" id="outreachForm" autocomplete="off">
+        <input class="input" id="outreachText" aria-label="Keeper outreach note" placeholder="Keeper note (optional)">
+        <button class="btn" type="submit" id="outreachAdd">Add</button>
+      </form>
     </div>
 
     <div class="sec" id="tools">
@@ -379,7 +415,7 @@ function gate(ctx){
   var checks = [
     hasWrapper(ctx.wrapperId)
       ? {id:'wrapper', name:'Wrapper ID', verdict:'PASS', why:'Supplied by Keeper'}
-      : {id:'wrapper', name:'Wrapper ID', verdict:'HOLD', why:'No Wrapper, No Output'},
+      : {id:'wrapper', name:'Wrapper ID', verdict:'HOLD', why:'Draft: none yet. Required for Acceptance, Run, Output. No Wrapper, No Output.'},
     ctx.acceptance === true && ENV !== 'ONE'
       ? {id:'acceptance', name:'Acceptance', verdict:'PASS', why:''}
       : {id:'acceptance', name:'Acceptance', verdict:'HOLD', why:'No build without Acceptance'},
@@ -400,7 +436,7 @@ function requestBuild(ctx){
 /* Meta AI drafts a query from the Plan. Deterministic template; no model is connected. */
 function draftFromPlan(p){
   var r = route(p.agent, p.job, p.spec);
-  return 'Plan ' + p.wrapperId + ': ' + JOB_LABEL[r.job||p.job] + ' for a ' + p.buildType + '. Scope: ' +
+  return (hasWrapper(p.wrapperId) ? 'Plan ' + p.wrapperId : 'Draft (no Wrapper ID yet)') + ': ' + (JOB_LABEL[r.job||p.job]||'Job not set') + ' for a ' + p.buildType + '. Scope: ' +
          (String(p.spec||'').trim().replace(/[.\s]*$/,'') || '(no spec yet)') + '. Route: ' + (r.assigned||'HOLD') +
          '. Env One planning only. No build until Acceptance.';
 }
@@ -408,11 +444,11 @@ function draftFromPlan(p){
 /* ================= State (this browser only) ================= */
 var KEY = 'strata.envone.v1';
 var UNFILED = 'Unfiled';
-var mem = {folders:[], plans:[], queries:[], log:[]};
+var mem = {folders:[], plans:[], locked:[], outreach:[], queries:[], log:[]};
 var memoryOnly = false;
 var activeFolder = null; /* null = all project folders */
 var store = {
-  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.folders=o.folders||[]; mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[];
+  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.folders=o.folders||[]; mem.locked=(o.locked||[]).map(function(i){ return Object.freeze(i); }); mem.outreach=o.outreach||[]; mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[];
     mem.plans.forEach(function(p){ if (!p.folder) p.folder = UNFILED; }); } }catch(e){ memoryOnly = true; } },
   save:function(){ try{ window.localStorage.setItem(KEY, JSON.stringify(mem)); memoryOnly = false; return true; }catch(e){ memoryOnly = true; return false; } }
 };
@@ -497,7 +533,7 @@ function renderLog(){
   }).join('');
 }
 
-function renderAll(){ renderAgents(); renderCalendar(); renderTools(); renderGate(); renderRules(); renderPlans(); renderLog(); }
+function renderAll(){ renderAgents(); renderCalendar(); renderTools(); renderGate(); renderRules(); renderPlans(); renderLocked(); renderOutreach(); renderLog(); }
 
 /* ================= Actions ================= */
 function out(el, html){ el.innerHTML = html; el.classList.remove('hidden'); }
@@ -550,7 +586,7 @@ function renderFolders(){
   names.forEach(function(n){
     var ps = plansIn(n);
     html += '<li class="folder" data-folder="'+esc(n)+'" aria-current="'+(activeFolder===n)+'"><span>'+esc(n)+'</span><span class="n">'+ps.length+'</span></li>';
-    ps.forEach(function(p){ html += '<li class="sub" data-folder-plan="'+p.seq+'"><span class="mono">'+esc(p.wrapperId)+'</span><span class="n">#'+p.seq+'</span></li>'; });
+    ps.forEach(function(p){ html += '<li class="sub" data-folder-plan="'+p.seq+'"><span class="mono">'+esc(planLabel(p))+'</span><span class="n">#'+p.seq+'</span></li>'; });
   });
   if (!names.length) html += '<li class="sub"><span>No project folders yet.</span></li>';
   $('folderList').innerHTML = html;
@@ -561,21 +597,26 @@ function renderFolders(){
   else if (activeFolder && opts.indexOf(activeFolder) >= 0) sel.value = activeFolder;
 }
 
+function planLabel(p){ return p.title || (hasWrapper(p.wrapperId) ? p.wrapperId : 'Draft #'+p.seq); }
 function planCard(p){
-  var r = p.route, c = carry(p.wrapperId);
+  var r = p.route, c = carry(p.wrapperId), hw = hasWrapper(p.wrapperId);
   return '<div class="plan" data-plan="'+p.seq+'">'+
-    '<div class="ph"><span class="mono" data-wrapper>'+esc(p.wrapperId)+'</span>'+
-      '<span class="chip off">'+esc(p.buildType)+'</span>'+
-      '<span class="chip off">'+esc(JOB_LABEL[r.job]||p.job)+'</span>'+
+    (p.title ? '<div style="font-weight:600;margin-bottom:4px" data-title>'+esc(p.title)+'</div>' : '')+
+    '<div class="ph"><span class="mono" data-wrapper>'+(hw ? esc(p.wrapperId) : '')+'</span>'+
+      (hw ? '' : '<span class="chip hold" data-nowrapper>DRAFT · no Wrapper ID</span>')+
+      (p.buildType ? '<span class="chip off">'+esc(p.buildType)+'</span>' : '')+
+      '<span class="chip off">'+esc(JOB_LABEL[r.job]||'Job not set')+'</span>'+
       '<span class="chip '+(r.verdict==='PASS'?'pass':'hold')+'">Route '+esc(r.verdict)+'</span>'+
       '<span class="chip hold">Build HOLD</span></div>'+
     '<div class="meta">'+esc(r.reason)+(r.reroute?' Requested: '+esc(r.requested)+'.':'')+' Monitored for the acceptance contract carrier: '+esc(r.assigned||'HOLD')+'.</div>'+
     (p.spec ? '<div style="font-size:13px;margin-top:6px">'+esc(p.spec)+'</div>' : '')+
+    (p.copiedFrom ? '<div class="copyfrom" data-copied-from>Copied from: <b>'+esc(p.copiedFrom.title)+'</b> · Source Wrapper ID: <span class="mono" data-copied-wrapper>'+esc(p.copiedFrom.sourceWrapperId||'')+'</span></div>' : '')+
     '<div class="carry">'+
-      '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+esc(c.envOne.wrapperId)+'</span>'+
-      '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+esc(c.envTwo.runId)+' <span class="holdnote">HOLD</span></span>'+
+      '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+(hw ? esc(c.envOne.wrapperId) : '<span class="holdnote">none yet · draft</span>')+'</span>'+
+      '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+(hw ? esc(c.envTwo.runId)+' ' : '')+'<span class="holdnote">HOLD</span></span>'+
       '<span class="dim">Env Two</span><span>Receipt ID</span><span class="holdnote">HOLD · not built</span>'+
     '</div>'+
+    '<div class="acts"><button class="btn" type="button" data-export="'+p.seq+'">Export draft</button></div>'+
     '<div class="dim" style="font-size:11px;margin-top:8px">#'+p.seq+' · '+esc(p.local)+' '+esc(p.tz)+'</div></div>';
 }
 
@@ -583,10 +624,10 @@ function renderPlans(){
   $('fQueries').textContent = String(mem.queries.length);
   $('stQuery').textContent = mem.queries.length ? 'DRAFTING' : 'HOLD';
   var cur = currentPlan();
-  $('wrapDispVal').textContent = cur ? cur.wrapperId : '— Keeper supplies';
+  $('wrapDispVal').textContent = (cur && hasWrapper(cur.wrapperId)) ? cur.wrapperId : '— Keeper supplies';
   renderFolders();
   $('plansTitle').textContent = activeFolder === null ? 'Plans · all project folders' : 'Plans · ' + activeFolder;
-  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan, type the Wrapper ID, then Save plan.</div>'; return; }
+  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan, then Save plan. A draft saves without a Wrapper ID.</div>'; return; }
   var names = activeFolder === null ? folderNames() : [activeFolder];
   var html = '';
   names.forEach(function(n){
@@ -602,31 +643,27 @@ function savePlan(ev){
   if (ev && ev.preventDefault) ev.preventDefault();
   try {
     var wrapperId = $('wrapperId').value; /* exact string, no trim, no reformat */
-    if (!hasWrapper(wrapperId)){
-      addLog('gate', 'Plan not saved: No Wrapper, No Output.');
-      out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>Not saved. No Wrapper, No Output. Keeper types the Wrapper ID.</span></div>');
-      renderLog();
-      return {saved:false, verdict:'HOLD'};
-    }
+    var draftOnly = !hasWrapper(wrapperId);
+    if (draftOnly) wrapperId = ''; /* a draft has no Wrapper ID; nothing is generated */
     var folder = $('planFolder').value || UNFILED;
     var nf = $('planNewFolder').value;
     if (nf.replace(/\s/g,'').length){ addFolder(nf); folder = nf; }
     var t = now();
-    var p = {seq:mem.plans.length+1, folder:folder, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
+    var p = {seq:mem.plans.length+1, folder:folder, title:$('planTitle').value, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
              spec:$('spec').value, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc};
     p.route = route(p.agent, p.job, p.spec);
     p.tools = toolsNeeded(p);
     mem.plans.push(p);
-    addLog('plan', 'Plan #'+p.seq+' saved in '+folder+' under '+wrapperId+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
+    addLog('plan', 'Plan #'+p.seq+' saved in '+folder+(draftOnly ? ' as a draft (no Wrapper ID)' : ' under '+wrapperId)+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
     var persisted = store.save();
     var draft = draftFromPlan(p);
     $('query').value = draft;
-    $('planNewFolder').value = '';
+    $('planNewFolder').value = ''; $('planTitle').value = '';
     activeFolder = null;
     renderAll();
     $('planFolder').value = folder;
     out($('planOut'),
-      '<div class="row"><span class="chip off">SAVED</span><span>Plan #'+p.seq+' saved in <b>'+esc(folder)+'</b>'+(persisted?'.':' for this visit only (browser storage blocked).')+'</span></div>'+
+      '<div class="row"><span class="chip off">SAVED</span><span>Plan #'+p.seq+' saved in <b>'+esc(folder)+'</b>'+(draftOnly?' as a draft. No Wrapper ID yet; it is required only for Acceptance.':'.')+(persisted?'':' Browser storage blocked: export it now.')+' Use Export draft to keep a file.</span></div>'+
       '<div class="row" style="margin-top:6px">'+chip(p.route.verdict==='PASS'?'PASS':'HOLD')+'<span>Route: '+esc(p.route.reason)+'</span></div>'+
       '<div class="row" style="margin-top:6px">'+chip('HOLD')+'<span>Build: Env One never builds. Query box now holds a draft from this Plan.</span></div>');
     var card = document.querySelector('[data-plan="'+p.seq+'"]');
@@ -636,6 +673,91 @@ function savePlan(ev){
     out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>Save failed: '+esc(e && e.message || e)+'. Not saved.</span></div>');
     return {saved:false, verdict:'HOLD', error:String(e)};
   }
+}
+
+/* ================= LOCKED Project Ideas (read-only) ================= */
+/* Keeper locks an idea: title + one-line direction + source Wrapper ID if it has one (blank if not; never invented).
+   A locked idea is never edited or overwritten. Make a Copy creates a NEW draft plan; the copy gets no Wrapper ID. */
+function lockIdea(title, direction, sourceWrapperId){
+  if (typeof title !== 'string' || !title.replace(/\s/g,'').length) return {locked:false, reason:'Idea title is required'};
+  var t = now();
+  var idea = Object.freeze({
+    seq: mem.locked.length + 1, title: title, direction: typeof direction === 'string' ? direction : '',
+    sourceWrapperId: hasWrapper(sourceWrapperId) ? sourceWrapperId : '', /* exact string, or blank */
+    locked: true, local: t.local, tz: t.tz, utc: t.utc
+  });
+  mem.locked.push(idea);
+  addLog('locked', 'LOCKED idea #'+idea.seq+' added: '+title+'.');
+  store.save();
+  return {locked:true, idea:idea};
+}
+function findIdea(seq){ for (var i=0;i<mem.locked.length;i++) if (mem.locked[i].seq === seq) return mem.locked[i]; return null; }
+
+function makeCopy(seq, folder){
+  var idea = findIdea(seq);
+  if (!idea) return {copied:false, reason:'No such LOCKED idea'};
+  folder = (typeof folder === 'string' && folder.replace(/\s/g,'').length) ? folder : UNFILED;
+  if (folder !== UNFILED) addFolder(folder);
+  var t = now();
+  var p = {seq:mem.plans.length+1, folder:folder, title:idea.title, wrapperId:'', buildType:'', job:null,
+           spec:idea.direction, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc,
+           copiedFrom:{lockedSeq:idea.seq, title:idea.title, sourceWrapperId:idea.sourceWrapperId}};
+  p.route = {verdict:'HOLD', requested:p.agent, job:null, assigned:null, reroute:null, reason:'Draft copy. Job not set yet.'};
+  p.tools = toolsNeeded(p);
+  mem.plans.push(p);
+  addLog('copy', 'Draft #'+p.seq+' copied from LOCKED idea "'+idea.title+'"'+(idea.sourceWrapperId?' ['+idea.sourceWrapperId+']':'')+' into '+folder+'. No Wrapper ID. Original unchanged.');
+  store.save();
+  return {copied:true, plan:p};
+}
+
+function renderLocked(){
+  var opts = '<option value="'+UNFILED+'">'+UNFILED+'</option>' + mem.folders.map(function(f){ return '<option value="'+esc(f.name)+'">'+esc(f.name)+'</option>'; }).join('');
+  if (!mem.locked.length){ $('lockedList').innerHTML = '<li class="sub"><span>No LOCKED ideas yet.</span></li>'; return; }
+  $('lockedList').innerHTML = mem.locked.map(function(i){
+    return '<li class="idea" data-locked="'+i.seq+'">'+
+      '<div class="it"><span data-locked-title>'+esc(i.title)+'</span><span class="chip off">LOCKED</span></div>'+
+      '<div class="id" data-locked-direction>'+esc(i.direction)+'</div>'+
+      '<div class="iw">Source Wrapper ID: <span class="mono" data-locked-wrapper>'+esc(i.sourceWrapperId)+'</span></div>'+
+      '<div class="ic"><select data-copy-folder="'+i.seq+'" aria-label="Copy into project folder">'+opts+'</select>'+
+      '<button class="btn" type="button" data-copy="'+i.seq+'">Make a Copy</button></div></li>';
+  }).join('');
+}
+
+/* ================= Outreach (Keeper-typed notes only) ================= */
+function renderOutreach(){
+  if (!mem.outreach.length){ $('outreachList').innerHTML = '<div class="empty">No social tasks or projects connected.</div>'; return; }
+  $('outreachList').innerHTML = '<ul class="list">' + mem.outreach.map(function(o){
+    return '<li><span>'+esc(o.text)+'</span><span class="chip off">Keeper</span></li>'; }).join('') + '</ul>';
+}
+
+/* ================= Export as file (browser storage is not proof) ================= */
+function exportPayload(seq){
+  var t = now();
+  var base = {format:'strata-env-one-export/1', env:'ONE', note:'Planning drafts only. No acceptance, build or run.',
+              exported_local:t.local, exported_tz:t.tz, exported_utc:t.utc};
+  if (seq != null){
+    var p = mem.plans.filter(function(x){ return x.seq === seq; })[0];
+    if (!p) return null;
+    base.kind = 'draft'; base.plan = p;
+    if (p.copiedFrom) base.locked_source = findIdea(p.copiedFrom.lockedSeq);
+    return base;
+  }
+  base.kind = 'all'; base.folders = mem.folders; base.plans = mem.plans; base.locked_ideas = mem.locked;
+  base.outreach_notes = mem.outreach; base.query_drafts = mem.queries; base.log = mem.log;
+  return base;
+}
+function exportFile(seq){
+  var data = exportPayload(seq);
+  if (!data) return {exported:false};
+  var name = seq != null ? 'env-one-draft-' + seq + '.json' : 'env-one-export.json';
+  var text = JSON.stringify(data, null, 2);
+  var a = document.createElement('a');
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  addLog('export', 'Exported file '+name+'.'); store.save(); renderLog();
+  return {exported:true, name:name, bytes:text.length};
 }
 
 /* ================= Wire up ================= */
@@ -664,7 +786,7 @@ $('newFolderForm').addEventListener('submit', function(e){
   var msg = r.added ? 'Folder added.' : (r.exists ? 'That folder already exists.' : 'HOLD · '+r.reason+'.');
   $('folderOut').textContent = msg; $('folderOut').classList.remove('hidden');
   if (r.added){ $('newFolder').value = ''; activeFolder = r.name; store.save(); }
-  renderPlans(); renderLog();
+  renderPlans(); renderLocked(); renderLog();
 });
 $('folderList').addEventListener('click', function(e){
   var li = e.target.closest('[data-folder]'); if (!li) return;
@@ -672,12 +794,41 @@ $('folderList').addEventListener('click', function(e){
 });
 $('cancelPlan').addEventListener('click', function(){ $('planForm').classList.add('hidden'); });
 
+$('lockForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = lockIdea($('lockTitle').value, $('lockDirection').value, $('lockWrapper').value);
+  $('lockOut').textContent = r.locked ? 'Idea locked. It cannot be edited.' : 'HOLD · ' + r.reason + '.';
+  $('lockOut').classList.remove('hidden');
+  if (r.locked){ $('lockTitle').value = ''; $('lockDirection').value = ''; $('lockWrapper').value = ''; }
+  renderLocked(); renderLog();
+});
+$('lockedList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var seq = +b.getAttribute('data-copy');
+  var sel = document.querySelector('[data-copy-folder="'+seq+'"]');
+  var r = makeCopy(seq, sel ? sel.value : UNFILED);
+  if (r.copied){ activeFolder = null; renderAll();
+    var card = document.querySelector('[data-plan="'+r.plan.seq+'"]');
+    if (card){ card.classList.add('flash'); if (card.scrollIntoView) card.scrollIntoView({block:'nearest', behavior:'smooth'}); setTimeout(function(){ card.classList.remove('flash'); }, 1600); } }
+});
+$('planList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-export]'); if (!b) return;
+  exportFile(+b.getAttribute('data-export'));
+});
+$('exportAll').addEventListener('click', function(){ exportFile(null); });
+$('outreachForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('outreachText').value; if (!v.replace(/\s/g,'').length) return;
+  var t = now(); mem.outreach.push({text:v, by:'Keeper', local:t.local, tz:t.tz, utc:t.utc});
+  addLog('outreach', 'Keeper outreach note added.'); store.save();
+  $('outreachText').value = ''; renderOutreach(); renderLog();
+});
 /* Read-only handle for coded tests. */
 window.StrataEnvOne = Object.freeze({
   ENV:ENV, AGENTS:AGENTS.slice(), OWNER:Object.freeze(Object.assign({},OWNER)),
   route:route, classifyJob:classifyJob, carry:carry, hasWrapper:hasWrapper,
   toolsNeeded:toolsNeeded, callTool:callTool, gate:gate, requestBuild:requestBuild,
-  draftFromPlan:draftFromPlan, addFolder:addFolder, state:function(){ return JSON.parse(JSON.stringify(mem)); }
+  draftFromPlan:draftFromPlan, addFolder:addFolder, lockIdea:lockIdea, makeCopy:makeCopy, exportPayload:exportPayload, state:function(){ return JSON.parse(JSON.stringify(mem)); }
 });
 })();
 </script>

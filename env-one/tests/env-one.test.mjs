@@ -61,14 +61,26 @@ test('03 Wrapper ID input is empty by default, and no generator code exists', as
   assert.doesNotMatch(SRC, /generat(e|or)Wrapper|newWrapper|nextSeq/i);
 });
 
-test('04 Plan with empty Wrapper ID = HOLD (No Wrapper, No Output), nothing saved', async () => {
+test('04 Save without a Wrapper ID saves a DRAFT: Wrapper stays blank, nothing generated; Wrapper required only from Acceptance on', async () => {
+  await page.fill('#wrapperId', '');
+  await page.fill('#spec', 'Draft scope, no ID yet.');
   await page.click('#savePlan');
-  assert.match(await page.textContent('#planOut'), /HOLD\s*Not saved\. No Wrapper, No Output/);
-  assert.equal((await page.evaluate(() => StrataEnvOne.state())).plans.length, 0);
-  // whitespace is not a Wrapper ID either
+  assert.match(await page.textContent('#planOut'), /SAVED\s*Plan #1 saved in Unfiled as a draft\. No Wrapper ID yet; it is required only for Acceptance\./);
+  let st = await page.evaluate(() => StrataEnvOne.state());
+  assert.equal(st.plans.length, 1);
+  assert.equal(st.plans[0].wrapperId, '', 'no Wrapper ID invented');
+  assert.equal(await page.textContent('[data-plan="1"] [data-wrapper]'), '');
+  assert.match(await page.textContent('[data-plan="1"] [data-nowrapper]'), /DRAFT · no Wrapper ID/);
+  assert.match(await page.textContent('#gateList [data-check="wrapper"]'), /Required for Acceptance, Run, Output\.[\s\S]*HOLD/);
+  // whitespace is not a Wrapper ID: saved as draft with blank ID
+  await page.click('#planBtn');
   await page.fill('#wrapperId', '   ');
   await page.click('#savePlan');
-  assert.equal((await page.evaluate(() => StrataEnvOne.state())).plans.length, 0);
+  st = await page.evaluate(() => StrataEnvOne.state());
+  assert.equal(st.plans.length, 2); assert.equal(st.plans[1].wrapperId, '');
+  // build still impossible
+  assert.equal((await page.evaluate(() => StrataEnvOne.requestBuild({ wrapperId: '' }))).verdict, 'HOLD');
+  await fresh(); // clean browser storage for the next tests
 });
 
 test('05 Save plan works: Keeper types "Strata Gate - 01", plan saves under its project folder, byte-exact, survives reload; Env Two carry = same value (HOLD)', async () => {
@@ -139,7 +151,7 @@ test('07 strength routing: weak-side jobs HOLD and reroute; strong-side jobs PAS
     assert.equal((await R(a, j)).verdict, 'PASS', a + ' ' + j);
 });
 
-test('08 Tool Blocker: any caller outside Brain is BLOCKED; Brain in Env One is HOLD, nothing runs', async () => {
+test('08 Tool Blocker: non-Brain callers BLOCKED, Brain in Env One HOLD; Tools dark until the spec needs them, never connected', async () => {
   for (const caller of ['Claude', 'ChatGPT', 'Gemini', 'Meta AI', undefined]) {
     const r = await page.evaluate(([c]) => StrataEnvOne.callTool('github', c), [caller]);
     assert.equal(r.verdict, 'BLOCKED'); assert.match(r.reason, /No tool call outside Brain/);
@@ -148,9 +160,6 @@ test('08 Tool Blocker: any caller outside Brain is BLOCKED; Brain in Env One is 
   assert.equal(b.verdict, 'HOLD');
   const checks = await page.$$eval('#gateList .gate', els => els.map(e => [e.dataset.check, e.querySelector('.chip').textContent]));
   assert.deepEqual(checks, [['wrapper', 'PASS'], ['acceptance', 'HOLD'], ['proof', 'HOLD'], ['tool', 'ON'], ['env', 'BLOCKED']]);
-});
-
-test('09 Tools are dark until the spec needs them; never shown as connected', async () => {
   // fresh browser storage: all dark
   await fresh();
   let lit = await page.$$eval('[data-tool]', els => els.map(e => [e.dataset.tool, e.dataset.lit]));
@@ -169,6 +178,60 @@ test('09 Tools are dark until the spec needs them; never shown as connected', as
   assert.deepEqual(none, { github: false, netlify: false, backend: false });
   const txt = await page.textContent('#tools');
   assert.doesNotMatch(txt.replace(/not connected/gi, ''), /connected/i, 'no tool claims to be connected');
+});
+
+test('09 LOCKED Project Ideas under Features: read-only; Make a Copy makes a NEW draft in the picked folder, "Copied from" shown, original unchanged; draft exports as a file', async () => {
+  await fresh();
+  // placed in the left panel directly under Features
+  const order = await page.$$eval('#left > .sec', els => els.map(e => e.id || e.querySelector('.label').textContent));
+  assert.equal(order[order.indexOf('Features') + 1], 'locked');
+  assert.match(await page.textContent('#lockedList'), /No LOCKED ideas yet/);
+  // Keeper locks two ideas: one with a source Wrapper ID, one without (blank, never invented)
+  await page.fill('#lockTitle', 'Strata OS planner');
+  await page.fill('#lockDirection', 'Plan the build scope before any portal is generated.');
+  await page.fill('#lockWrapper', WRAPPER);
+  await page.click('#lockAdd');
+  await page.fill('#lockTitle', 'Outreach calendar idea');
+  await page.fill('#lockDirection', 'Show social tasks as visibility only.');
+  await page.click('#lockAdd');
+  assert.equal(await page.textContent('[data-locked="1"] [data-locked-wrapper]'), WRAPPER);
+  assert.equal(await page.textContent('[data-locked="2"] [data-locked-wrapper]'), '');
+  assert.equal(await page.locator('#lockedList input, #lockedList textarea, #lockedList [contenteditable]').count(), 0, 'no edit-in-place');
+  const before = JSON.stringify((await page.evaluate(() => StrataEnvOne.state())).locked);
+  // Make a Copy into a project folder the Keeper picks
+  await page.fill('#newFolder', 'Strata OS');
+  await page.click('#addFolder');
+  await page.selectOption('[data-copy-folder="1"]', 'Strata OS');
+  await page.click('[data-copy="1"]');
+  await page.click('[data-copy="2"]'); // default folder: Unfiled
+  const st = await page.evaluate(() => StrataEnvOne.state());
+  assert.equal(st.plans.length, 2);
+  const [c1, c2] = st.plans;
+  assert.equal(c1.folder, 'Strata OS'); assert.equal(c2.folder, 'Unfiled');
+  assert.equal(c1.wrapperId, '', 'copy gets no Wrapper ID'); assert.equal(c2.wrapperId, '');
+  assert.deepEqual(c1.copiedFrom, { lockedSeq: 1, title: 'Strata OS planner', sourceWrapperId: WRAPPER });
+  assert.deepEqual(c2.copiedFrom, { lockedSeq: 2, title: 'Outreach calendar idea', sourceWrapperId: '' });
+  assert.match(await page.textContent('[data-plan="1"] [data-copied-from]'), /Copied from: Strata OS planner · Source Wrapper ID: Strata Gate - 01/);
+  assert.equal(await page.textContent('[data-plan="2"] [data-copied-wrapper]'), '');
+  assert.equal(await page.textContent('[data-folder-group="Strata OS"] b'), 'Strata OS');
+  // original LOCKED ideas unchanged, and still unchanged after a reload
+  assert.equal(JSON.stringify(st.locked), before);
+  assert.equal(await page.evaluate(() => { const i = StrataEnvOne.state().locked[0]; return i.title + '|' + i.sourceWrapperId; }), 'Strata OS planner|' + WRAPPER);
+  await page.reload();
+  assert.equal(JSON.stringify((await page.evaluate(() => StrataEnvOne.state())).locked), before);
+  assert.equal(await page.textContent('[data-locked="1"] [data-locked-title]'), 'Strata OS planner');
+  // draft exports as a real file
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="1"]')]);
+  assert.equal(dl.suggestedFilename(), 'env-one-draft-1.json');
+  const file = join(SHOTS, 'export-draft-sample.json');
+  await dl.saveAs(file);
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  assert.equal(data.kind, 'draft'); assert.equal(data.env, 'ONE');
+  assert.equal(data.plan.wrapperId, ''); assert.equal(data.plan.copiedFrom.title, 'Strata OS planner');
+  assert.equal(data.locked_source.sourceWrapperId, WRAPPER);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#exportAll')]);
+  assert.equal(dl2.suggestedFilename(), 'env-one-export.json');
+  await page.screenshot({ path: join(SHOTS, '09-locked-copy.png'), fullPage: true });
 });
 
 test('10 nothing invented; out-of-scope items stay HOLD (calendar, outreach, Env Two, Receipt ID, Jira, PocketBase)', async () => {

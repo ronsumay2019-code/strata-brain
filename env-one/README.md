@@ -15,6 +15,11 @@ Env One is **planning only**: thinking, planning, general questions, visibility.
 
 Status indicator (always visible): **PLANNING — No Acceptance Yet** · One Query · One Acceptance · One Full Run · One Finish and Tested Product.
 
+## Drafts, LOCKED ideas, export
+- A plan saves as a **draft without a Wrapper ID**. The Wrapper ID is needed only for Acceptance, Run, Output (Env Two, HOLD).
+- **LOCKED Project Ideas** (left, under Features): Keeper-locked ideas (title, one-line direction, source Wrapper ID or blank). Never edited in place. **Make a Copy** creates a new draft in the folder the Keeper picks, showing "Copied from" and the source Wrapper ID; the copy gets no Wrapper ID.
+- **Export draft** / **Export all (file)** download JSON files. Browser storage is not proof; the exported file is.
+
 ## Coded rules
 - **Wrapper ID**: input is empty by default and empty again every time Plan is pressed. The Keeper's string is stored exactly as typed. `carry(id)` gives the same value for Env One (Wrapper ID / Planning ID) and Env Two (Run ID / Job ID / Acceptance Contract, HOLD). Purpose changes, value does not. Receipt ID = Env Two, HOLD, not built.
 - **Strength routing (the guard)**: ChatGPT = social / outreach / positioning / campaigns. Claude = one builder + PR. Gemini = builds that touch the Google environment. Meta AI = draft queries, Gatekeeper / audit, documentation. A job on an agent's weak side is HOLD and rerouted to the owner. Documentation goes to Meta AI, so the builder never documents its own build.
