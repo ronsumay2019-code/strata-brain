@@ -104,7 +104,7 @@ Gate checklist for this run, Wrapper ID One-Run-Meta-001. Each line is PASS only
 | Tested 10/10 | PASS on this branch | [`core/proof/test-log.txt`](core/proof/test-log.txt) |
 | Crack attempts | PASS on this branch, all held | [`core/proof/crack-log.txt`](core/proof/crack-log.txt) |
 | Documented | PASS | This README, [`core/proof/RUN-LOG.md`](core/proof/RUN-LOG.md) |
-| Latest PR + release | HOLD | A PR and a pre-release exist for this branch. The code is not on `main` until the Keeper merges it |
+| Latest PR + release | HOLD | [PR #9](https://github.com/ronsumay2019-code/strata-brain/pull/9) is open. No release exists yet, and the code is not on `main` until the Keeper merges it |
 | Public link | HOLD | The repository is private. Someone outside it cannot open the link until the Keeper makes it public |
 | Open-source license | HOLD | No license file. The Keeper chooses the license |
 | Signed identities | HOLD | See [Known limits](#what-core-is-not) |

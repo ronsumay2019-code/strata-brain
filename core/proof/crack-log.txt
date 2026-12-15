@@ -1,6 +1,6 @@
 Wrapper ID: One-Run-Meta-001
 Strata Brain Core: crack attempt log
-Run at (UTC): 2026-12-15T18:55:20.491Z
+Run at (UTC): 2026-12-15T18:55:45.781Z
 Node: v22.23.5
 Command: node core/proof/run-proof.mjs (same attacks as node core/crack/try-to-crack.mjs)
 Source digest: 2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a

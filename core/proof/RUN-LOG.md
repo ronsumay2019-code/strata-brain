@@ -22,7 +22,8 @@ Rule for this log: a line is PASS only when the evidence is in this repository. 
 | 9 | Types | `tsc --noEmit -p tsconfig.json` | Pass |
 | 10 | Commit and push | branch `claude/project-thread-4rgmk3` | Pushed |
 | 11 | Pull request | https://github.com/ronsumay2019-code/strata-brain/pull/9 | Open, assigned to the Keeper. Review request refused by GitHub (the Keeper is the PR author) |
-| 12 | Release | tag `core-one-run-meta-001`, https://github.com/ronsumay2019-code/strata-brain/releases/tag/core-one-run-meta-001 | Pre-release on the PR branch commit, not on `main` |
+| 12 | Release | GitHub API: create release `core-one-run-meta-001` on commit 8d68776 | HOLD. GitHub refused: "Creating, editing, or deleting releases is not permitted for this session type" (HTTP 403). No release exists. The Keeper can publish it from the prepared link in PR #9 |
+| 13 | Fresh-clone re-check | clone of commit 8d68776, then the tests and crack script | 10/10 pass, 19/19 held |
 
 ## What passed
 
@@ -37,7 +38,7 @@ Rule for this log: a line is PASS only when the evidence is in this repository. 
 | Item | Why it is HOLD | What clears it |
 | --- | --- | --- |
 | On `main` | PR #9 is not merged | Keeper merges PR #9 |
-| Latest release on `main` | The release is a pre-release on the branch commit | Keeper merges, then a release is cut from `main` |
+| Release | The builder's session is not allowed to create releases (HTTP 403). No release exists | Keeper publishes the release (prepared link in PR #9), ideally from `main` after merging |
 | Public link | Repository is private | Keeper makes the repository public |
 | Open-source license | No license file | Keeper chooses a license |
 | Signed identities | Caller and Keeper are plain strings | Signed acceptance and Brain identity, a later build |
