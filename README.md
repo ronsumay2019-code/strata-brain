@@ -108,7 +108,7 @@ Gate checklist for this run, Wrapper ID One-Run-Meta-001. Each line is PASS only
 | Crack attempts | PASS: 19/19 held, 0 cracked | [`core/proof/crack-log.txt`](core/proof/crack-log.txt) |
 | Source digest | Unchanged: `2364a809a1f796039f776e1ca0d65733ea173e952044edb3134cf4d187923e6a` | Same before and after the merge |
 | Documented | PASS | This README, [`core/proof/RUN-LOG.md`](core/proof/RUN-LOG.md) |
-| Release | HOLD | Not published. HOLD until the Keeper publishes release tag `core-one-run-meta-001` |
+| Release | PASS: Published | Pre-release `core-one-run-meta-001`, live since 3:25 AM, https://github.com/ronsumay2019-code/strata-brain/releases/tag/core-one-run-meta-001 — target main commit 9588f63, one commit behind README fix 2a4b009, Gate code unchanged |
 | Signed identities | HOLD | Identities are not signed. See [Known limits](#what-core-is-not) |
 | Independent review | HOLD | No independent review yet |
 
