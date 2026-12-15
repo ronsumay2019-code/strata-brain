@@ -75,7 +75,7 @@ test('05 Keeper types "Strata Gate - 01": kept byte-exact; same value carries to
   await page.fill('#wrapperId', WRAPPER);
   await page.selectOption('#buildType', 'website');
   await page.selectOption('#jobType', 'build');
-  await page.click('[data-agent="Claude"]');
+  await page.selectOption('#agentSelect', 'Claude');
   await page.fill('#spec', 'Landing page website for I Am Strata.');
   await page.click('#savePlan');
   const st = await page.evaluate(() => StrataEnvOne.state());
@@ -144,7 +144,7 @@ test('09 Tools are dark until the spec needs them; never shown as connected', as
   await page.fill('#wrapperId', WRAPPER);
   await page.selectOption('#buildType', 'website');
   await page.selectOption('#jobType', 'build');
-  await page.click('[data-agent="Claude"]');
+  await page.selectOption('#agentSelect', 'Claude');
   await page.click('#savePlan');
   lit = await page.$$eval('[data-tool]', els => els.map(e => [e.dataset.tool, e.dataset.lit]));
   assert.deepEqual(lit, [['github', 'true'], ['netlify', 'true'], ['backend', 'false']]);

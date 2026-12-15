@@ -7,252 +7,265 @@
 <style>
 :root{
   --bg:#050608; --panel:#0B0D11; --raised:#10131A; --line:#1A1E25;
-  --text:#E8EAED; --dim:#8A919C; --hold:#C9A227; --err:#D0675B; --cyan:#00E5FF;
+  --text:#E8EAED; --dim:#8A919C; --faint:#5C626C; --hold:#C9A227; --err:#D0675B; --cyan:#00E5FF;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:#030405;color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono)}
 .dim{color:var(--dim)}
-.label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.label{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--faint)}
 .hidden{display:none!important}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
-.card + .card{margin-top:16px}
-.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);white-space:nowrap}
-.chip.hold{color:var(--hold);border-color:rgba(201,162,39,.35)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);white-space:nowrap}
+.chip.hold{color:var(--hold);border-color:rgba(201,162,39,.3)}
 .chip.pass{color:var(--cyan);border-color:rgba(0,229,255,.35)}
 .chip.fail{color:var(--err);border-color:rgba(208,103,91,.35)}
-.chip.off{color:var(--dim)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
-.dot.hold{background:var(--hold)} .dot.pass{background:var(--cyan)} .dot.fail{background:var(--err)}
-.btn{height:42px;padding:0 18px;border-radius:12px;font-weight:600;border:1px solid var(--line);background:var(--raised);transition:border-color .2s ease-out,opacity .2s ease-out}
-.btn:hover{border-color:rgba(255,255,255,.28)}
+.chip.off{color:var(--faint)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--faint);flex:none}
+.dot.hold{background:var(--hold)}
+.btn{height:34px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--raised);transition:border-color .2s ease-out}
+.btn:hover{border-color:rgba(255,255,255,.25)}
 .btn.solid{background:var(--text);color:var(--bg);border-color:var(--text)}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.empty{color:var(--dim);font-size:13px;padding:6px 0}
-.holdnote{color:var(--hold);font-size:12px}
+.empty{color:var(--faint);font-size:12.5px;padding:4px 10px}
+.holdnote{color:var(--hold)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.input,textarea,select{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
-.input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.4)}
-textarea{resize:vertical;min-height:76px;line-height:1.5}
+.input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.35)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
 
-/* frame */
-#app{min-height:100%;display:flex;flex-direction:column;padding:16px 24px 24px;gap:16px}
-.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.14em}
-.brand .s{color:var(--text)} .brand .d{color:var(--dim);font-weight:500;letter-spacing:.08em;font-size:12px}
-.envtag{font-size:12px;color:var(--dim)} .envtag b{color:var(--text);font-weight:600}
-.wrapdisp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
-.wrapdisp .mono{color:var(--text);font-size:13px}
-
-/* status indicator */
-.status{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.status .phase{font-weight:700;letter-spacing:.08em;color:var(--hold);font-size:13px}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--raised);border:1px solid var(--line);font-size:12px}
-.step .st{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--hold)}
-
-/* grid */
-.grid{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:20px;align-items:start}
-.col{min-width:0}
-
-/* left */
-.list{list-style:none;display:flex;flex-direction:column;gap:4px}
-.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--raised);border:1px solid transparent;font-size:13px}
-.list li .n{font-family:var(--mono);font-size:12px;color:var(--dim)}
-.tabs{display:flex;gap:4px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
-.tabs button{flex:1;height:30px;border-radius:8px;font-size:12px;font-weight:600;color:var(--dim)}
-.tabs button[aria-selected="true"]{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+/* frame: one calm window */
+#app{height:100%;padding:16px;display:flex}
+.frame{flex:1;min-height:0;display:grid;grid-template-columns:248px minmax(0,1fr) 288px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.side{background:var(--panel);overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:18px}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.sec{display:flex;flex-direction:column;gap:2px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px 4px}
+.brand{display:flex;align-items:center;gap:8px;padding:2px 10px 0;font-weight:600;font-size:13px;letter-spacing:.08em}
+.mark{width:18px;height:18px;border-radius:5px;background:var(--text);color:var(--bg);font-size:10px;font-weight:800;display:grid;place-items:center;letter-spacing:0}
+.list{list-style:none;display:flex;flex-direction:column;gap:1px}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;font-size:13px;color:#C9CDD3}
+.list li:hover{background:var(--raised)}
+.list li .n{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.tabs{display:flex;gap:2px;padding:0 6px 6px}
+.tabs button{flex:1;height:26px;border-radius:7px;font-size:12px;color:var(--faint)}
+.tabs button[aria-selected="true"]{background:var(--raised);color:var(--text)}
+.note{font-size:11px;color:var(--faint);padding:4px 10px 0;line-height:1.5}
+.foot{margin-top:auto;padding:8px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.foot .av{width:22px;height:22px;border-radius:50%;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text)}
 
 /* center */
-.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
-.agent{padding:10px 8px;border-radius:12px;background:var(--raised);border:1px solid var(--line);text-align:center;font-weight:600;font-size:13px}
-.agent[aria-pressed="true"]{border-color:rgba(255,255,255,.55);background:#151922}
-.agentrole{font-size:12px;color:var(--dim);min-height:18px;margin-bottom:14px}
-.qrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
-.qnote{font-size:12px;color:var(--dim);margin-left:auto}
-.out{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-size:13px}
+.main{overflow:auto;display:flex;flex-direction:column}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);font-size:12px}
+.status .phase{font-weight:600;letter-spacing:.06em;color:var(--hold);font-size:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.step{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.step .st{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--hold)}
+.wrapline{font-size:12px;color:var(--faint)} .wrapline .mono{color:var(--text)}
+.stage{width:100%;max-width:700px;margin:0 auto;padding:12vh 20px 40px}
+.hero{text-align:center;margin-bottom:22px}
+.hero h1{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:500;letter-spacing:.01em}
+.hero h1 .mark{width:24px;height:24px;font-size:12px;border-radius:6px}
+.hero p{margin-top:6px;font-size:13px;color:var(--dim)}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;transition:border-color .2s ease-out}
+.composer:focus-within{border-color:rgba(255,255,255,.22)}
+.composer textarea{background:none;border:0;padding:4px 6px;min-height:44px;resize:none;font-size:14px}
+.composer textarea:focus{border:0}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.bar .grow{flex:1}
+.agentsel{display:flex;align-items:center;gap:4px}
+.agentsel select{width:auto;background:transparent;border:0;padding:4px 6px;color:var(--dim);font-size:12.5px;cursor:pointer}
+.agentsel select:focus{border:0;color:var(--text)}
+.send{width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.agentrole{text-align:center;font-size:12px;color:var(--faint);margin-top:10px}
+.out{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px}
 .out .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.block{margin-top:28px}
+.block > .label{display:flex;justify-content:space-between;margin-bottom:6px}
+#planForm{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .plangrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.plan{padding:14px;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin-top:10px}
-.plan .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.plan .ph .mono{font-size:13px}
+.plan{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-top:8px}
+.plan .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.plan .ph .mono{font-size:13px;margin-right:4px}
 .plan .meta{font-size:12px;color:var(--dim)}
-.carry{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;font-size:12px;margin-top:8px;align-items:center}
+.carry{display:grid;grid-template-columns:auto 1fr auto;gap:3px 12px;font-size:12px;margin-top:8px;align-items:center}
 .carry .mono{color:var(--text)}
-.log{list-style:none;max-height:220px;overflow:auto;font-size:12px}
-.log li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log{list-style:none;max-height:200px;overflow:auto;font-size:12px}
+.log li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--dim)}
 .log li:last-child{border-bottom:0}
-.log .t{font-family:var(--mono);color:var(--dim)}
+.log .t{font-family:var(--mono);color:var(--faint)}
+.ver{text-align:center;font-size:11px;color:var(--faint);margin-top:14px}
 
 /* right */
-.tool{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin-top:6px;opacity:.45;transition:opacity .3s ease-out,border-color .3s ease-out}
-.tool.lit{opacity:1;border-color:rgba(201,162,39,.45)}
-.tool .tn{font-weight:600;font-size:13px}
-.tool .ts{font-size:11px;color:var(--dim)}
-.gate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
-.gate:last-child{border-bottom:0}
-.gate .why{font-size:11px;color:var(--dim)}
-.rules{font-size:12px;color:var(--dim);line-height:1.6}
-.rules b{color:var(--text);font-weight:600}
-.core{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.02em;margin-top:10px;line-height:1.7}
+.tool{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;opacity:.4;transition:opacity .3s ease-out}
+.tool.lit{opacity:1;background:var(--raised)}
+.tool .tn{font-size:13px}
+.tool .ts{font-size:11px;color:var(--faint)}
+.gate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;font-size:13px}
+.gate .why{font-size:11px;color:var(--faint)}
+.rules{font-size:12px;color:var(--dim);line-height:1.6;padding:0 10px}
+.rules b{color:var(--text);font-weight:500}
+.core{font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:6px 10px 0;line-height:1.7}
 
-@media (max-width:1180px){.grid{grid-template-columns:1fr 1fr}.col.center{grid-column:1 / -1;order:-1}}
-@media (max-width:760px){.grid{grid-template-columns:1fr}.plangrid{grid-template-columns:1fr}.agents{grid-template-columns:repeat(2,1fr)}.steps{margin-left:0}#app{padding:12px}}
+@media (max-width:1180px){#app{height:auto;min-height:100%}.frame{grid-template-columns:220px minmax(0,1fr)}.side.right{grid-column:1 / -1;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:760px){#app{padding:0}.frame{grid-template-columns:1fr;border-radius:0;border:0}.side.left{border-right:0;border-bottom:1px solid var(--line)}.plangrid{grid-template-columns:1fr}.steps{margin-left:0}.stage{padding-top:32px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="top">
-    <div class="brand"><span class="s">I AM STRATA</span><span class="d">STRATA BRAIN</span></div>
-    <div class="envtag"><b>Env One</b> · Planning only · Env Two <span class="holdnote">HOLD</span></div>
-    <div class="wrapdisp" id="wrapDisp">Wrapper ID <span class="mono" id="wrapDispVal">— Keeper supplies</span></div>
-  </header>
+ <div class="frame">
+  <!-- LEFT -->
+  <aside class="side left" id="left">
+    <div class="brand"><span class="mark">S</span>I AM STRATA</div>
 
-  <section class="status" id="status" aria-label="Status indicator">
-    <span class="dot hold"></span>
-    <span class="phase" id="phase">PLANNING — No Acceptance Yet</span>
-    <div class="steps">
-      <div class="step" data-step="query"><span>One Query</span><span class="st" id="stQuery">HOLD</span></div>
-      <div class="step" data-step="acceptance"><span>One Acceptance</span><span class="st">HOLD</span></div>
-      <div class="step" data-step="run"><span>One Full Run</span><span class="st">HOLD</span></div>
-      <div class="step" data-step="product"><span>One Finish and Tested Product</span><span class="st">HOLD</span></div>
+    <div class="sec" id="folders">
+      <div class="sechead"><span class="label">Folders</span></div>
+      <ul class="list">
+        <li><span>Plans</span><span class="n" id="fPlans">0</span></li>
+        <li><span>Query drafts</span><span class="n" id="fQueries">0</span></li>
+        <li><span>Acceptance</span><span class="chip hold">HOLD · Env Two</span></li>
+        <li><span>Proof</span><span class="chip hold">HOLD · Env Two</span></li>
+        <li><span>Evidence</span><span class="chip hold">HOLD · Env Two</span></li>
+      </ul>
     </div>
-  </section>
 
-  <main class="grid">
-    <!-- LEFT -->
-    <aside class="col left" id="left">
-      <div class="card" id="folders">
-        <div class="cardhead"><span class="label">Folders</span></div>
-        <ul class="list">
-          <li><span>Plans</span><span class="n" id="fPlans">0</span></li>
-          <li><span>Query drafts</span><span class="n" id="fQueries">0</span></li>
-          <li><span>Acceptance</span><span class="chip hold">HOLD · Env Two</span></li>
-          <li><span>Proof</span><span class="chip hold">HOLD · Env Two</span></li>
-          <li><span>Evidence</span><span class="chip hold">HOLD · Env Two</span></li>
-        </ul>
-        <div class="cardhead" style="margin:16px 0 8px"><span class="label">Features</span></div>
-        <ul class="list">
-          <li><span>Planner</span><span class="chip off">On</span></li>
-          <li><span>Strength routing</span><span class="chip off">On</span></li>
-          <li><span>Tool Blocker</span><span class="chip off">On</span></li>
-          <li><span>Coded Gate</span><span class="chip off">On</span></li>
-          <li><span>Jira</span><span class="chip hold">HOLD</span></li>
-        </ul>
+    <div class="sec">
+      <div class="sechead"><span class="label">Features</span></div>
+      <ul class="list">
+        <li><span>Planner</span><span class="chip off">On</span></li>
+        <li><span>Strength routing</span><span class="chip off">On</span></li>
+        <li><span>Tool Blocker</span><span class="chip off">On</span></li>
+        <li><span>Coded Gate</span><span class="chip off">On</span></li>
+        <li><span>Jira</span><span class="chip hold">HOLD</span></li>
+      </ul>
+    </div>
+
+    <div class="sec" id="calendar">
+      <div class="sechead"><span class="label">Calendar</span><span class="chip hold">HOLD · not connected</span></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-cal="upcoming">Upcoming</button>
+        <button role="tab" aria-selected="false" data-cal="done">Done</button>
+        <button role="tab" aria-selected="false" data-cal="next">Next</button>
       </div>
+      <div id="calList"></div>
+      <div id="calDetail" class="out hidden"></div>
+      <p class="note">Visibility only. No sync. No events or meeting links are created here.</p>
+    </div>
 
-      <div class="card" id="calendar">
-        <div class="cardhead"><span class="label">Calendar</span><span class="chip hold">HOLD · not connected</span></div>
-        <div class="tabs" role="tablist">
-          <button role="tab" aria-selected="true" data-cal="upcoming">Upcoming</button>
-          <button role="tab" aria-selected="false" data-cal="done">Done</button>
-          <button role="tab" aria-selected="false" data-cal="next">Next</button>
-        </div>
-        <div id="calList"></div>
-        <div id="calDetail" class="out hidden"></div>
-        <p class="dim" style="font-size:11px;margin-top:8px">Visibility only. No sync. No events or meeting links are created here.</p>
-      </div>
-    </aside>
+    <div class="foot"><span class="av">R</span><span>Keeper · Ron</span></div>
+  </aside>
 
-    <!-- CENTER -->
-    <section class="col center" id="center">
-      <div class="card" id="planner">
-        <div class="cardhead">
-          <div><div class="label">Planner</div><div style="font-size:20px;font-weight:600;margin-top:2px">Build scope</div></div>
-          <span class="chip hold">Env One never builds</span>
-        </div>
-
-        <div class="label" style="margin-bottom:8px">Agent</div>
-        <div class="agents" role="group" aria-label="Agent selector" id="agents"></div>
-        <div class="agentrole" id="agentRole"></div>
-
-        <div class="field">
-          <label class="label" for="query">Query · managed by Meta AI</label>
-          <textarea id="query" placeholder="Initial draft, general question or direction. This does not start a build."></textarea>
-        </div>
-        <div class="qrow">
-          <button class="btn" id="queryBtn">Save query draft</button>
-          <button class="btn solid" id="planBtn">Plan</button>
-          <span class="qnote">Meta AI connection <span class="holdnote">HOLD</span></span>
-        </div>
-        <div class="out hidden" id="queryOut"></div>
-
-        <form class="hidden" id="planForm" autocomplete="off" style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px">
-          <div class="plangrid">
-            <div class="field">
-              <label class="label" for="wrapperId">Wrapper ID · Keeper supplies</label>
-              <input class="input mono" id="wrapperId" value="" spellcheck="false" autocapitalize="off" autocorrect="off">
-            </div>
-            <div class="field">
-              <label class="label" for="buildType">What is being built</label>
-              <select id="buildType"><option value="website">Website</option><option value="portal">Portal</option><option value="system">System</option></select>
-            </div>
-          </div>
-          <div class="field">
-            <label class="label" for="jobType">Job</label>
-            <select id="jobType">
-              <option value="build">Build</option>
-              <option value="pr">PR</option>
-              <option value="docs">Documentation</option>
-              <option value="social">Social / outreach / positioning / campaign</option>
-              <option value="draft">Draft query</option>
-              <option value="audit">Gatekeeper / audit</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="label" for="spec">Spec</label>
-            <textarea id="spec" placeholder="What the website, portal or system must do."></textarea>
-          </div>
-          <div class="qrow">
-            <button class="btn solid" type="submit" id="savePlan">Save plan (no build)</button>
-            <button class="btn" type="button" id="cancelPlan">Close</button>
-          </div>
-          <div class="out hidden" id="planOut"></div>
-        </form>
-      </div>
-
-      <div class="card" id="plans">
-        <div class="cardhead"><span class="label">Plans</span><span class="dim" style="font-size:12px">Saved in this browser only</span></div>
-        <div id="planList"></div>
-      </div>
-
-      <div class="card" id="logCard">
-        <div class="cardhead"><span class="label">Planning log</span><span class="dim" style="font-size:12px">Append-only, this browser</span></div>
-        <ul class="log" id="log"></ul>
+  <!-- CENTER -->
+  <main class="main" id="center">
+    <section class="status" id="status" aria-label="Status indicator">
+      <span class="dot hold"></span>
+      <span class="phase" id="phase">PLANNING — No Acceptance Yet</span>
+      <span class="wrapline" id="wrapDisp">Wrapper ID <span class="mono" id="wrapDispVal">— Keeper supplies</span></span>
+      <div class="steps">
+        <div class="step" data-step="query"><span>One Query</span><span class="st" id="stQuery">HOLD</span></div>
+        <div class="step" data-step="acceptance"><span>One Acceptance</span><span class="st">HOLD</span></div>
+        <div class="step" data-step="run"><span>One Full Run</span><span class="st">HOLD</span></div>
+        <div class="step" data-step="product"><span>One Finish and Tested Product</span><span class="st">HOLD</span></div>
       </div>
     </section>
 
-    <!-- RIGHT -->
-    <aside class="col right" id="right">
-      <div class="card" id="outreach">
-        <div class="cardhead"><span class="label">Outreach · ChatGPT</span><span class="chip hold">HOLD · not connected</span></div>
-        <div class="empty" id="outreachList">No social tasks or projects connected.</div>
+    <div class="stage" id="planner">
+      <div class="hero">
+        <h1><span class="mark">S</span>Planner</h1>
+        <p>Plans the build scope first. Env One never builds.</p>
       </div>
 
-      <div class="card" id="tools">
-        <div class="cardhead"><span class="label">Tools</span><span class="dim" style="font-size:11px">Light only when the spec needs them</span></div>
-        <div id="toolList"></div>
+      <div class="composer">
+        <label class="hidden" for="query">Query · managed by Meta AI</label>
+        <textarea id="query" placeholder="Initial draft, general question or direction…"></textarea>
+        <div class="bar">
+          <button class="btn" id="planBtn">Plan</button>
+          <span class="grow"></span>
+          <div class="agentsel" role="group" aria-label="Agent selector">
+            <select id="agentSelect" aria-label="Agent"></select>
+          </div>
+          <button class="send" id="queryBtn" title="Save query draft (no build)" aria-label="Save query draft">↑</button>
+        </div>
+      </div>
+      <div class="agentrole" id="agentRole"></div>
+      <div class="out hidden" id="queryOut"></div>
+
+      <form class="hidden" id="planForm" autocomplete="off">
+        <div class="plangrid">
+          <div class="field">
+            <label class="label" for="wrapperId">Wrapper ID · Keeper supplies</label>
+            <input class="input mono" id="wrapperId" value="" spellcheck="false" autocapitalize="off" autocorrect="off">
+          </div>
+          <div class="field">
+            <label class="label" for="buildType">What is being built</label>
+            <select id="buildType"><option value="website">Website</option><option value="portal">Portal</option><option value="system">System</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="jobType">Job</label>
+          <select id="jobType">
+            <option value="build">Build</option>
+            <option value="pr">PR</option>
+            <option value="docs">Documentation</option>
+            <option value="social">Social / outreach / positioning / campaign</option>
+            <option value="draft">Draft query</option>
+            <option value="audit">Gatekeeper / audit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="spec">Spec</label>
+          <textarea id="spec" placeholder="What the website, portal or system must do."></textarea>
+        </div>
+        <div class="bar">
+          <button class="btn solid" type="submit" id="savePlan">Save plan (no build)</button>
+          <button class="btn" type="button" id="cancelPlan">Close</button>
+        </div>
+        <div class="out hidden" id="planOut"></div>
+      </form>
+
+      <div class="ver">Env One · Planning only · Meta AI connection <span class="holdnote">HOLD</span></div>
+
+      <div class="block" id="plans">
+        <div class="label"><span>Plans</span><span>Saved in this browser only</span></div>
+        <div id="planList"></div>
       </div>
 
-      <div class="card" id="gateCard">
-        <div class="cardhead"><span class="label">Tool Blocker + Coded Gate</span></div>
-        <div id="gateList"></div>
-        <div class="core">Brain calling, not tool calling.<br>Don't Chat. Don't Call. Check The Nodes.</div>
+      <div class="block" id="logCard">
+        <div class="label"><span>Planning log</span><span>Append-only, this browser</span></div>
+        <ul class="log" id="log"></ul>
       </div>
-
-      <div class="card" id="roles">
-        <div class="cardhead"><span class="label">Strengths · routing guard</span></div>
-        <div class="rules" id="rulesList"></div>
-      </div>
-    </aside>
+    </div>
   </main>
+
+  <!-- RIGHT -->
+  <aside class="side right" id="right">
+    <div class="sec" id="outreach">
+      <div class="sechead"><span class="label">Outreach · ChatGPT</span><span class="chip hold">HOLD · not connected</span></div>
+      <div class="empty" id="outreachList">No social tasks or projects connected.</div>
+    </div>
+
+    <div class="sec" id="tools">
+      <div class="sechead"><span class="label">Tools</span><span class="label">Lit only when spec needs</span></div>
+      <div id="toolList"></div>
+    </div>
+
+    <div class="sec" id="gateCard">
+      <div class="sechead"><span class="label">Tool Blocker + Coded Gate</span></div>
+      <div id="gateList"></div>
+      <div class="core">Brain calling, not tool calling.<br>Don't Chat. Don't Call. Check The Nodes.</div>
+    </div>
+
+    <div class="sec" id="roles">
+      <div class="sechead"><span class="label">Strengths · routing guard</span></div>
+      <div class="rules" id="rulesList"></div>
+    </div>
+  </aside>
+ </div>
 </div>
 
 <script>
@@ -363,7 +376,7 @@ function requestBuild(ctx){
 function draftFromPlan(p){
   var r = route(p.agent, p.job, p.spec);
   return 'Plan ' + p.wrapperId + ': ' + JOB_LABEL[r.job||p.job] + ' for a ' + p.buildType + '. Scope: ' +
-         (String(p.spec||'').trim() || '(no spec yet)') + ' Route: ' + (r.assigned||'HOLD') +
+         (String(p.spec||'').trim().replace(/[.\s]*$/,'') || '(no spec yet)') + '. Route: ' + (r.assigned||'HOLD') +
          '. Env One planning only. No build until Acceptance.';
 }
 
@@ -397,10 +410,10 @@ function chip(v){
 }
 
 function renderAgents(){
-  $('agents').innerHTML = AGENTS.map(function(a){
-    return '<button class="agent" type="button" data-agent="'+esc(a)+'" aria-pressed="'+(a===selectedAgent)+'">'+esc(a)+'</button>';
-  }).join('');
-  $('agentRole').textContent = ROLE[selectedAgent];
+  var sel = $('agentSelect');
+  if (!sel.options.length) sel.innerHTML = AGENTS.map(function(a){ return '<option value="'+esc(a)+'">'+esc(a)+'</option>'; }).join('');
+  sel.value = selectedAgent;
+  $('agentRole').textContent = selectedAgent + ' · ' + ROLE[selectedAgent];
 }
 
 function renderCalendar(){
@@ -538,9 +551,8 @@ function savePlan(ev){
 store.load();
 renderAll();
 
-$('agents').addEventListener('click', function(e){
-  var b = e.target.closest('[data-agent]'); if (!b) return;
-  selectedAgent = b.getAttribute('data-agent'); renderAgents();
+$('agentSelect').addEventListener('change', function(e){
+  selectedAgent = e.target.value; renderAgents();
 });
 document.querySelector('#calendar .tabs').addEventListener('click', function(e){
   var b = e.target.closest('[data-cal]'); if (!b) return;

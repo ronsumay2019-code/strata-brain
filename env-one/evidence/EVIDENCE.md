@@ -1,9 +1,9 @@
 # Env One — Evidence
 
 - Wrapper ID: `Strata Gate - 01` (Keeper-supplied, exact string)
-- File: `env-one/index.html` (single file, 30607 bytes)
-- SHA-256: `85b72e82dcfa945db70ac0567221f66c60198e9e194e0c792b50324206ea40f3`
-- Test run: 2026-12-15 05:27 UTC, Node v22.23.5, Playwright Chromium, file:// load
+- File: `env-one/index.html` (single file, 31168 bytes)
+- SHA-256: `9dc1ac96002bd273186fb0c198a46a2c850d36aae30660f64d65822426e7130b`
+- Test run: 2026-12-15 05:31 UTC, Node v22.23.5, Playwright Chromium, file:// load
 - Result: **10/10 pass** (full output: [test-run.log](test-run.log))
 
 | # | Test | Result |
@@ -18,6 +18,8 @@
 | 08 | Tool Blocker: non-Brain callers BLOCKED; Brain in Env One HOLD; Gate panel states | PASS |
 | 09 | Tools dark until spec needs them; never shown as connected | PASS |
 | 10 | Nothing invented: calendar / outreach empty + HOLD, no links; Env Two / Receipt ID / Jira HOLD; no PocketBase; core lines shown | PASS |
+
+Layout follows Ron's reference screenshot (Dec 15): slim left and right sidebars, centered Planner title with one composer bar (Plan button, agent dropdown, send).
 
 Screenshots: [01-layout.png](01-layout.png), [05-plan-saved.png](05-plan-saved.png), [10-final.png](10-final.png).
 

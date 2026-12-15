@@ -11,7 +11,7 @@ Env One is **planning only**: thinking, planning, general questions, visibility.
 ## Layout
 | Left | Center | Right |
 |---|---|---|
-| Folders + features; Calendar (Upcoming / Done / Next, visibility only) | Planner — build scope: Agent selector, Query box (Meta AI), Plan button, Plans, Planning log | Outreach (ChatGPT); Tools (GitHub / Netlify / backend servers); Tool Blocker + Coded Gate; Strengths |
+| Slim sidebar: Folders + features; Calendar (Upcoming / Done / Next, visibility only) | Centered Planner title + one composer bar (Query box managed by Meta AI, Plan button, Agent dropdown, save-draft button); then Plans and Planning log | Outreach (ChatGPT); Tools (GitHub / Netlify / backend servers); Tool Blocker + Coded Gate; Strengths |
 
 Status indicator (always visible): **PLANNING — No Acceptance Yet** · One Query · One Acceptance · One Full Run · One Finish and Tested Product.
 
