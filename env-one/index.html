@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I AM STRATA — Env One · Planning</title>
+<style>
+:root{
+  --bg:#050608; --panel:#0B0D11; --raised:#10131A; --line:#1A1E25;
+  --text:#E8EAED; --dim:#8A919C; --faint:#5C626C; --hold:#C9A227; --err:#D0675B; --cyan:#00E5FF;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#030405;color:var(--text);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+.label{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--faint)}
+.hidden{display:none!important}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);white-space:nowrap}
+.chip.hold{color:var(--hold);border-color:rgba(201,162,39,.3)}
+.chip.pass{color:var(--cyan);border-color:rgba(0,229,255,.35)}
+.chip.fail{color:var(--err);border-color:rgba(208,103,91,.35)}
+.chip.off{color:var(--faint)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--faint);flex:none}
+.dot.hold{background:var(--hold)}
+.btn{height:34px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--raised);transition:border-color .2s ease-out}
+.btn:hover{border-color:rgba(255,255,255,.25)}
+.btn.solid{background:var(--text);color:var(--bg);border-color:var(--text)}
+.empty{color:var(--faint);font-size:12.5px;padding:4px 10px}
+.holdnote{color:var(--hold)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.35)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+
+/* frame: one calm window */
+#app{height:100%;padding:16px;display:flex}
+.frame{flex:1;min-height:0;display:grid;grid-template-columns:248px minmax(0,1fr) 288px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.side{background:var(--panel);overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:18px}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.sec{display:flex;flex-direction:column;gap:2px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px 4px}
+.brand{display:flex;align-items:center;gap:8px;padding:2px 10px 0;font-weight:600;font-size:13px;letter-spacing:.08em}
+.mark{width:18px;height:18px;border-radius:5px;background:var(--text);color:var(--bg);font-size:10px;font-weight:800;display:grid;place-items:center;letter-spacing:0}
+.list{list-style:none;display:flex;flex-direction:column;gap:1px}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;font-size:13px;color:#C9CDD3}
+.list li:hover{background:var(--raised)}
+.list li .n{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.list li.folder{cursor:pointer}
+.list li.folder[aria-current="true"]{background:var(--raised);color:var(--text)}
+.list li.sub{padding:3px 10px 3px 22px;font-size:12px;color:var(--dim)}
+.list li.sub .mono{font-size:11.5px;color:var(--text)}
+.newfolder{display:flex;gap:6px;padding:6px 6px 0}
+.newfolder .input{padding:6px 10px;font-size:12.5px}
+.newfolder .btn{height:32px;padding:0 10px}
+.lockform{display:flex;flex-direction:column;gap:6px;padding:6px 6px 0}
+.lockform .input{padding:6px 10px;font-size:12.5px}
+.lockform .btn{height:32px}
+.idea{display:block!important;padding:8px 10px!important;border:1px solid var(--line);margin-top:4px}
+.idea .it{display:flex;justify-content:space-between;gap:6px;color:var(--text);font-weight:500}
+.idea .id{font-size:12px;color:var(--dim);margin-top:2px}
+.idea .iw{font-size:11px;color:var(--faint);margin-top:4px}
+.idea .iw .mono{color:var(--text)}
+.idea .ic{display:flex;gap:6px;margin-top:6px}
+.idea .ic select{padding:4px 8px;font-size:12px}
+.idea .ic .btn{height:28px;padding:0 10px;font-size:12px;white-space:nowrap}
+.copyfrom{font-size:12px;color:var(--dim);margin-top:6px;padding:6px 8px;border-left:2px solid var(--line)}
+.copyfrom .mono{color:var(--text)}
+.plan .acts{display:flex;gap:6px;margin-top:8px}
+.plan .acts .btn{height:28px;padding:0 10px;font-size:12px}
+.plan.flash{border-color:rgba(255,255,255,.45)}
+.foldhead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--dim)}
+.foldhead b{color:var(--text);font-weight:500}
+.tabs{display:flex;gap:2px;padding:0 6px 6px}
+.tabs button{flex:1;height:26px;border-radius:7px;font-size:12px;color:var(--faint)}
+.tabs button[aria-selected="true"]{background:var(--raised);color:var(--text)}
+.note{font-size:11px;color:var(--faint);padding:4px 10px 0;line-height:1.5}
+.foot{margin-top:auto;padding:8px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.foot .av{width:22px;height:22px;border-radius:50%;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text)}
+
+/* center */
+.main{overflow:auto;display:flex;flex-direction:column}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);font-size:12px}
+.status .phase{font-weight:600;letter-spacing:.06em;color:var(--hold);font-size:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.step{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.step .st{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--hold)}
+.wrapline{font-size:12px;color:var(--faint)} .wrapline .mono{color:var(--text)}
+.stage{width:100%;max-width:700px;margin:0 auto;padding:12vh 20px 40px}
+.hero{text-align:center;margin-bottom:22px}
+.hero h1{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:500;letter-spacing:.01em}
+.hero h1 .mark{width:24px;height:24px;font-size:12px;border-radius:6px}
+.hero p{margin-top:6px;font-size:13px;color:var(--dim)}
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px;transition:border-color .2s ease-out}
+.composer:focus-within{border-color:rgba(255,255,255,.22)}
+.composer textarea{background:none;border:0;padding:4px 6px;min-height:44px;resize:none;font-size:14px}
+.composer textarea:focus{border:0}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.bar .grow{flex:1}
+.agentsel{display:flex;align-items:center;gap:4px}
+.agentsel select{width:auto;background:transparent;border:0;padding:4px 6px;color:var(--dim);font-size:12.5px;cursor:pointer}
+.agentsel select:focus{border:0;color:var(--text)}
+.send{width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.agentrole{text-align:center;font-size:12px;color:var(--faint);margin-top:10px}
+.out{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.out .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.block{margin-top:28px}
+.block > .label{display:flex;justify-content:space-between;margin-bottom:6px}
+#planForm{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.plangrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-top:8px}
+.plan .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.plan .ph .mono{font-size:13px;margin-right:4px}
+.plan .meta{font-size:12px;color:var(--dim)}
+.carry{display:grid;grid-template-columns:auto 1fr auto;gap:3px 12px;font-size:12px;margin-top:8px;align-items:center}
+.carry .mono{color:var(--text)}
+.log{list-style:none;max-height:200px;overflow:auto;font-size:12px}
+.log li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+.log li:last-child{border-bottom:0}
+.log .t{font-family:var(--mono);color:var(--faint)}
+.ver{text-align:center;font-size:11px;color:var(--faint);margin-top:14px}
+
+/* right */
+.tool{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;opacity:.4;transition:opacity .3s ease-out}
+.tool.lit{opacity:1;background:var(--raised)}
+.tool .tn{font-size:13px}
+.tool .ts{font-size:11px;color:var(--faint)}
+.gate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;font-size:13px}
+.gate .why{font-size:11px;color:var(--faint)}
+.rules{font-size:12px;color:var(--dim);line-height:1.6;padding:0 10px}
+.rules b{color:var(--text);font-weight:500}
+.core{font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:6px 10px 0;line-height:1.7}
+
+@media (max-width:1180px){#app{height:auto;min-height:100%}.frame{grid-template-columns:220px minmax(0,1fr)}.side.right{grid-column:1 / -1;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:760px){#app{padding:0}.frame{grid-template-columns:1fr;border-radius:0;border:0}.side.left{border-right:0;border-bottom:1px solid var(--line)}.plangrid{grid-template-columns:1fr}.steps{margin-left:0}.stage{padding-top:32px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="frame">
+  <!-- LEFT -->
+  <aside class="side left" id="left">
+    <div class="brand"><span class="mark">S</span>I AM STRATA</div>
+
+    <div class="sec" id="folders">
+      <div class="sechead"><span class="label">Project folders</span><span class="label">this browser</span></div>
+      <ul class="list" id="folderList"></ul>
+      <form class="newfolder" id="newFolderForm" autocomplete="off">
+        <input class="input" id="newFolder" aria-label="New project folder name" placeholder="New project folder">
+        <button class="btn" type="submit" id="addFolder">Add</button>
+      </form>
+      <div class="note hidden" id="folderOut"></div>
+      <ul class="list" style="margin-top:6px">
+        <li><span>Query drafts</span><span class="n" id="fQueries">0</span></li>
+        <li><span>Acceptance</span><span class="chip hold">HOLD · Env Two</span></li>
+        <li><span>Proof</span><span class="chip hold">HOLD · Env Two</span></li>
+        <li><span>Evidence</span><span class="chip hold">HOLD · Env Two</span></li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sechead"><span class="label">Features</span></div>
+      <ul class="list">
+        <li><span>Planner</span><span class="chip off">On</span></li>
+        <li><span>Strength routing</span><span class="chip off">On</span></li>
+        <li><span>Tool Blocker</span><span class="chip off">On</span></li>
+        <li><span>Coded Gate</span><span class="chip off">On</span></li>
+        <li><span>Jira</span><span class="chip hold">HOLD</span></li>
+      </ul>
+    </div>
+
+    <div class="sec" id="locked">
+      <div class="sechead"><span class="label">LOCKED Project Ideas</span><span class="chip off">read-only</span></div>
+      <ul class="list" id="lockedList"></ul>
+      <form class="lockform" id="lockForm" autocomplete="off">
+        <input class="input" id="lockTitle" aria-label="LOCKED idea title" placeholder="Idea title">
+        <input class="input" id="lockDirection" aria-label="One-line direction" placeholder="One-line direction">
+        <input class="input mono" id="lockWrapper" aria-label="Source Wrapper ID (optional)" placeholder="Source Wrapper ID (optional)" spellcheck="false">
+        <button class="btn" type="submit" id="lockAdd">Lock idea</button>
+      </form>
+      <div class="note hidden" id="lockOut"></div>
+      <p class="note">Locked ideas cannot be edited or overwritten. Make a Copy creates a new draft in the project folder you pick.</p>
+    </div>
+
+    <div class="sec" id="calendar">
+      <div class="sechead"><span class="label">Calendar</span><span class="chip hold">HOLD · not connected</span></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-cal="upcoming">Upcoming</button>
+        <button role="tab" aria-selected="false" data-cal="done">Done</button>
+        <button role="tab" aria-selected="false" data-cal="next">Next</button>
+      </div>
+      <div id="calList"></div>
+      <div id="calDetail" class="out hidden"></div>
+      <p class="note">Visibility only. No sync. No events or meeting links are created here.</p>
+    </div>
+
+    <div class="foot"><span class="av">R</span><span>Keeper · Ron</span></div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="main" id="center">
+    <section class="status" id="status" aria-label="Status indicator">
+      <span class="dot hold"></span>
+      <span class="phase" id="phase">PLANNING — No Acceptance Yet</span>
+      <span class="wrapline" id="wrapDisp">Wrapper ID <span class="mono" id="wrapDispVal">— Keeper supplies</span></span>
+      <div class="steps">
+        <div class="step" data-step="query"><span>One Query</span><span class="st" id="stQuery">HOLD</span></div>
+        <div class="step" data-step="acceptance"><span>One Acceptance</span><span class="st">HOLD</span></div>
+        <div class="step" data-step="run"><span>One Full Run</span><span class="st">HOLD</span></div>
+        <div class="step" data-step="product"><span>One Finish and Tested Product</span><span class="st">HOLD</span></div>
+      </div>
+    </section>
+
+    <div class="stage" id="planner">
+      <div class="hero">
+        <h1><span class="mark">S</span>Planner</h1>
+        <p>Plans the build scope first. Env One never builds.</p>
+      </div>
+
+      <div class="composer">
+        <label class="hidden" for="query">Query · managed by Meta AI</label>
+        <textarea id="query" placeholder="Initial draft, general question or direction…"></textarea>
+        <div class="bar">
+          <button class="btn" id="planBtn">Plan</button>
+          <span class="grow"></span>
+          <div class="agentsel" role="group" aria-label="Agent selector">
+            <select id="agentSelect" aria-label="Agent"></select>
+          </div>
+          <button class="send" id="queryBtn" title="Save query draft (no build)" aria-label="Save query draft">↑</button>
+        </div>
+      </div>
+      <div class="agentrole" id="agentRole"></div>
+      <div class="out hidden" id="queryOut"></div>
+
+      <form class="hidden" id="planForm" autocomplete="off">
+        <div class="field">
+          <label class="label" for="planTitle">Title (optional)</label>
+          <input class="input" id="planTitle">
+        </div>
+        <div class="plangrid">
+          <div class="field">
+            <label class="label" for="wrapperId">Wrapper ID · Keeper supplies · optional for a draft</label>
+            <input class="input mono" id="wrapperId" value="" spellcheck="false" autocapitalize="off" autocorrect="off">
+          </div>
+          <div class="field">
+            <label class="label" for="buildType">What is being built</label>
+            <select id="buildType"><option value="website">Website</option><option value="portal">Portal</option><option value="system">System</option></select>
+          </div>
+        </div>
+        <div class="plangrid">
+          <div class="field">
+            <label class="label" for="planFolder">Project folder</label>
+            <select id="planFolder"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="planNewFolder">Or new project folder</label>
+            <input class="input" id="planNewFolder" spellcheck="false">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="jobType">Job</label>
+          <select id="jobType">
+            <option value="build">Build</option>
+            <option value="pr">PR</option>
+            <option value="docs">Documentation</option>
+            <option value="social">Social / outreach / positioning / campaign</option>
+            <option value="draft">Draft query</option>
+            <option value="audit">Gatekeeper / audit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="spec">Spec</label>
+          <textarea id="spec" placeholder="What the website, portal or system must do."></textarea>
+        </div>
+        <div class="bar">
+          <button class="btn solid" type="button" id="savePlan">Save plan (no build)</button>
+          <button class="btn" type="button" id="cancelPlan">Close</button>
+        </div>
+        <div class="out hidden" id="planOut"></div>
+      </form>
+
+      <div class="ver">Env One · Planning only · Meta AI connection <span class="holdnote">HOLD</span></div>
+
+      <div class="block" id="plans">
+        <div class="label"><span id="plansTitle">Plans</span><span><button class="btn" type="button" id="exportAll" style="height:26px;font-size:11.5px">Export all (file)</button></span></div>
+        <div id="planList"></div>
+      </div>
+
+      <div class="block" id="logCard">
+        <div class="label"><span>Planning log</span><span>Append-only, this browser</span></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="side right" id="right">
+    <div class="sec" id="outreach">
+      <div class="sechead"><span class="label">Outreach · ChatGPT</span><span class="chip hold">HOLD · not connected</span></div>
+      <div id="outreachList"></div>
+      <form class="newfolder" id="outreachForm" autocomplete="off">
+        <input class="input" id="outreachText" aria-label="Keeper outreach note" placeholder="Keeper note (optional)">
+        <button class="btn" type="submit" id="outreachAdd">Add</button>
+      </form>
+    </div>
+
+    <div class="sec" id="tools">
+      <div class="sechead"><span class="label">Tools</span><span class="label">Lit only when spec needs</span></div>
+      <div id="toolList"></div>
+    </div>
+
+    <div class="sec" id="gateCard">
+      <div class="sechead"><span class="label">Tool Blocker + Coded Gate</span></div>
+      <div id="gateList"></div>
+      <div class="core">Brain calling, not tool calling.<br>Don't Chat. Don't Call. Check The Nodes.</div>
+    </div>
+
+    <div class="sec" id="roles">
+      <div class="sechead"><span class="label">Strengths · routing guard</span></div>
+      <div class="rules" id="rulesList"></div>
+    </div>
+  </aside>
+ </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= Core rules (pure, testable) ================= */
+var ENV = 'ONE';
+
+var AGENTS = ['Meta AI','Claude','ChatGPT','Gemini'];
+var ROLE = {
+  'Meta AI':'Draft queries · policy-driven Gatekeeper / auditor · documentation. No build.',
+  'Claude':'One builder only · PR manager.',
+  'ChatGPT':'Social / outreach / positioning / campaigns only. No code build.',
+  'Gemini':'Every build that touches the Google environment only.'
+};
+var JOB_LABEL = {
+  draft:'Draft query', audit:'Gatekeeper / audit', docs:'Documentation',
+  build:'Build', pr:'PR', social:'Social / outreach', build_google:'Build in Google environment'
+};
+var OWNER = {
+  draft:'Meta AI', audit:'Meta AI', docs:'Meta AI',
+  build:'Claude', pr:'Claude', social:'ChatGPT', build_google:'Gemini'
+};
+var GOOGLE_RX = /\b(google|gcp|firebase|cloud run|bigquery|gcs|vertex|gemini|app engine|google workspace|google drive|google sheets)\b/i;
+
+function touchesGoogle(spec){ return GOOGLE_RX.test(String(spec||'')); }
+
+function classifyJob(job, spec){
+  if (!OWNER.hasOwnProperty(job)) return null;
+  if (job === 'build' && touchesGoogle(spec)) return 'build_google';
+  return job;
+}
+
+/* Routing guard: the job goes to the agent's strength side, or the Gate HOLDs and reroutes. */
+function route(agent, job, spec){
+  var k = classifyJob(job, spec);
+  if (!k || AGENTS.indexOf(agent) < 0) return {verdict:'HOLD', requested:agent, job:job, reroute:null, reason:'Unknown agent or job'};
+  var owner = OWNER[k];
+  if (agent === owner) return {verdict:'PASS', requested:agent, job:k, assigned:owner, reroute:null, reason:JOB_LABEL[k]+' is '+owner+"'s strength."};
+  return {verdict:'HOLD', requested:agent, job:k, assigned:owner, reroute:owner,
+          reason:agent+' outside strength. '+JOB_LABEL[k]+' reroutes to '+owner+'.'};
+}
+
+/* Wrapper ID: Keeper's exact string. Never generated, trimmed, renamed or reformatted. */
+function hasWrapper(v){ return typeof v === 'string' && v.replace(/\s/g,'').length > 0; }
+function carry(v){
+  return {
+    envOne:{ wrapperId:v, planningId:v },
+    envTwo:{ runId:v, jobId:v, acceptanceContract:v, status:'HOLD' },
+    receiptId:'HOLD · Env Two'
+  };
+}
+
+/* Tools: light only when the spec needs them. None is connected. */
+var TOOLS = [
+  {id:'github',  name:'GitHub · repos',      connected:false},
+  {id:'netlify', name:'Netlify accounts',    connected:false},
+  {id:'backend', name:'Backend servers',     connected:false}
+];
+function toolsNeeded(plan){
+  var need = {github:false, netlify:false, backend:false};
+  if (!plan) return need;
+  var s = String(plan.spec||'');
+  var codeJob = plan.job === 'build' || plan.job === 'pr';
+  if (codeJob) need.github = true;
+  if (codeJob && (plan.buildType === 'website' || /\b(netlify|website|landing page)\b/i.test(s))) need.netlify = true;
+  if (codeJob && (plan.buildType === 'system' || /\b(server|backend|api|database|auth)\b/i.test(s))) need.backend = true;
+  if (/\b(github|repo|repos)\b/i.test(s)) need.github = true;
+  return need;
+}
+
+/* Tool Blocker: no tool call outside Brain. Nothing is executed in Env One. */
+function callTool(toolId, caller){
+  if (caller !== 'Brain') return {verdict:'BLOCKED', tool:toolId, caller:caller, reason:'No tool call outside Brain'};
+  var t = TOOLS.filter(function(x){return x.id===toolId;})[0];
+  if (!t) return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Unknown tool'};
+  if (ENV === 'ONE') return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Env One is planning only. No tool runs.'};
+  if (!t.connected) return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Not connected'};
+  return {verdict:'HOLD', tool:toolId, caller:caller, reason:'Env Two HOLD'};
+}
+
+/* Coded Gate: no build without Acceptance. No Wrapper, No Output. Missing proof = HOLD, not PASS. */
+function gate(ctx){
+  ctx = ctx || {};
+  var checks = [
+    hasWrapper(ctx.wrapperId)
+      ? {id:'wrapper', name:'Wrapper ID', verdict:'PASS', why:'Supplied by Keeper'}
+      : {id:'wrapper', name:'Wrapper ID', verdict:'HOLD', why:'Draft: none yet. Required for Acceptance, Run, Output. No Wrapper, No Output.'},
+    ctx.acceptance === true && ENV !== 'ONE'
+      ? {id:'acceptance', name:'Acceptance', verdict:'PASS', why:''}
+      : {id:'acceptance', name:'Acceptance', verdict:'HOLD', why:'No build without Acceptance'},
+    ctx.proof === true && ENV !== 'ONE'
+      ? {id:'proof', name:'Proof', verdict:'PASS', why:''}
+      : {id:'proof', name:'Proof', verdict:'HOLD', why:'Missing proof = HOLD, not PASS'},
+    {id:'tool', name:'Tool Blocker', verdict:'ON', why:'No tool call outside Brain'},
+    {id:'env', name:'Build in Env One', verdict:'BLOCKED', why:'Env One is planning only'}
+  ];
+  var canBuild = ENV !== 'ONE' && checks[0].verdict==='PASS' && checks[1].verdict==='PASS' && checks[2].verdict==='PASS';
+  return {canBuild:canBuild, checks:checks};
+}
+function requestBuild(ctx){
+  var g = gate(ctx);
+  return {verdict: g.canBuild ? 'PASS' : 'HOLD', built:false, gate:g};
+}
+
+/* Meta AI drafts a query from the Plan. Deterministic template; no model is connected. */
+function draftFromPlan(p){
+  var r = route(p.agent, p.job, p.spec);
+  return (hasWrapper(p.wrapperId) ? 'Plan ' + p.wrapperId : 'Draft (no Wrapper ID yet)') + ': ' + (JOB_LABEL[r.job||p.job]||'Job not set') + ' for a ' + p.buildType + '. Scope: ' +
+         (String(p.spec||'').trim().replace(/[.\s]*$/,'') || '(no spec yet)') + '. Route: ' + (r.assigned||'HOLD') +
+         '. Env One planning only. No build until Acceptance.';
+}
+
+/* ================= State (this browser only) ================= */
+var KEY = 'strata.envone.v1';
+var UNFILED = 'Unfiled';
+var mem = {folders:[], plans:[], locked:[], outreach:[], queries:[], log:[]};
+var memoryOnly = false;
+var activeFolder = null; /* null = all project folders */
+var store = {
+  load:function(){ try{ var s = window.localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); mem.folders=o.folders||[]; mem.locked=(o.locked||[]).map(function(i){ return Object.freeze(i); }); mem.outreach=o.outreach||[]; mem.plans=o.plans||[]; mem.queries=o.queries||[]; mem.log=o.log||[];
+    mem.plans.forEach(function(p){ if (!p.folder) p.folder = UNFILED; }); } }catch(e){ memoryOnly = true; } },
+  save:function(){ try{ window.localStorage.setItem(KEY, JSON.stringify(mem)); memoryOnly = false; return true; }catch(e){ memoryOnly = true; return false; } }
+};
+var selectedAgent = 'Meta AI';
+var calTab = 'upcoming';
+var CALENDAR_EVENTS = []; /* Not connected. Nothing is invented. */
+
+function now(){
+  var d = new Date();
+  return {local:d.toLocaleString(), utc:d.toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')};
+}
+function addLog(kind, text){
+  var t = now();
+  mem.log.push({seq:mem.log.length+1, kind:kind, text:text, local:t.local, tz:t.tz, utc:t.utc});
+  store.save();
+}
+
+/* ================= Rendering ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function chip(v){
+  var cls = v==='PASS' ? 'pass' : (v==='BLOCKED' ? 'fail' : (v==='ON' ? 'off' : 'hold'));
+  return '<span class="chip '+cls+'">'+esc(v)+'</span>';
+}
+
+function renderAgents(){
+  var sel = $('agentSelect');
+  if (!sel.options.length) sel.innerHTML = AGENTS.map(function(a){ return '<option value="'+esc(a)+'">'+esc(a)+'</option>'; }).join('');
+  sel.value = selectedAgent;
+  $('agentRole').textContent = selectedAgent + ' · ' + ROLE[selectedAgent];
+}
+
+function renderCalendar(){
+  var tabs = document.querySelectorAll('[data-cal]');
+  for (var i=0;i<tabs.length;i++) tabs[i].setAttribute('aria-selected', String(tabs[i].getAttribute('data-cal')===calTab));
+  var evs = CALENDAR_EVENTS.filter(function(e){ return e.bucket===calTab; });
+  if (!evs.length){
+    $('calList').innerHTML = '<div class="empty">No '+calTab+' events. Calendar not connected · <span class="holdnote">HOLD</span></div>';
+    $('calDetail').classList.add('hidden');
+    return;
+  }
+  $('calList').innerHTML = '<ul class="list">'+evs.map(function(e,i){
+    return '<li><button type="button" data-ev="'+i+'" style="text-align:left;flex:1">'+esc(e.title)+'</button><span class="n">'+esc(e.when)+'</span></li>';
+  }).join('')+'</ul>';
+}
+function showEvent(e){
+  var link = e.link ? '<a href="'+esc(e.link)+'" target="_blank" rel="noopener" style="color:var(--text)">Meeting link</a>' : '<span class="dim">Meeting link not available. Visibility only.</span>';
+  $('calDetail').innerHTML = '<b>'+esc(e.title)+'</b><div class="dim">'+esc(e.when)+'</div><div style="margin-top:6px">'+esc(e.details||'')+'</div><div style="margin-top:6px">'+link+'</div>';
+  $('calDetail').classList.remove('hidden');
+}
+
+function currentPlan(){ return mem.plans.length ? mem.plans[mem.plans.length-1] : null; }
+
+function renderTools(){
+  var need = toolsNeeded(currentPlan());
+  $('toolList').innerHTML = TOOLS.map(function(t){
+    var lit = need[t.id];
+    return '<div class="tool'+(lit?' lit':'')+'" data-tool="'+t.id+'" data-lit="'+lit+'">'+
+      '<div><div class="tn">'+esc(t.name)+'</div><div class="ts">'+(lit?'Needed by spec':'Not needed')+' · not connected</div></div>'+
+      '<span class="chip '+(lit?'hold':'off')+'">'+(lit?'HOLD':'DARK')+'</span></div>';
+  }).join('');
+}
+
+function renderGate(){
+  var p = currentPlan();
+  var g = gate({wrapperId: p ? p.wrapperId : ''});
+  $('gateList').innerHTML = g.checks.map(function(c){
+    return '<div class="gate" data-check="'+c.id+'"><div><div>'+esc(c.name)+'</div><div class="why">'+esc(c.why)+'</div></div>'+chip(c.verdict)+'</div>';
+  }).join('');
+}
+
+function renderRules(){
+  $('rulesList').innerHTML = AGENTS.map(function(a){ return '<div style="margin-bottom:8px"><b>'+esc(a)+'</b> · '+esc(ROLE[a])+'</div>'; }).join('') +
+    '<div style="margin-top:10px"><b>PR</b> · Claude. <b>Documentation</b> · Meta AI as Gatekeeper, so the builder never documents its own build. <b>Jira</b> · <span class="holdnote">HOLD</span></div>' +
+    '<div style="margin-top:8px">A job sent to an agent\'s weak side is HOLD and rerouted.</div>';
+}
+
+function renderLog(){
+  if (!mem.log.length){ $('log').innerHTML = '<li><span></span><span></span><span class="dim">No entries yet.</span></li>'; return; }
+  $('log').innerHTML = mem.log.slice().reverse().map(function(e){
+    return '<li><span class="t">#'+e.seq+'</span><span class="t">'+esc(e.local)+'</span><span>'+esc(e.text)+'</span></li>';
+  }).join('');
+}
+
+function renderAll(){ renderAgents(); renderCalendar(); renderTools(); renderGate(); renderRules(); renderPlans(); renderLocked(); renderOutreach(); renderLog(); }
+
+/* ================= Actions ================= */
+function out(el, html){ el.innerHTML = html; el.classList.remove('hidden'); }
+
+function saveQuery(){
+  var text = $('query').value;
+  if (!text.trim()){ out($('queryOut'), '<span class="holdnote">HOLD</span> Empty query. Nothing saved.'); return {saved:false}; }
+  var t = now();
+  var q = {seq:mem.queries.length+1, text:text, managedBy:'Meta AI', agentSelected:selectedAgent, build:false, local:t.local, tz:t.tz, utc:t.utc};
+  mem.queries.push(q);
+  addLog('query', 'Query draft #'+q.seq+' saved (Meta AI manages). No build.');
+  var b = requestBuild({wrapperId: currentPlan() ? currentPlan().wrapperId : ''});
+  out($('queryOut'), '<div class="row">'+chip('HOLD')+'<span>Saved as planning draft #'+q.seq+'. Meta AI is not connected, so no answer is shown. Build: '+esc(b.verdict)+'.</span></div>');
+  renderPlans(); renderLog();
+  return {saved:true, query:q, build:b};
+}
+
+function openPlan(){
+  $('planForm').classList.remove('hidden');
+  $('wrapperId').value = '';           /* Always empty when Plan is triggered. Keeper supplies it. */
+  if (activeFolder && activeFolder !== UNFILED) $('planFolder').value = activeFolder;
+  $('spec').value = '';
+  $('planOut').classList.add('hidden');
+  $('wrapperId').focus();
+  addLog('plan', 'Plan opened. Wrapper ID empty, waiting for Keeper.');
+  renderLog();
+}
+
+function folderNames(){
+  var names = mem.folders.map(function(f){ return f.name; });
+  if (names.indexOf(UNFILED) < 0 && mem.plans.some(function(p){ return p.folder === UNFILED; })) names.push(UNFILED);
+  return names;
+}
+function plansIn(name){ return mem.plans.filter(function(p){ return p.folder === name; }); }
+
+/* Project folders: planning structure only, this browser only. Name kept exactly as typed. */
+function addFolder(name){
+  if (typeof name !== 'string' || !name.replace(/\s/g,'').length) return {added:false, reason:'Empty folder name'};
+  if (name === UNFILED) return {added:false, reason:'Reserved name'};
+  for (var i=0;i<mem.folders.length;i++) if (mem.folders[i].name === name) return {added:false, exists:true, name:name};
+  var t = now();
+  mem.folders.push({name:name, local:t.local, tz:t.tz, utc:t.utc});
+  addLog('folder', 'Project folder added: '+name+'.');
+  return {added:true, name:name};
+}
+
+function renderFolders(){
+  var names = folderNames();
+  var html = '<li class="folder" data-folder="" aria-current="'+(activeFolder===null)+'"><span>All plans</span><span class="n" id="fPlans">'+mem.plans.length+'</span></li>';
+  names.forEach(function(n){
+    var ps = plansIn(n);
+    html += '<li class="folder" data-folder="'+esc(n)+'" aria-current="'+(activeFolder===n)+'"><span>'+esc(n)+'</span><span class="n">'+ps.length+'</span></li>';
+    ps.forEach(function(p){ html += '<li class="sub" data-folder-plan="'+p.seq+'"><span class="mono">'+esc(planLabel(p))+'</span><span class="n">#'+p.seq+'</span></li>'; });
+  });
+  if (!names.length) html += '<li class="sub"><span>No project folders yet.</span></li>';
+  $('folderList').innerHTML = html;
+  var sel = $('planFolder'), keep = sel.value;
+  var opts = mem.folders.map(function(f){ return f.name; });
+  sel.innerHTML = '<option value="'+UNFILED+'">'+UNFILED+'</option>' + opts.map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('');
+  if (keep && (keep === UNFILED || opts.indexOf(keep) >= 0)) sel.value = keep;
+  else if (activeFolder && opts.indexOf(activeFolder) >= 0) sel.value = activeFolder;
+}
+
+function planLabel(p){ return p.title || (hasWrapper(p.wrapperId) ? p.wrapperId : 'Draft #'+p.seq); }
+function planCard(p){
+  var r = p.route, c = carry(p.wrapperId), hw = hasWrapper(p.wrapperId);
+  return '<div class="plan" data-plan="'+p.seq+'">'+
+    (p.title ? '<div style="font-weight:600;margin-bottom:4px" data-title>'+esc(p.title)+'</div>' : '')+
+    '<div class="ph"><span class="mono" data-wrapper>'+(hw ? esc(p.wrapperId) : '')+'</span>'+
+      (hw ? '' : '<span class="chip hold" data-nowrapper>DRAFT · no Wrapper ID</span>')+
+      (p.buildType ? '<span class="chip off">'+esc(p.buildType)+'</span>' : '')+
+      '<span class="chip off">'+esc(JOB_LABEL[r.job]||'Job not set')+'</span>'+
+      '<span class="chip '+(r.verdict==='PASS'?'pass':'hold')+'">Route '+esc(r.verdict)+'</span>'+
+      '<span class="chip hold">Build HOLD</span></div>'+
+    '<div class="meta">'+esc(r.reason)+(r.reroute?' Requested: '+esc(r.requested)+'.':'')+' Monitored for the acceptance contract carrier: '+esc(r.assigned||'HOLD')+'.</div>'+
+    (p.spec ? '<div style="font-size:13px;margin-top:6px">'+esc(p.spec)+'</div>' : '')+
+    (p.copiedFrom ? '<div class="copyfrom" data-copied-from>Copied from: <b>'+esc(p.copiedFrom.title)+'</b> · Source Wrapper ID: <span class="mono" data-copied-wrapper>'+esc(p.copiedFrom.sourceWrapperId||'')+'</span></div>' : '')+
+    '<div class="carry">'+
+      '<span class="dim">Env One</span><span>Wrapper ID / Planning ID</span><span class="mono" data-carry="env1">'+(hw ? esc(c.envOne.wrapperId) : '<span class="holdnote">none yet · draft</span>')+'</span>'+
+      '<span class="dim">Env Two</span><span>Run ID / Job ID / Acceptance Contract</span><span class="mono" data-carry="env2">'+(hw ? esc(c.envTwo.runId)+' ' : '')+'<span class="holdnote">HOLD</span></span>'+
+      '<span class="dim">Env Two</span><span>Receipt ID</span><span class="holdnote">HOLD · not built</span>'+
+    '</div>'+
+    '<div class="acts"><button class="btn" type="button" data-export="'+p.seq+'">Export draft</button></div>'+
+    '<div class="dim" style="font-size:11px;margin-top:8px">#'+p.seq+' · '+esc(p.local)+' '+esc(p.tz)+'</div></div>';
+}
+
+function renderPlans(){
+  $('fQueries').textContent = String(mem.queries.length);
+  $('stQuery').textContent = mem.queries.length ? 'DRAFTING' : 'HOLD';
+  var cur = currentPlan();
+  $('wrapDispVal').textContent = (cur && hasWrapper(cur.wrapperId)) ? cur.wrapperId : '— Keeper supplies';
+  renderFolders();
+  $('plansTitle').textContent = activeFolder === null ? 'Plans · all project folders' : 'Plans · ' + activeFolder;
+  if (!mem.plans.length){ $('planList').innerHTML = '<div class="empty">No plans yet. Press Plan, then Save plan. A draft saves without a Wrapper ID.</div>'; return; }
+  var names = activeFolder === null ? folderNames() : [activeFolder];
+  var html = '';
+  names.forEach(function(n){
+    var ps = plansIn(n);
+    if (activeFolder === null && !ps.length) return;
+    html += '<div class="foldhead" data-folder-group="'+esc(n)+'"><b>'+esc(n)+'</b><span>'+ps.length+' plan'+(ps.length===1?'':'s')+'</span></div>';
+    html += ps.length ? ps.slice().reverse().map(planCard).join('') : '<div class="empty">No plans in this folder yet.</div>';
+  });
+  $('planList').innerHTML = html;
+}
+
+function savePlan(ev){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try {
+    var wrapperId = $('wrapperId').value; /* exact string, no trim, no reformat */
+    var draftOnly = !hasWrapper(wrapperId);
+    if (draftOnly) wrapperId = ''; /* a draft has no Wrapper ID; nothing is generated */
+    var folder = $('planFolder').value || UNFILED;
+    var nf = $('planNewFolder').value;
+    if (nf.replace(/\s/g,'').length){ addFolder(nf); folder = nf; }
+    var t = now();
+    var p = {seq:mem.plans.length+1, folder:folder, title:$('planTitle').value, wrapperId:wrapperId, buildType:$('buildType').value, job:$('jobType').value,
+             spec:$('spec').value, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc};
+    p.route = route(p.agent, p.job, p.spec);
+    p.tools = toolsNeeded(p);
+    mem.plans.push(p);
+    addLog('plan', 'Plan #'+p.seq+' saved in '+folder+(draftOnly ? ' as a draft (no Wrapper ID)' : ' under '+wrapperId)+'. Route '+p.route.verdict+(p.route.reroute?' (rerouted to '+p.route.reroute+')':'')+'. Build HOLD.');
+    var persisted = store.save();
+    var draft = draftFromPlan(p);
+    $('query').value = draft;
+    $('planNewFolder').value = ''; $('planTitle').value = '';
+    activeFolder = null;
+    renderAll();
+    $('planFolder').value = folder;
+    out($('planOut'),
+      '<div class="row"><span class="chip off">SAVED</span><span>Plan #'+p.seq+' saved in <b>'+esc(folder)+'</b>'+(draftOnly?' as a draft. No Wrapper ID yet; it is required only for Acceptance.':'.')+(persisted?'':' Browser storage blocked: export it now.')+' Use Export draft to keep a file.</span></div>'+
+      '<div class="row" style="margin-top:6px">'+chip(p.route.verdict==='PASS'?'PASS':'HOLD')+'<span>Route: '+esc(p.route.reason)+'</span></div>'+
+      '<div class="row" style="margin-top:6px">'+chip('HOLD')+'<span>Build: Env One never builds. Query box now holds a draft from this Plan.</span></div>');
+    var card = document.querySelector('[data-plan="'+p.seq+'"]');
+    if (card){ card.classList.add('flash'); if (card.scrollIntoView) card.scrollIntoView({block:'nearest', behavior:'smooth'}); setTimeout(function(){ card.classList.remove('flash'); }, 1600); }
+    return {saved:true, persisted:persisted, plan:p, draft:draft};
+  } catch(e) {
+    out($('planOut'), '<div class="row">'+chip('HOLD')+'<span>Save failed: '+esc(e && e.message || e)+'. Not saved.</span></div>');
+    return {saved:false, verdict:'HOLD', error:String(e)};
+  }
+}
+
+/* ================= LOCKED Project Ideas (read-only) ================= */
+/* Keeper locks an idea: title + one-line direction + source Wrapper ID if it has one (blank if not; never invented).
+   A locked idea is never edited or overwritten. Make a Copy creates a NEW draft plan; the copy gets no Wrapper ID. */
+function lockIdea(title, direction, sourceWrapperId){
+  if (typeof title !== 'string' || !title.replace(/\s/g,'').length) return {locked:false, reason:'Idea title is required'};
+  var t = now();
+  var idea = Object.freeze({
+    seq: mem.locked.length + 1, title: title, direction: typeof direction === 'string' ? direction : '',
+    sourceWrapperId: hasWrapper(sourceWrapperId) ? sourceWrapperId : '', /* exact string, or blank */
+    locked: true, local: t.local, tz: t.tz, utc: t.utc
+  });
+  mem.locked.push(idea);
+  addLog('locked', 'LOCKED idea #'+idea.seq+' added: '+title+'.');
+  store.save();
+  return {locked:true, idea:idea};
+}
+function findIdea(seq){ for (var i=0;i<mem.locked.length;i++) if (mem.locked[i].seq === seq) return mem.locked[i]; return null; }
+
+function makeCopy(seq, folder){
+  var idea = findIdea(seq);
+  if (!idea) return {copied:false, reason:'No such LOCKED idea'};
+  folder = (typeof folder === 'string' && folder.replace(/\s/g,'').length) ? folder : UNFILED;
+  if (folder !== UNFILED) addFolder(folder);
+  var t = now();
+  var p = {seq:mem.plans.length+1, folder:folder, title:idea.title, wrapperId:'', buildType:'', job:null,
+           spec:idea.direction, agent:selectedAgent, local:t.local, tz:t.tz, utc:t.utc,
+           copiedFrom:{lockedSeq:idea.seq, title:idea.title, sourceWrapperId:idea.sourceWrapperId}};
+  p.route = {verdict:'HOLD', requested:p.agent, job:null, assigned:null, reroute:null, reason:'Draft copy. Job not set yet.'};
+  p.tools = toolsNeeded(p);
+  mem.plans.push(p);
+  addLog('copy', 'Draft #'+p.seq+' copied from LOCKED idea "'+idea.title+'"'+(idea.sourceWrapperId?' ['+idea.sourceWrapperId+']':'')+' into '+folder+'. No Wrapper ID. Original unchanged.');
+  store.save();
+  return {copied:true, plan:p};
+}
+
+function renderLocked(){
+  var opts = '<option value="'+UNFILED+'">'+UNFILED+'</option>' + mem.folders.map(function(f){ return '<option value="'+esc(f.name)+'">'+esc(f.name)+'</option>'; }).join('');
+  if (!mem.locked.length){ $('lockedList').innerHTML = '<li class="sub"><span>No LOCKED ideas yet.</span></li>'; return; }
+  $('lockedList').innerHTML = mem.locked.map(function(i){
+    return '<li class="idea" data-locked="'+i.seq+'">'+
+      '<div class="it"><span data-locked-title>'+esc(i.title)+'</span><span class="chip off">LOCKED</span></div>'+
+      '<div class="id" data-locked-direction>'+esc(i.direction)+'</div>'+
+      '<div class="iw">Source Wrapper ID: <span class="mono" data-locked-wrapper>'+esc(i.sourceWrapperId)+'</span></div>'+
+      '<div class="ic"><select data-copy-folder="'+i.seq+'" aria-label="Copy into project folder">'+opts+'</select>'+
+      '<button class="btn" type="button" data-copy="'+i.seq+'">Make a Copy</button></div></li>';
+  }).join('');
+}
+
+/* ================= Outreach (Keeper-typed notes only) ================= */
+function renderOutreach(){
+  if (!mem.outreach.length){ $('outreachList').innerHTML = '<div class="empty">No social tasks or projects connected.</div>'; return; }
+  $('outreachList').innerHTML = '<ul class="list">' + mem.outreach.map(function(o){
+    return '<li><span>'+esc(o.text)+'</span><span class="chip off">Keeper</span></li>'; }).join('') + '</ul>';
+}
+
+/* ================= Export as file (browser storage is not proof) ================= */
+function exportPayload(seq){
+  var t = now();
+  var base = {format:'strata-env-one-export/1', env:'ONE', note:'Planning drafts only. No acceptance, build or run.',
+              exported_local:t.local, exported_tz:t.tz, exported_utc:t.utc};
+  if (seq != null){
+    var p = mem.plans.filter(function(x){ return x.seq === seq; })[0];
+    if (!p) return null;
+    base.kind = 'draft'; base.plan = p;
+    if (p.copiedFrom) base.locked_source = findIdea(p.copiedFrom.lockedSeq);
+    return base;
+  }
+  base.kind = 'all'; base.folders = mem.folders; base.plans = mem.plans; base.locked_ideas = mem.locked;
+  base.outreach_notes = mem.outreach; base.query_drafts = mem.queries; base.log = mem.log;
+  return base;
+}
+function exportFile(seq){
+  var data = exportPayload(seq);
+  if (!data) return {exported:false};
+  var name = seq != null ? 'env-one-draft-' + seq + '.json' : 'env-one-export.json';
+  var text = JSON.stringify(data, null, 2);
+  var a = document.createElement('a');
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  addLog('export', 'Exported file '+name+'.'); store.save(); renderLog();
+  return {exported:true, name:name, bytes:text.length};
+}
+
+/* ================= Wire up ================= */
+store.load();
+renderAll();
+
+$('agentSelect').addEventListener('change', function(e){
+  selectedAgent = e.target.value; renderAgents();
+});
+document.querySelector('#calendar .tabs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-cal]'); if (!b) return;
+  calTab = b.getAttribute('data-cal'); renderCalendar();
+});
+$('calList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-ev]'); if (!b) return;
+  var evs = CALENDAR_EVENTS.filter(function(x){ return x.bucket===calTab; });
+  showEvent(evs[+b.getAttribute('data-ev')]);
+});
+$('queryBtn').addEventListener('click', saveQuery);
+$('planBtn').addEventListener('click', openPlan);
+$('planForm').addEventListener('submit', savePlan);
+$('savePlan').addEventListener('click', savePlan);
+$('newFolderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = addFolder($('newFolder').value);
+  var msg = r.added ? 'Folder added.' : (r.exists ? 'That folder already exists.' : 'HOLD · '+r.reason+'.');
+  $('folderOut').textContent = msg; $('folderOut').classList.remove('hidden');
+  if (r.added){ $('newFolder').value = ''; activeFolder = r.name; store.save(); }
+  renderPlans(); renderLocked(); renderLog();
+});
+$('folderList').addEventListener('click', function(e){
+  var li = e.target.closest('[data-folder]'); if (!li) return;
+  var n = li.getAttribute('data-folder'); activeFolder = n === '' ? null : n; renderPlans();
+});
+$('cancelPlan').addEventListener('click', function(){ $('planForm').classList.add('hidden'); });
+
+$('lockForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = lockIdea($('lockTitle').value, $('lockDirection').value, $('lockWrapper').value);
+  $('lockOut').textContent = r.locked ? 'Idea locked. It cannot be edited.' : 'HOLD · ' + r.reason + '.';
+  $('lockOut').classList.remove('hidden');
+  if (r.locked){ $('lockTitle').value = ''; $('lockDirection').value = ''; $('lockWrapper').value = ''; }
+  renderLocked(); renderLog();
+});
+$('lockedList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var seq = +b.getAttribute('data-copy');
+  var sel = document.querySelector('[data-copy-folder="'+seq+'"]');
+  var r = makeCopy(seq, sel ? sel.value : UNFILED);
+  if (r.copied){ activeFolder = null; renderAll();
+    var card = document.querySelector('[data-plan="'+r.plan.seq+'"]');
+    if (card){ card.classList.add('flash'); if (card.scrollIntoView) card.scrollIntoView({block:'nearest', behavior:'smooth'}); setTimeout(function(){ card.classList.remove('flash'); }, 1600); } }
+});
+$('planList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-export]'); if (!b) return;
+  exportFile(+b.getAttribute('data-export'));
+});
+$('exportAll').addEventListener('click', function(){ exportFile(null); });
+$('outreachForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('outreachText').value; if (!v.replace(/\s/g,'').length) return;
+  var t = now(); mem.outreach.push({text:v, by:'Keeper', local:t.local, tz:t.tz, utc:t.utc});
+  addLog('outreach', 'Keeper outreach note added.'); store.save();
+  $('outreachText').value = ''; renderOutreach(); renderLog();
+});
+/* Read-only handle for coded tests. */
+window.StrataEnvOne = Object.freeze({
+  ENV:ENV, AGENTS:AGENTS.slice(), OWNER:Object.freeze(Object.assign({},OWNER)),
+  route:route, classifyJob:classifyJob, carry:carry, hasWrapper:hasWrapper,
+  toolsNeeded:toolsNeeded, callTool:callTool, gate:gate, requestBuild:requestBuild,
+  draftFromPlan:draftFromPlan, addFolder:addFolder, lockIdea:lockIdea, makeCopy:makeCopy, exportPayload:exportPayload, state:function(){ return JSON.parse(JSON.stringify(mem)); }
+});
+})();
+</script>
+</body>
+</html>

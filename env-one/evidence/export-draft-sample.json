@@ -1,0 +1,50 @@
+{
+  "format": "strata-env-one-export/1",
+  "env": "ONE",
+  "note": "Planning drafts only. No acceptance, build or run.",
+  "exported_local": "12/15/2026, 10:35:57 AM",
+  "exported_tz": "UTC",
+  "exported_utc": "2026-12-15T10:35:57.176Z",
+  "kind": "draft",
+  "plan": {
+    "seq": 1,
+    "folder": "Strata OS",
+    "title": "Strata OS planner",
+    "wrapperId": "",
+    "buildType": "",
+    "job": null,
+    "spec": "Plan the build scope before any portal is generated.",
+    "agent": "Meta AI",
+    "local": "12/15/2026, 10:35:57 AM",
+    "tz": "UTC",
+    "utc": "2026-12-15T10:35:57.008Z",
+    "copiedFrom": {
+      "lockedSeq": 1,
+      "title": "Strata OS planner",
+      "sourceWrapperId": "Strata Gate - 01"
+    },
+    "route": {
+      "verdict": "HOLD",
+      "requested": "Meta AI",
+      "job": null,
+      "assigned": null,
+      "reroute": null,
+      "reason": "Draft copy. Job not set yet."
+    },
+    "tools": {
+      "github": false,
+      "netlify": false,
+      "backend": false
+    }
+  },
+  "locked_source": {
+    "seq": 1,
+    "title": "Strata OS planner",
+    "direction": "Plan the build scope before any portal is generated.",
+    "sourceWrapperId": "Strata Gate - 01",
+    "locked": true,
+    "local": "12/15/2026, 10:35:56 AM",
+    "tz": "UTC",
+    "utc": "2026-12-15T10:35:56.809Z"
+  }
+}
